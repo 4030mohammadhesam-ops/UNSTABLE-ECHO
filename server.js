@@ -58,6 +58,7 @@ app.use(express.static(path.resolve(__dirname)));
 const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/data/unstable-echo-data.json' : path.join(__dirname, 'data', 'unstable-echo-data.json'));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const adminSessions = new Map();
+const adminLoginAttempts = new Map();
 let siteData = { visitors: {}, audit: [] };
 
 function loadSiteData() {
@@ -127,6 +128,12 @@ app.post('/api/visitor/test', (req, res) => {
 });
 
 app.post('/api/admin/login', (req, res) => {
+  const loginKey = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const attempts = (adminLoginAttempts.get(loginKey) || []).filter(t => now - t < 15 * 60 * 1000);
+  if (attempts.length >= 10) return res.status(429).json({ error: 'Too many login attempts. Wait 15 minutes and try again.' });
+  attempts.push(now);
+  adminLoginAttempts.set(loginKey, attempts);
   if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin login is not configured. Set ADMIN_PASSWORD in the Render environment.' });
   const supplied = Buffer.from(String(req.body?.password || ''));
   const expected = Buffer.from(ADMIN_PASSWORD);
