@@ -8,6 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_FRAMES = 40;
@@ -90,7 +91,7 @@ function adminAuth(req, res, next) {
 function safeVisitor(visitor) {
   return {
     id: visitor.id, name: visitor.name, createdAt: visitor.createdAt, lastSeen: visitor.lastSeen,
-    visits: visitor.visits, banned: Boolean(visitor.banned), score: Number(visitor.score || 0),
+    visits: visitor.visits, ip: visitor.ip || '', banned: Boolean(visitor.banned), score: Number(visitor.score || 0),
     skin: visitor.skin || '', tests: Array.isArray(visitor.tests) ? visitor.tests.slice(-10) : []
   };
 }
@@ -99,16 +100,33 @@ loadSiteData();
 app.post('/api/visitor/register', (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 24) : '';
+  const reportedScore = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(req.body?.bestScore) || 0)));
+  const ip = String(req.ip || req.socket.remoteAddress || 'unknown').slice(0, 64);
   if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id) || !name) return res.status(400).json({ error: 'A valid visitor ID and name are required.' });
   const now = new Date().toISOString();
   let visitor = siteData.visitors[id];
   if (visitor?.banned) return res.status(403).json({ banned: true, error: 'Access to this site has been restricted by the administrator.' });
   if (!visitor) visitor = siteData.visitors[id] = { id, name, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [] };
   visitor.name = name;
+  visitor.score = Math.max(Number(visitor.score || 0), reportedScore);
+  visitor.ip = ip;
   visitor.lastSeen = now;
   visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
   saveSiteData();
   return res.json({ ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } });
+});
+
+app.post('/api/visitor/score', (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const visitor = siteData.visitors[id];
+  if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
+  if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  const score = Number(req.body?.bestScore);
+  if (!Number.isFinite(score) || score < 0 || score > 1_000_000_000) return res.status(400).json({ error: 'Invalid score.' });
+  visitor.score = Math.max(Number(visitor.score || 0), Math.floor(score));
+  visitor.lastSeen = new Date().toISOString();
+  saveSiteData();
+  return res.json({ ok: true, score: visitor.score });
 });
 
 app.post('/api/visitor/test', (req, res) => {
