@@ -8,6 +8,10 @@ const path = require('node:path');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frontendPath = path.join(__dirname, '..', 'index.html');
 const frontendSource = require('node:fs').readFileSync(frontendPath, 'utf8');
+const shopSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'shop.html'), 'utf8');
+assert.ok(shopSource.includes("fetch(API+'/api/shop/purchase'"), 'market must submit purchases to the server');
+assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
+assert.ok(shopSource.includes('mc-heads.net/download/'), 'owned skins must expose their download link');
 assert.ok(
   frontendSource.includes('localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);'),
   'HMKING45 reward must sync the 3,000,000-point best score to the server'
