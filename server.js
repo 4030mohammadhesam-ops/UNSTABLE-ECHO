@@ -26,7 +26,7 @@ const upload = multer({
 });
 
 app.use(express.json({ limit: '1mb' }));
-app.use(express.static(path.resolve(__dirname, '..')));
+app.use(express.static(path.resolve(__dirname)));
 app.get('/api/health', async (_req, res) => {
   let ollama = false;
   let modelInstalled = false;
@@ -43,7 +43,7 @@ app.get('/api/health', async (_req, res) => {
   } catch (error) {
     ollamaError = error.name === 'AbortError' ? 'Ollama health check timed out.' : error.message;
   }
-  res.json({ ok: true, model: MODEL, engine: 'local Ollama', ollama, modelInstalled, ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, maxFrames: MAX_FRAMES, ollamaError });
+  res.json({ ok: true, chatReady: Boolean(CHAT_API_URL && CHAT_API_KEY && CHAT_MODEL), chatEngine: 'hosted chat API', model: MODEL, engine: 'local Ollama', ollama, modelInstalled, ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, maxFrames: MAX_FRAMES, ollamaError });
 });
 
 function probeVideoDuration(input) {
