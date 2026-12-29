@@ -12,8 +12,8 @@ const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_FRAMES = 8;
 const ANALYSIS_TIMEOUT_MS = 8 * 60 * 1000;
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-6.3-astra';
 const MAX_BYTES = 150 * 1024 * 1024;
 const upload = multer({
   dest: os.tmpdir(),
@@ -50,7 +50,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.resolve(__dirname)));
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? 'Gemini AI' : 'not configured', videoAIReady: Boolean(GEMINI_API_KEY), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'OpenAI', chatReady: Boolean(OPENAI_API_KEY), chatEngine: OPENAI_API_KEY ? OPENAI_MODEL : 'built-in guide only', videoAIReady: Boolean(OPENAI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: OPENAI_API_KEY ? OPENAI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
@@ -82,34 +82,56 @@ async function runFfmpeg(input, outDir) {
   });
 }
 
-async function callGemini(parts, timeoutMs = ANALYSIS_TIMEOUT_MS) {
-  if (!GEMINI_API_KEY) throw new Error('Video AI is not configured. Add GEMINI_API_KEY to the Render environment variables.');
+async function callOpenAI(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '') {
+  if (!OPENAI_API_KEY) throw new Error('OpenAI is not configured. The service owner must add OPENAI_API_KEY to Render environment variables.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+    const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_API_KEY}` },
       signal: controller.signal,
-      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.25, maxOutputTokens: 1800 } })
+      body: JSON.stringify({
+        model: OPENAI_MODEL,
+        input,
+        ...(instructions ? { instructions } : {}),
+        max_output_tokens: 2200,
+        store: false
+      })
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
-    const answer = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
-    if (!answer) throw new Error('Gemini returned an empty response.');
+    if (!response.ok) {
+      const detail = payload.error?.message || `OpenAI returned HTTP ${response.status}.`;
+      throw new Error(detail);
+    }
+    const answer = (payload.output || [])
+      .filter(item => item.type === 'message')
+      .flatMap(item => item.content || [])
+      .filter(part => part.type === 'output_text')
+      .map(part => part.text || '')
+      .join('\n')
+      .trim() || String(payload.output_text || '').trim();
+    if (!answer) throw new Error('OpenAI returned an empty response.');
     return answer;
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('AI analysis timed out. Try a shorter clip.');
+    if (error.name === 'AbortError') throw new Error('AI request timed out. Try again with a shorter message or clip.');
     throw error;
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+  }
 }
+
 async function analyzeVideoFrames(images, language = 'en') {
   const prompt = language === 'fa'
-    ? 'ویدئوی گیم‌پلی Minecraft را فقط بر اساس فریم‌های نمونه‌برداری‌شده بررسی کن. گزارش فارسی با تیترهای کوتاه بده: اتفاقات قابل مشاهده، روند کلی، تعامل بازیکنان، لحظه‌های مهم و محدودیت‌ها. درباره رویدادهای خارج از فریم‌ها حدس نزن و در صورت ناکافی بودن شواهد صریح بگو.'
-    : 'Review this Minecraft gameplay using only the sampled frames. Write a concise structured report: visible events, broad sequence, player interactions, notable moments, and limitations. Do not guess about events outside the frames; state when evidence is insufficient.';
-  const parts = [{ text: prompt }];
-  for (const data of images) parts.push({ inline_data: { mime_type: 'image/jpeg', data } });
-  return callGemini(parts);
+    ? 'این تصاویر، فریم‌های نمونه‌برداری‌شده از یک ویدئوی گیم‌پلی Minecraft هستند. فقط بر اساس چیزهایی که واقعاً در فریم‌ها دیده می‌شود تحلیل کن. گزارش فارسی و منظم بنویس: ۱) صحنه‌ها و اتفاقات قابل مشاهده ۲) ترتیب تقریبی اتفاقات در فریم‌های نمونه ۳) بازیکنان و تعاملات قابل تشخیص ۴) لحظه‌های مهم ۵) محدودیت‌ها و موارد نامشخص. بین مشاهده و برداشت تفاوت بگذار. رویدادهای خارج از فریم‌ها، هویت نامشخص بازیکنان یا علت اتفاقات را حدس نزن. اگر کیفیت یا تعداد فریم‌ها کافی نیست، صریح اعلام کن.'
+    : 'These are sampled frames from a Minecraft gameplay video. Analyze only what is actually visible. Write a structured report: (1) visible scenes and events, (2) approximate sequence across the sampled frames, (3) identifiable players and interactions, (4) notable moments, and (5) limitations and unknowns. Separate observations from interpretation. Do not invent events between frames, player identities, or causes. Explicitly state when the sampled frames are insufficient.';
+  const content = [{ type: 'input_text', text: prompt }];
+  for (const data of images) content.push({
+    type: 'input_image',
+    image_url: `data:image/jpeg;base64,${data}`,
+    detail: 'low'
+  });
+  return callOpenAI([{ role: 'user', content }]);
 }
 
 function cleanQuiz(raw) {
@@ -173,7 +195,7 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
   const workDir = path.join(os.tmpdir(), `unstable-echo-${crypto.randomUUID()}`);
   try {
-    if (!GEMINI_API_KEY) throw new Error('AI video analysis is not configured on Render yet.');
+    if (!OPENAI_API_KEY) throw new Error('OpenAI video analysis is not configured on Render yet. Add OPENAI_API_KEY to the service environment.');
     if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is unavailable on this server.');
     fs.mkdirSync(workDir, { recursive: true });
     await runFfmpeg(req.file.path, workDir);
@@ -182,7 +204,7 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
     const images = files.slice(0, MAX_FRAMES).map(file => fs.readFileSync(path.join(workDir, file)).toString('base64'));
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
     const analysis = await analyzeVideoFrames(images, language);
-    res.json({ ok: true, analysis, framesAnalysed: images.length, model: GEMINI_MODEL });
+    res.json({ ok: true, analysis, framesAnalysed: images.length, model: OPENAI_MODEL, provider: 'OpenAI' });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
@@ -233,20 +255,21 @@ app.post('/api/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
     const language = req.body?.language === 'en' ? 'en' : 'fa';
-    if (!GEMINI_API_KEY) {
+    if (!OPENAI_API_KEY) {
       return res.json({
         reply: echoLocalAnswer(message, language) + (language === 'fa'
-          ? '\\n\\nنکته: اتصال مدل هوش مصنوعی پیشرفته هنوز توسط مدیر سرویس فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
-          : '\\n\\nNote: the advanced AI model has not been enabled by the service administrator yet; this answer uses the built-in project guide.'),
+          ? '\\n\\nنکته: اتصال OpenAI هنوز روی سرور فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
+          : '\\n\\nNote: OpenAI is not configured on the server yet; this answer uses the built-in project guide.'),
         mode: 'local-knowledge',
         aiReady: false
       });
     }
     try {
-      const reply = await callGemini([{ text: `You are ECHO, the intelligent assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Use verified project context when relevant, distinguish facts from interpretation, never invent character facts, and provide clear, useful explanations with examples where appropriate. If the user asks a broad question, structure the answer with a direct answer, reasoning, and a practical next step. Keep responses clear and age-appropriate. User message: ${message}` }], 45000);
-      return res.json({ reply, mode: 'gemini', model: GEMINI_MODEL, aiReady: true });
+      const instructions = `You are ECHO, the AI assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Be genuinely helpful and conversational, not a short keyword lookup. Use project facts only when supported; clearly label fan-made project details, inference, and uncertainty. Never invent character facts, statistics, or events. For broad questions, give a direct answer, explain the reasoning, and add a useful example or next step. Keep responses clear, concise, and age-appropriate.`;
+      const reply = await callOpenAI(message, 60000, instructions);
+      return res.json({ reply, mode: 'openai', model: OPENAI_MODEL, provider: 'OpenAI', aiReady: true });
     } catch (error) {
-      console.error('Gemini chat error:', error.message);
+      console.error('OpenAI chat error:', error.message);
       return res.status(502).json({ error: 'مدل هوش مصنوعی پاسخ نداد. تنظیم کلید، دسترسی مدل و گزارش‌های Render باید بررسی شود.' });
     }
   } catch (error) {
@@ -262,5 +285,5 @@ app.use((err, _req, res, _next) => {
 
 app.listen(PORT, HOST, () => {
   console.log(`UNSTABLE // ECHO running at http://${HOST}:${PORT}`);
-  console.log(`Gemini AI: ${GEMINI_API_KEY ? GEMINI_MODEL : 'not configured'}`);
+  console.log(`OpenAI: ${OPENAI_API_KEY ? OPENAI_MODEL : 'not configured'}`);
 });
