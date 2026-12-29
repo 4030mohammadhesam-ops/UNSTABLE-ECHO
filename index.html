@@ -45,10 +45,31 @@ body[lang="ja"],body[lang="ko"]{font-family:'Noto Sans JP','Noto Sans KR','Inter
 @media(max-width:600px){.team-grid{grid-template-columns:1fr}.team-card:last-child{grid-column:auto}.team-art{height:175px}.team-description{min-height:0}}
 @media(prefers-reduced-motion:reduce){.team-art img{animation:none}}
 
+
+/* NAVIGATION CLARITY UPDATE */
+.nav{gap:7px;flex-wrap:wrap;justify-content:flex-end;color:#d4dced;font-size:11px}
+.nav-item{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 11px;border:1px solid #35415a;border-radius:11px;background:linear-gradient(145deg,#1b2437,#111827);color:#e5ecfb!important;text-decoration:none;white-space:nowrap;box-shadow:0 5px 16px #0003;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.nav-item:hover,.nav-item:focus-visible{background:#26334b;border-color:#8295bc;transform:translateY(-1px);box-shadow:0 8px 22px #0005;outline:none}
+.nav-item.nav-ai{border-color:#8269cf;background:linear-gradient(135deg,#30234f,#19243a);color:#f4edff!important}
+.nav-icon{display:inline-grid;place-items:center;flex:none;width:25px;height:25px;border-radius:8px;background:#34415a;color:#c8ff75;font-size:15px;font-weight:800;line-height:1}
+.nav-ai .nav-icon{background:#6b4db0;color:#fff}
+.lang-wrap{min-height:42px;gap:7px;padding:5px 9px;border-radius:11px;background:linear-gradient(145deg,#1c2b3d,#111827);border:1px solid #4b617e;box-shadow:0 5px 16px #0003}
+.translate-icon{background:#28516a;color:#d7f5ff;font-size:14px}.lang-caption{font-size:10px;letter-spacing:.04em;color:#e3eaf7}.lang{min-width:92px;max-width:112px;border-left:1px solid #35445b;padding:5px 4px 5px 8px;cursor:pointer}
+@media(max-width:1050px){.top{align-items:flex-start;padding:12px 0;flex-direction:column}.nav{width:100%;justify-content:flex-start;gap:7px}}
+@media(max-width:760px){.top{gap:10px}.nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:3px 1px 9px;scrollbar-width:thin;scroll-snap-type:x proximity}.nav-item,.lang-wrap{flex:0 0 auto;scroll-snap-align:start;min-height:44px;padding:8px 10px}.nav-item{font-size:10px}.lang-caption{display:none}.lang{min-width:88px}.nav-icon{width:26px;height:26px}}
 </style>
 </head>
 <body>
-<header class="wrap top"><div><span class="brand">UNSTABLE <b>//</b> ECHO</span><span class="creator"><span data-en="CREATED BY" data-fa="ساخته‌شده توسط">CREATED BY</span><strong>HM_KING</strong></span></div><nav class="nav"><a href="#ai" data-en="AI ASSISTANT" data-fa="هوش مصنوعی">AI ASSISTANT</a><a href="#quiz" data-en="TEST" data-fa="آزمون">TEST</a><a href="#video" data-en="VIDEO LAB" data-fa="تحلیل ویدئو">VIDEO LAB</a><a href="#warroom" data-en="WAR ROOM" data-fa="پیش‌بینی نبرد">WAR ROOM</a><a href="#teams" data-en="TEAMS" data-fa="گروه‌ها">TEAMS</a><a href="#roster" data-en="CHARACTERS" data-fa="شخصیت‌ها">CHARACTERS</a><a href="#game" data-en="ECHO RUN" data-fa="بازی">ECHO RUN</a><label class="lang-wrap"><span class="globe">◎</span><span data-en="LANGUAGE" data-fa="زبان">LANGUAGE</span><select class="lang" id="languageSelect" aria-label="Language"><option value="fa">فارسی</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label></nav></header>
+<header class="wrap top"><div><span class="brand">UNSTABLE <b>//</b> ECHO</span><span class="creator"><span data-en="CREATED BY" data-fa="ساخته‌شده توسط">CREATED BY</span><strong>HM_KING</strong></span></div><nav class="nav" aria-label="Main navigation">
+<a class="nav-item nav-ai" href="#ai"><span class="nav-icon">✦</span><span data-en="AI ASSISTANT" data-fa="هوش مصنوعی">AI ASSISTANT</span></a>
+<a class="nav-item" href="#quiz"><span class="nav-icon">▤</span><span data-en="QUIZ" data-fa="آزمون">QUIZ</span></a>
+<a class="nav-item" href="#video"><span class="nav-icon">▣</span><span data-en="VIDEO LAB" data-fa="تحلیل ویدئو">VIDEO LAB</span></a>
+<a class="nav-item" href="#warroom"><span class="nav-icon">⌖</span><span data-en="WAR ROOM" data-fa="اتاق جنگ">WAR ROOM</span></a>
+<a class="nav-item" href="#teams"><span class="nav-icon">⚑</span><span data-en="FACTIONS" data-fa="گروه‌ها">FACTIONS</span></a>
+<a class="nav-item" href="#roster"><span class="nav-icon">♟</span><span data-en="CHARACTERS" data-fa="شخصیت‌ها">CHARACTERS</span></a>
+<a class="nav-item" href="#game"><span class="nav-icon">⌁</span><span data-en="ECHO RUN" data-fa="بازی">ECHO RUN</span></a>
+<label class="lang-wrap"><span class="nav-icon translate-icon" aria-hidden="true">文</span><span class="lang-caption" data-en="LANGUAGE" data-fa="زبان">LANGUAGE</span><select class="lang" id="languageSelect" aria-label="Language"><option value="en">English</option><option value="fa">فارسی</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label>
+</nav></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow" data-en="A SIGNAL FROM THE UNSTABLE UNIVERSE" data-fa="سیگنالی از دنیای آنستبل">A SIGNAL FROM THE UNSTABLE UNIVERSE</div><h1 data-en="WHO ARE<br><span>YOU IN</span><br>UNSTABLE?" data-fa="تو کدام<br><span>شخصیت</span><br>آنستبلی؟">WHO ARE<br><span>YOU IN</span><br>UNSTABLE?</h1><p data-en="45 carefully designed questions. 26 Unstable SMP characters. Discover your three closest matches across strategy, leadership, survival and creativity." data-fa="۴۵ سؤال دقیق و موقعیت‌محور، ۲۶ شخصیت از Unstable SMP. سه شخصیتی را پیدا کن که از نظر استراتژی، رهبری، بقا و خلاقیت به تو نزدیک‌ترند.">45 carefully designed questions. 26 Unstable SMP characters. Discover your three closest matches across strategy, leadership, survival and creativity.</p><div class="hero-name"><label for="playerName" data-en="YOUR NAME / ALIAS" data-fa="نام یا لقب تو">YOUR NAME / ALIAS</label><input class="name-input" id="playerName" maxlength="24" placeholder="Your name (optional)" aria-label="Your name" autocomplete="nickname"></div><div class="actions"><button class="btn" onclick="document.querySelector('#quiz').scrollIntoView({behavior:'smooth'})" data-en="START THE TEST ↗" data-fa="شروع آزمون ↗">START THE TEST ↗</button><button class="btn secondary" onclick="document.querySelector('#game').scrollIntoView({behavior:'smooth'})" data-en="PLAY ECHO RUN" data-fa="بازی Echo Run">PLAY ECHO RUN</button></div></div><div class="hero-art"><div class="orb"><strong>UE</strong></div><div class="art-label"><span>IDENTITY PROTOCOL / 026</span><span>ONLINE ●</span></div></div></section>
 <section class="section" id="ai" style="padding-top:30px;padding-bottom:45px">
