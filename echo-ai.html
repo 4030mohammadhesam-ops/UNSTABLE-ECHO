@@ -35,7 +35,7 @@
 </div></main></div><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const API_BASE=(window.ECHO_API_BASE||'').replace(/\/$/,'');
+const API_BASE=(window.ECHO_API_BASE||'https://unstable-echo.onrender.com').replace(/\/$/,'');
 let lang='en',busy=false;
 const copy={
  en:{ready:'Free assistant ready',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Thinking...',hero:'Your guide to UNSTABLE // ECHO. Ask about characters, factions, the quiz and website features.',hello:'Hi! I’m ECHO, your free UNSTABLE // ECHO guide. Ask me about factions, characters, the 45-question quiz or the website.',note:'ECHO Local · Free built-in project knowledge. No external AI API or installation is required.',chat:'Chat with ECHO',online:'● FREE LOCAL MODE',search:'What are you looking for?',suggest:'SUGGESTED QUESTIONS',you:'YOU',groups:'FACTIONS',groupsSub:'Explore the three project factions',quiz:'QUIZ GUIDE',quizSub:'Understand the 45-question quiz',people:'CHARACTERS',peopleSub:'Explore character profiles',guide:'WEBSITE GUIDE',guideSub:'Find features and sections',chips:['What is different about the three factions?','What makes a good group leader?','How does the 45-question quiz work?']},
