@@ -118,7 +118,7 @@ $('echoCommentForm')?.addEventListener('submit',async event=>{
 });
 window.addEventListener('echo:registered',()=>{initialized=false;start()});
 const language=$('languageSelect');language?.addEventListener('change',()=>{loadLeaderboard();loadComments()});
-const readyPoll=setInterval(()=>{if(start()){clearInterval(readyPoll)}},1500);
+const readyPoll=setInterval(()=>{const gate=$('echoNameGate');const ready=Boolean((window.echoVisitorId||localStorage.getItem('unstableEchoVisitorId'))&&localStorage.getItem('unstableEchoVisitorName')&&(!gate||gate.hidden));if(ready){clearInterval(readyPoll);start()}},1500);
 setTimeout(()=>clearInterval(readyPoll),90000);
 document.addEventListener('DOMContentLoaded',start);
 })();
