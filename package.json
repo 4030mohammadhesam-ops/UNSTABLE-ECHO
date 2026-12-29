@@ -1,0 +1,12 @@
+{
+  "name": "unstable-echo-local-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-only gameplay video analysis backend for UNSTABLE // ECHO",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "ffmpeg-static": "^5.2.0"
+  }
+}

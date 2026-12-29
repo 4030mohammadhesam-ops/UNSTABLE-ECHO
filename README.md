@@ -20,10 +20,10 @@ Explore the factions, discover character profiles, complete the 45-question game
 1. Install **Node.js 18 or newer**.
 2. Extract the project folder.
 3. Double-click `START-HM-KING.bat`.
-4. The launcher installs backend dependencies if needed and starts the local server.
+4. The launcher installs the backend dependencies if needed and starts the local server.
 5. Open `http://127.0.0.1:8787` in your browser.
 
-Or run manually:
+You can also run the backend manually:
 
 ```powershell
 cd backend
@@ -33,23 +33,38 @@ npm start
 
 ## Optional local video analysis
 
-Video analysis requires Ollama running locally and the `qwen2.5vl:3b` model:
+Video analysis is optional. It requires:
 
-```powershell
-ollama pull qwen2.5vl:3b
+- Ollama running locally
+- The `qwen2.5vl:3b` model (`ollama pull qwen2.5vl:3b`)
+- Backend dependencies installed with `npm install`
+
+The backend samples up to eight frames from the selected video. This is a sparse review, not continuous frame-by-frame analysis. Uploaded video is processed by the local backend; the project does not send it to a cloud AI service.
+
+## GitHub Pages note
+
+The static interface can be hosted on GitHub Pages, but the local video-analysis backend cannot run on GitHub Pages. For video analysis, run the Node.js backend on a computer or a separately hosted server. The quiz-only experience is designed to work in the browser.
+
+## Project structure
+
+```text
+UNSTABLE-ECHO-HM-KING-v3.5/
+├── index.html
+├── START-HM-KING.bat
+├── README.md
+├── README-FA.md
+├── assets/
+│   └── teams/
+└── backend/
+    ├── package.json
+    └── server.js
 ```
-
-The backend samples up to eight frames from a selected video. This is a sparse review, not continuous frame-by-frame analysis. Video is processed by the local backend; it is not sent to a cloud AI service by this project.
-
-## GitHub Pages
-
-The static interface can be hosted on GitHub Pages, but the Node.js video-analysis backend cannot run there. Video analysis requires the backend on a computer or separately hosted server.
 
 ## Important notes
 
-- The three 20-member faction groups are a fan-made structure, not an official published roster.
+- The three 20-member faction groups are a fan-made structure for this project, not an official published roster.
 - Wemmbu, FlameFrags, and MineTech are represented as independent players in the project's provisional model.
-- Matchup ranges are cautious estimates from limited quiz/video evidence, not official ratings or guaranteed outcomes.
+- Matchup ranges are cautious estimates generated from limited quiz/video evidence, not official ratings or guaranteed outcomes.
 - This is an unofficial fan-made project and is not affiliated with the creators of Unstable SMP.
 
 **Created by HM_KING.**

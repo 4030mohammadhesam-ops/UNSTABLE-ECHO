@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+<title id="t">The Overworld dimension</title><desc id="d">A peaceful Minecraft-inspired green valley with forests, river, mountains and a fortified village at sunrise.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#14283a"/><stop offset="1" stop-color="#8bc7a2"/></linearGradient><linearGradient id="river" x2="1" y2="0"><stop stop-color="#4c9ba8"/><stop offset=".5" stop-color="#9be6d4"/><stop offset="1" stop-color="#397e9d"/></linearGradient></defs>
+<rect width="960" height="420" fill="url(#sky)"/><circle cx="720" cy="100" r="52" fill="#f5e6a8" opacity=".9"/><circle cx="720" cy="100" r="82" fill="#f5e6a8" opacity=".12"/>
+<path d="M0 240L130 95l105 145 120-175 145 175 120-125 130 125 110-90 100 90v180H0z" fill="#486b70"/><path d="M0 280l160-115 105 90 140-130 135 145 125-90 130 100 165-105v245H0z" fill="#315d50"/>
+<path d="M0 300q190-40 320 5t260 0t380-5v120H0z" fill="#477e54"/><path d="M360 420q100-95 220-90t160-100q65-55 220-40v230z" fill="url(#river)" opacity=".95"/>
+<g fill="#234b3b"><path d="M70 280l28-90 28 90zM82 240l16-78 16 78zM175 300l34-105 34 105zM780 285l35-110 35 110zM860 300l28-90 28 90z"/></g><g fill="#4e9a63"><path d="M52 285l46-120 46 120zM155 305l54-130 54 130zM750 290l65-140 65 140zM830 310l58-130 58 130z"/></g>
+<g transform="translate(390 205)"><rect x="0" y="60" width="190" height="100" fill="#9d7957"/><path d="M-15 65l110-75 110 75z" fill="#654c45"/><rect x="28" y="92" width="34" height="68" fill="#3a2c2a"/><rect x="105" y="90" width="40" height="35" fill="#a8d7dc"/><path d="M125 90v35M105 107h40" stroke="#e5f7ef" stroke-width="4"/><rect x="15" y="30" width="160" height="15" fill="#b99a72"/></g>
+<g fill="#f0d98c"><circle cx="290" cy="245" r="5"><animate attributeName="cy" values="245;232;245" dur="3.5s" repeatCount="indefinite"/></circle><circle cx="650" cy="270" r="4"><animate attributeName="cy" values="270;255;270" dur="4.2s" repeatCount="indefinite"/></circle></g>
+<g fill="#d6f1c7" opacity=".75"><path d="M0 355q90-28 180 0t180 0" fill="none" stroke="#d6f1c7" stroke-width="3"/><path d="M620 365q100-28 200 0t140 0" fill="none" stroke="#d6f1c7" stroke-width="3"/></g>
+</svg>

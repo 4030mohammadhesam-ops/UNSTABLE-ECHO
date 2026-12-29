@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+<title id="t">The End dimension</title><desc id="d">A luminous violet crystalline city above the void, with floating islands and a distant portal.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100e26"/><stop offset="1" stop-color="#211640"/></linearGradient><linearGradient id="crystal" x2="1" y2="1"><stop stop-color="#f1e4ff"/><stop offset=".45" stop-color="#9c72df"/><stop offset="1" stop-color="#45306e"/></linearGradient><radialGradient id="glow"><stop stop-color="#d9b8ff" stop-opacity=".8"/><stop offset="1" stop-color="#9c72df" stop-opacity="0"/></radialGradient></defs>
+<rect width="960" height="420" fill="url(#sky)"/><ellipse cx="500" cy="250" rx="320" ry="150" fill="url(#glow)" opacity=".55"/>
+<g fill="#d9c7ff" opacity=".75"><circle cx="110" cy="65" r="2"/><circle cx="220" cy="120" r="2"/><circle cx="370" cy="52" r="1.5"/><circle cx="760" cy="82" r="2"/><circle cx="865" cy="145" r="1.5"/><circle cx="690" cy="35" r="1.5"/></g>
+<g fill="#30204d" stroke="#9874cb" stroke-opacity=".7"><path d="M35 282l90-55 110 24 40 60-65 33-130-5z"/><path d="M710 280l80-52 120 34 25 52-110 35-95-20z"/><path d="M140 330l70-30 70 28-45 38-90-8z"/></g>
+<g fill="url(#crystal)" stroke="#e8d9ff" stroke-opacity=".5"><path d="M325 292l55-160 45 160z"/><path d="M390 300l75-210 65 210z"/><path d="M490 300l50-150 42 150z"/><path d="M580 302l64-180 55 180z"/><path d="M430 300l34-112 32 112z"/></g>
+<g fill="#bba0ef" opacity=".75"><path d="M360 300h285v20H360z"/><path d="M390 320h225v14H390z"/><path d="M455 220h18v80h-18z"/><path d="M550 235h14v65h-14z"/></g>
+<g fill="none" stroke="#d7baff" stroke-width="3" opacity=".8"><path d="M450 260v-70h62v70M465 190v-32h32v32"/><path d="M690 230q-35-55 0-95q35 40 0 95z"/></g>
+<g fill="#e9d8ff"><circle cx="450" cy="165" r="4"/><circle cx="510" cy="165" r="4"/><circle cx="690" cy="130" r="4"/></g>
+<g fill="none" stroke="#c5a1ff" opacity=".55"><path d="M0 370Q240 325 480 370T960 360"/><path d="M0 390Q240 350 480 392T960 380"/></g>
+<g fill="#c9a9ff"><circle cx="285" cy="170" r="5"><animate attributeName="cy" values="170;150;170" dur="4s" repeatCount="indefinite"/></circle><circle cx="740" cy="190" r="4"><animate attributeName="cy" values="190;168;190" dur="5s" repeatCount="indefinite"/></circle></g>
+</svg>
