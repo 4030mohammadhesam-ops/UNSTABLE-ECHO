@@ -20,14 +20,17 @@ jobs:
           node --check community.js
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
-          source = pathlib.Path('index.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', source, re.I)
+          total = 0
           with tempfile.TemporaryDirectory() as directory:
-              for index, script in enumerate(scripts):
-                  path = pathlib.Path(directory) / f'inline-{index}.js'
-                  path.write_text(script, encoding='utf-8')
-                  subprocess.run(['node', '--check', str(path)], check=True)
-          print(f'Checked {len(scripts)} inline scripts.')
+              for filename in ('index.html', 'admin.html', 'shop.html'):
+                  source = pathlib.Path(filename).read_text(encoding='utf-8')
+                  scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', source, re.I)
+                  for index, script in enumerate(scripts):
+                      path = pathlib.Path(directory) / f'{pathlib.Path(filename).stem}-{index}.js'
+                      path.write_text(script, encoding='utf-8')
+                      subprocess.run(['node', '--check', str(path)], check=True)
+                  total += len(scripts)
+          print(f'Checked {total} inline scripts across index, admin and market pages.')
           PY
       - name: Run community API smoke tests
         run: node tests/community-smoke.test.js
