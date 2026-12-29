@@ -60,14 +60,35 @@ const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/d
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const adminSessions = new Map();
 const adminLoginAttempts = new Map();
-let siteData = { visitors: {}, audit: [] };
+let siteData = { visitors: {}, audit: [], comments: [], reports: [] };
+const presenceSessions = new Map();
+const RANKS = [
+  { id: 'unranked', name: 'Unranked', min: 0 },
+  { id: 'iron', name: 'Iron', min: 17000 },
+  { id: 'bronze', name: 'Bronze', min: 35000 },
+  { id: 'silver', name: 'Silver', min: 60000 },
+  { id: 'gold', name: 'Gold', min: 100000 },
+  { id: 'platinum', name: 'Platinum', min: 160000 },
+  { id: 'diamond', name: 'Diamond', min: 230000 },
+  { id: 'champion', name: 'Champion', min: 320000 },
+  { id: 'premium', name: 'Premium', min: 400000 }
+];
+function rankForScore(value) {
+  const score = Math.max(0, Math.floor(Number(value) || 0));
+  let rank = RANKS[0];
+  for (const tier of RANKS) if (score >= tier.min) rank = tier;
+  const next = RANKS[RANKS.indexOf(rank) + 1] || null;
+  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium' };
+}
 
 function loadSiteData() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     if (parsed && typeof parsed === 'object') siteData = {
       visitors: parsed.visitors && typeof parsed.visitors === 'object' ? parsed.visitors : {},
-      audit: Array.isArray(parsed.audit) ? parsed.audit.slice(-500) : []
+      audit: Array.isArray(parsed.audit) ? parsed.audit.slice(-500) : [],
+      comments: Array.isArray(parsed.comments) ? parsed.comments.slice(-2000) : [],
+      reports: Array.isArray(parsed.reports) ? parsed.reports.slice(-180) : []
     };
   } catch (error) {
     if (error.code !== 'ENOENT') console.error('Could not read admin data store:', error.message);
@@ -92,7 +113,9 @@ function safeVisitor(visitor) {
   return {
     id: visitor.id, name: visitor.name, createdAt: visitor.createdAt, lastSeen: visitor.lastSeen,
     visits: visitor.visits, ip: visitor.ip || '', banned: Boolean(visitor.banned), score: Number(visitor.score || 0),
-    skin: visitor.skin || '', tests: Array.isArray(visitor.tests) ? visitor.tests.slice(-10) : []
+    skin: visitor.skin || '', tests: Array.isArray(visitor.tests) ? visitor.tests.slice(-10) : [],
+    playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
+    rank: rankForScore(visitor.score)
   };
 }
 loadSiteData();
@@ -145,6 +168,125 @@ app.post('/api/visitor/test', (req, res) => {
   res.json({ ok: true });
 });
 
+
+app.post('/api/visitor/presence', (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const visitor = siteData.visitors[id];
+  if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id) || !visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
+  if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  const now = Date.now();
+  const previous = presenceSessions.get(id);
+  if (previous && now > previous && now - previous <= 90_000) {
+    visitor.playtimeSeconds = Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)) + Math.min(45, Math.floor((now - previous) / 1000));
+  }
+  presenceSessions.set(id, now);
+  visitor.lastSeen = new Date(now).toISOString();
+  saveSiteData();
+  res.json({ ok: true, playtimeSeconds: Number(visitor.playtimeSeconds || 0) });
+});
+
+app.get('/api/community/leaderboard', (_req, res) => {
+  const players = Object.values(siteData.visitors)
+    .filter(visitor => !visitor.banned && (Number(visitor.score) > 0 || Number(visitor.playtimeSeconds) > 0))
+    .sort((a, b) => Number(b.score || 0) - Number(a.score || 0) || Number(b.playtimeSeconds || 0) - Number(a.playtimeSeconds || 0))
+    .slice(0, 100)
+    .map((visitor, index) => ({
+      position: index + 1,
+      name: String(visitor.name || 'Player').slice(0, 24),
+      score: Math.max(0, Math.floor(Number(visitor.score) || 0)),
+      playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
+      rank: rankForScore(visitor.score),
+      scoreVerified: false
+    }));
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=30');
+  res.json({ players, updatedAt: new Date().toISOString(), scorePolicy: 'Player-reported personal best; not independently verified.' });
+});
+
+app.get('/api/community/profile/:id', (req, res) => {
+  const id = String(req.params.id || '').slice(0, 80);
+  const visitor = siteData.visitors[id];
+  if (!visitor || visitor.banned) return res.status(404).json({ error: 'Public profile is unavailable.' });
+  res.json({
+    name: String(visitor.name || 'Player').slice(0, 24),
+    score: Math.max(0, Math.floor(Number(visitor.score) || 0)),
+    playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
+    rank: rankForScore(visitor.score),
+    scoreVerified: false
+  });
+});
+
+app.get('/api/community/comments', (_req, res) => {
+  const comments = (Array.isArray(siteData.comments) ? siteData.comments : [])
+    .filter(comment => comment.status === 'approved')
+    .slice(-60).reverse()
+    .map(({ id, name, text, createdAt }) => ({ id, name, text, createdAt }));
+  res.setHeader('Cache-Control', 'public, max-age=20, stale-while-revalidate=20');
+  res.json({ comments });
+});
+
+app.post('/api/community/comments', (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const visitor = siteData.visitors[id];
+  const bodyText = typeof req.body?.text === 'string' ? req.body.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 600) : '';
+  if (!visitor || visitor.banned) return res.status(403).json({ error: 'Register an active visitor account before commenting.' });
+  if (bodyText.length < 3) return res.status(400).json({ error: 'Comment must contain at least 3 characters.' });
+  const now = Date.now();
+  if (visitor.lastCommentAt && now - Date.parse(visitor.lastCommentAt) < 60_000) {
+    return res.status(429).json({ error: 'Please wait one minute before posting another comment.' });
+  }
+  const pendingCount = siteData.comments.filter(item => item.visitorId === id && item.status === 'pending').length;
+  if (pendingCount >= 3) return res.status(429).json({ error: 'You already have 3 comments awaiting review.' });
+  const comment = {
+    id: crypto.randomUUID(), visitorId: id, name: String(visitor.name || 'Player').slice(0, 24),
+    text: bodyText, status: 'pending', createdAt: new Date(now).toISOString()
+  };
+  siteData.comments.push(comment);
+  siteData.comments = siteData.comments.slice(-2000);
+  visitor.lastCommentAt = comment.createdAt;
+  saveSiteData();
+  res.status(201).json({ ok: true, status: 'pending', message: 'Your comment was sent for moderator review.' });
+});
+
+app.get('/api/admin/comments', adminAuth, (_req, res) => {
+  const comments = (Array.isArray(siteData.comments) ? siteData.comments : []).slice(-250).reverse();
+  res.json({ comments, pending: comments.filter(comment => comment.status === 'pending').length });
+});
+
+app.post('/api/admin/comments/:id/moderate', adminAuth, (req, res) => {
+  const id = String(req.params.id || '').slice(0, 80);
+  const action = String(req.body?.action || '');
+  const index = siteData.comments.findIndex(comment => comment.id === id);
+  if (index < 0) return res.status(404).json({ error: 'Comment not found.' });
+  if (action === 'delete') siteData.comments.splice(index, 1);
+  else if (action === 'approve' || action === 'hide') siteData.comments[index].status = action === 'approve' ? 'approved' : 'hidden';
+  else return res.status(400).json({ error: 'Unknown moderation action.' });
+  siteData.audit.push({ name: siteData.comments[index]?.name || 'Comment', action: 'comment-' + action, at: new Date().toISOString() });
+  siteData.audit = siteData.audit.slice(-500);
+  saveSiteData();
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/reports', adminAuth, (_req, res) => {
+  res.json({ reports: (Array.isArray(siteData.reports) ? siteData.reports : []).slice(-60).reverse() });
+});
+
+app.post('/api/admin/reports', adminAuth, (req, res) => {
+  const field = (value, max) => String(value || '').trim().slice(0, max);
+  const report = {
+    id: crypto.randomUUID(), date: new Date().toISOString(),
+    summary: field(req.body?.summary, 1600),
+    files: field(req.body?.files, 1200),
+    bugs: field(req.body?.bugs, 1200),
+    tests: field(req.body?.tests, 1200),
+    remaining: field(req.body?.remaining, 1200)
+  };
+  if (!report.summary) return res.status(400).json({ error: 'A report summary is required.' });
+  siteData.reports.push(report);
+  siteData.reports = siteData.reports.slice(-180);
+  saveSiteData();
+  res.status(201).json({ ok: true, report });
+});
+
 app.post('/api/admin/login', (req, res) => {
   const loginKey = req.ip || req.socket.remoteAddress || 'unknown';
   const now = Date.now();
@@ -191,7 +333,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
 });
 
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
