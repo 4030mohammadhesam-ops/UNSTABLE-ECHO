@@ -20,13 +20,12 @@ Explore the factions, discover character profiles, complete the 45-question game
 1. Install **Node.js 18 or newer**.
 2. Extract the project folder.
 3. Double-click `START-HM-KING.bat`.
-4. The launcher installs the backend dependencies if needed and starts the local server.
+4. The launcher installs the server dependencies if needed and starts the local server.
 5. Open `http://127.0.0.1:8787` in your browser.
 
 You can also run the backend manually:
 
 ```powershell
-cd backend
 npm install
 npm start
 ```
@@ -68,3 +67,8 @@ UNSTABLE-ECHO-HM-KING-v3.5/
 - This is an unofficial fan-made project and is not affiliated with the creators of Unstable SMP.
 
 **Created by HM_KING.**
+
+
+## ECHO AI chat backend
+
+The ECHO AI page is a static frontend. Its chat API is provided by the Node.js server in the project root. To host it, deploy this repository as a Node web service using `npm install` and `npm start`. Configure `CHAT_API_URL`, `CHAT_API_KEY`, and `CHAT_MODEL` as private environment variables in the hosting dashboard. Never commit a real API key. After deployment, set `window.ECHO_API_BASE` in `echo-ai.html` to the HTTPS URL of the deployed backend. Until both the model provider and backend URL are configured, live chat remains unavailable.
