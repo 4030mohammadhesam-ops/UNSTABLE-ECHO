@@ -12,8 +12,8 @@ const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_FRAMES = 8;
 const ANALYSIS_TIMEOUT_MS = 8 * 60 * 1000;
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || '';
-const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-6.3-astra';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_BYTES = 150 * 1024 * 1024;
 const upload = multer({
   dest: os.tmpdir(),
@@ -50,7 +50,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.resolve(__dirname)));
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'OpenAI', chatReady: Boolean(OPENAI_API_KEY), chatEngine: OPENAI_API_KEY ? OPENAI_MODEL : 'built-in guide only', videoAIReady: Boolean(OPENAI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: OPENAI_API_KEY ? OPENAI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
@@ -82,36 +82,38 @@ async function runFfmpeg(input, outDir) {
   });
 }
 
-async function callOpenAI(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '') {
-  if (!OPENAI_API_KEY) throw new Error('OpenAI is not configured. The service owner must add OPENAI_API_KEY to Render environment variables.');
+async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '') {
+  if (!GEMINI_API_KEY) throw new Error('Gemini is not configured. Add GEMINI_API_KEY to Render environment variables.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const sourceParts = typeof input === 'string'
+      ? [{ type: 'input_text', text: input }]
+      : (Array.isArray(input) && input[0]?.content ? input[0].content : input);
+    const parts = (sourceParts || []).map(part => {
+      if (part.type === 'input_image') {
+        const match = String(part.image_url || '').match(/^data:image\\/([a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (!match) throw new Error('Invalid image data supplied to Gemini.');
+        return { inlineData: { mimeType: 'image/' + match[1], data: match[2] } };
+      }
+      return { text: String(part.text || '') };
+    });
+    const body = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: { maxOutputTokens: 2200, temperature: 0.6 },
+      ...(instructions ? { systemInstruction: { parts: [{ text: instructions }] } } : {})
+    };
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_API_KEY}` },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
       signal: controller.signal,
-      body: JSON.stringify({
-        model: OPENAI_MODEL,
-        input,
-        ...(instructions ? { instructions } : {}),
-        max_output_tokens: 2200,
-        store: false
-      })
+      body: JSON.stringify(body)
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const detail = payload.error?.message || `OpenAI returned HTTP ${response.status}.`;
-      throw new Error(detail);
-    }
-    const answer = (payload.output || [])
-      .filter(item => item.type === 'message')
-      .flatMap(item => item.content || [])
-      .filter(part => part.type === 'output_text')
-      .map(part => part.text || '')
-      .join('\n')
-      .trim() || String(payload.output_text || '').trim();
-    if (!answer) throw new Error('OpenAI returned an empty response.');
+    if (!response.ok) throw new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
+    const answer = (payload.candidates || []).flatMap(candidate => candidate.content?.parts || [])
+      .map(part => part.text || '').join('\\n').trim();
+    if (!answer) throw new Error('Gemini returned an empty response.');
     return answer;
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('AI request timed out. Try again with a shorter message or clip.');
@@ -131,7 +133,7 @@ async function analyzeVideoFrames(images, language = 'en') {
     image_url: `data:image/jpeg;base64,${data}`,
     detail: 'low'
   });
-  return callOpenAI([{ role: 'user', content }]);
+  return callGemini([{ role: 'user', content }]);
 }
 
 function cleanQuiz(raw) {
@@ -195,7 +197,7 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
   const workDir = path.join(os.tmpdir(), `unstable-echo-${crypto.randomUUID()}`);
   try {
-    if (!OPENAI_API_KEY) throw new Error('OpenAI video analysis is not configured on Render yet. Add OPENAI_API_KEY to the service environment.');
+    if (!GEMINI_API_KEY) throw new Error('Gemini video analysis is not configured on Render yet. Add GEMINI_API_KEY to the service environment.');
     if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is unavailable on this server.');
     fs.mkdirSync(workDir, { recursive: true });
     await runFfmpeg(req.file.path, workDir);
@@ -204,7 +206,7 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
     const images = files.slice(0, MAX_FRAMES).map(file => fs.readFileSync(path.join(workDir, file)).toString('base64'));
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
     const analysis = await analyzeVideoFrames(images, language);
-    res.json({ ok: true, analysis, framesAnalysed: images.length, model: OPENAI_MODEL, provider: 'OpenAI' });
+    res.json({ ok: true, analysis, framesAnalysed: images.length, model: GEMINI_MODEL, provider: 'Google Gemini' });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
@@ -255,22 +257,23 @@ app.post('/api/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
     const language = req.body?.language === 'en' ? 'en' : 'fa';
-    if (!OPENAI_API_KEY) {
+    if (!GEMINI_API_KEY) {
       return res.json({
         reply: echoLocalAnswer(message, language) + (language === 'fa'
-          ? '\n\nنکته: اتصال OpenAI هنوز روی سرور فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
-          : '\n\nNote: OpenAI is not configured on the server yet; this answer uses the built-in project guide.'),
+          ? '\n\nنکته: اتصال Gemini هنوز روی سرور فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
+          : '\n\nNote: Gemini is not configured on the server yet; this answer uses the built-in project guide.'),
         mode: 'local-knowledge',
+        provider: 'Google Gemini',
         aiReady: false
       });
     }
     try {
       const instructions = `You are ECHO, the AI assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Be genuinely helpful and conversational, not a short keyword lookup. Use project facts only when supported; clearly label fan-made project details, inference, and uncertainty. Never invent character facts, statistics, or events. For broad questions, give a direct answer, explain the reasoning, and add a useful example or next step. Keep responses clear, concise, and age-appropriate.`;
-      const reply = await callOpenAI(message, 60000, instructions);
-      return res.json({ reply, mode: 'openai', model: OPENAI_MODEL, provider: 'OpenAI', aiReady: true });
+      const reply = await callGemini(message, 60000, instructions);
+      return res.json({ reply, mode: 'gemini', model: GEMINI_MODEL, provider: 'Google Gemini', aiReady: true });
     } catch (error) {
-      console.error('OpenAI chat error:', error.message);
-      return res.status(502).json({ error: language === 'fa' ? 'OpenAI پاسخ نداد. تنظیم کلید، دسترسی مدل و گزارش‌های Render باید بررسی شود.' : 'OpenAI did not return a response. Check the API key, model access and Render logs.' });
+      console.error('Gemini chat error:', error.message);
+      return res.status(502).json({ error: language === 'fa' ? 'Gemini پاسخ نداد. کلید، دسترسی مدل رایگان و گزارش‌های Render را بررسی کن.' : 'Gemini did not return a response. Check the API key, free-tier model access and Render logs.' });
     }
   } catch (error) {
     console.error('ECHO local chat error:', error);
@@ -285,5 +288,5 @@ app.use((err, _req, res, _next) => {
 
 app.listen(PORT, HOST, () => {
   console.log(`UNSTABLE // ECHO running at http://${HOST}:${PORT}`);
-  console.log(`OpenAI: ${OPENAI_API_KEY ? OPENAI_MODEL : 'not configured'}`);
+  console.log(`Gemini: ${GEMINI_API_KEY ? GEMINI_MODEL : 'not configured'}`);
 });
