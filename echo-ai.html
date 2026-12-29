@@ -35,11 +35,11 @@
 </div></main></div><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const API_BASE=(window.ECHO_API_BASE||'https://unstable-echo.onrender.com').replace(/\/$/,'');
+const API_BASE=(window.ECHO_API_BASE||'https://unstable-echo-api.onrender.com').replace(/\/$/,'');
 let lang='en',busy=false;
 const copy={
- en:{ready:'ECHO service ready',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Thinking...',hero:'Your guide to UNSTABLE // ECHO. Ask about characters, factions, the quiz and website features.',hello:'Hi! I’m ECHO, your free UNSTABLE // ECHO guide. Ask me about factions, characters, the 45-question quiz or the website.',note:'OpenAI-powered ECHO assistant. If OpenAI is not configured on the server, the built-in project guide is used instead.',chat:'Chat with ECHO',online:'● CHECKING ECHO SERVICE',search:'What are you looking for?',suggest:'SUGGESTED QUESTIONS',you:'YOU',groups:'FACTIONS',groupsSub:'Explore the three project factions',quiz:'QUIZ GUIDE',quizSub:'Understand the 45-question quiz',people:'CHARACTERS',peopleSub:'Explore character profiles',guide:'WEBSITE GUIDE',guideSub:'Find features and sections',chips:['What is different about the three factions?','What makes a good group leader?','How does the 45-question quiz work?']},
- fa:{ready:'سرویس ECHO آماده است',placeholder:'پیامت را برای ECHO بنویس...',empty:'اول یک پیام بنویس.',wait:'در حال آماده‌سازی پاسخ...',hero:'راهنمای تو در UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها، آزمون و امکانات سایت سؤال بپرس.',hello:'سلام! من ECHO هستم؛ راهنمای رایگان UNSTABLE // ECHO. درباره گروه‌ها، شخصیت‌ها، آزمون ۴۵ سؤالی یا سایت سؤال بپرس.',note:'دستیار ECHO با OpenAI کار می‌کند. اگر اتصال OpenAI روی سرور فعال نباشد، راهنمای داخلی پروژه جایگزین می‌شود.',chat:'گفت‌وگو با ECHO',online:'● در حال بررسی اتصال',search:'دنبال چه چیزی می‌گردی؟',suggest:'سؤال‌های پیشنهادی',you:'شما',groups:'گروه‌ها',groupsSub:'آشنایی با سه گروه پروژه',quiz:'راهنمای آزمون',quizSub:'آشنایی با آزمون ۴۵ سؤالی',people:'شخصیت‌ها',peopleSub:'مشاهده پروفایل شخصیت‌ها',guide:'راهنمای سایت',guideSub:'پیدا کردن امکانات و بخش‌ها',chips:['تفاوت سه گروه چیست؟','ویژگی‌های یک رهبر خوب چیست؟','آزمون ۴۵ سؤالی چطور کار می‌کند؟']}
+ en:{ready:'ECHO service ready',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Thinking...',hero:'Your guide to UNSTABLE // ECHO. Ask about characters, factions, the quiz and website features.',hello:'Hi! I’m ECHO, your free UNSTABLE // ECHO guide. Ask me about factions, characters, the 45-question quiz or the website.',note:'Gemini-powered ECHO assistant. If Gemini is not configured on the server, the built-in project guide is used instead.',chat:'Chat with ECHO',online:'● CHECKING ECHO SERVICE',search:'What are you looking for?',suggest:'SUGGESTED QUESTIONS',you:'YOU',groups:'FACTIONS',groupsSub:'Explore the three project factions',quiz:'QUIZ GUIDE',quizSub:'Understand the 45-question quiz',people:'CHARACTERS',peopleSub:'Explore character profiles',guide:'WEBSITE GUIDE',guideSub:'Find features and sections',chips:['What is different about the three factions?','What makes a good group leader?','How does the 45-question quiz work?']},
+ fa:{ready:'سرویس ECHO آماده است',placeholder:'پیامت را برای ECHO بنویس...',empty:'اول یک پیام بنویس.',wait:'در حال آماده‌سازی پاسخ...',hero:'راهنمای تو در UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها، آزمون و امکانات سایت سؤال بپرس.',hello:'سلام! من ECHO هستم؛ راهنمای رایگان UNSTABLE // ECHO. درباره گروه‌ها، شخصیت‌ها، آزمون ۴۵ سؤالی یا سایت سؤال بپرس.',note:'دستیار ECHO با Google Gemini کار می‌کند. اگر اتصال Gemini روی سرور فعال نباشد، راهنمای داخلی پروژه جایگزین می‌شود.',chat:'گفت‌وگو با ECHO',online:'● در حال بررسی اتصال',search:'دنبال چه چیزی می‌گردی؟',suggest:'سؤال‌های پیشنهادی',you:'شما',groups:'گروه‌ها',groupsSub:'آشنایی با سه گروه پروژه',quiz:'راهنمای آزمون',quizSub:'آشنایی با آزمون ۴۵ سؤالی',people:'شخصیت‌ها',peopleSub:'مشاهده پروفایل شخصیت‌ها',guide:'راهنمای سایت',guideSub:'پیدا کردن امکانات و بخش‌ها',chips:['تفاوت سه گروه چیست؟','ویژگی‌های یک رهبر خوب چیست؟','آزمون ۴۵ سؤالی چطور کار می‌کند؟']}
 };
 function add(text,who){const el=document.createElement('div');el.className='msg '+who;const small=document.createElement('small');small.textContent=who==='ai'?'ECHO AI':copy[lang].you;el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
@@ -64,8 +64,8 @@ async function sendMessage(value){
   if(!answer)throw new Error('The server returned an empty answer.');
   add(answer,'ai');
   $('online').textContent=data.mode==='local-knowledge'
-   ?(lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · OPENAI NOT CONFIGURED')
-   :(lang==='fa'?'● OpenAI متصل':'● OPENAI CONNECTED');
+   ?(lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · GEMINI NOT CONFIGURED')
+   :(lang==='fa'?'● Gemini متصل':'● GEMINI CONNECTED');
  }catch(error){
   add((lang==='fa'?'اتصال به سرویس پاسخ‌گو ناموفق بود: ':'Assistant service unavailable: ')+error.message,'ai');
   $('online').textContent=lang==='fa'?'● اتصال ناموفق':'● OFFLINE';
@@ -77,10 +77,10 @@ async function checkService(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(data.chatReady){
-   $('online').textContent=lang==='fa'?'● کلید OpenAI شناسایی شد':'● OPENAI KEY DETECTED';
+   $('online').textContent=lang==='fa'?'● کلید Gemini شناسایی شد':'● GEMINI KEY DETECTED';
    $('state').textContent=lang==='fa'?'کلید روی سرور تنظیم شده':'Server key detected';
   }else{
-   $('online').textContent=lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · OPENAI NOT CONFIGURED';
+   $('online').textContent=lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · GEMINI NOT CONFIGURED';
   }
   if(!data.ffmpegReady)$('state').textContent=lang==='fa'?'FFmpeg در دسترس نیست':'FFmpeg unavailable';
  }catch(error){
