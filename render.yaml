@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: unstable-echo-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: CHAT_API_URL
+        sync: false
+      - key: CHAT_API_KEY
+        sync: false
+      - key: CHAT_MODEL
+        sync: false
