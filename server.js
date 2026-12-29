@@ -26,7 +26,11 @@ const upload = multer({
       '.3g2', '.ts', '.mts', '.m2ts', '.vob', '.ogv', '.gifv'
     ]);
     const mime = String(file.mimetype || '').toLowerCase();
-    const allowed = mime.startsWith('video/') || supportedExtensions.has(ext);
+    // Some mobile pickers send a valid video with a generic or missing MIME type
+    // and may omit the original extension. Accept generic binary uploads here;
+    // FFmpeg performs the actual media validation before any frames are analyzed.
+    const genericBinaryMime = mime === 'application/octet-stream' || mime === 'binary/octet-stream' || mime === '';
+    const allowed = mime.startsWith('video/') || supportedExtensions.has(ext) || genericBinaryMime;
     cb(allowed ? null : new Error('Unsupported file type. Choose a common video file such as MP4, MOV, MKV, WebM, AVI, WMV, MPEG, 3GP or TS.'), allowed);
   }
 });
