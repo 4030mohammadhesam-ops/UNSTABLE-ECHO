@@ -8,8 +8,8 @@ const path = require('path');
 const crypto = require('crypto');
 
 const app = express();
-const PORT = 8787;
-const HOST = '127.0.0.1';
+const PORT = Number(process.env.PORT || 8787);
+const HOST = process.env.HOST || '0.0.0.0';
 const MAX_FRAMES = 8;
 const ANALYSIS_TIMEOUT_MS = 8 * 60 * 1000;
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
@@ -228,6 +228,72 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
   } finally {
     if (req.file?.path) fs.rmSync(req.file.path, { force: true });
     fs.rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+
+const CHAT_API_URL = process.env.CHAT_API_URL || '';
+const CHAT_API_KEY = process.env.CHAT_API_KEY || '';
+const CHAT_MODEL = process.env.CHAT_MODEL || '';
+const chatRate = new Map();
+const CHAT_SYSTEM = `You are ECHO AI, the helpful guide inside UNSTABLE // ECHO, a fan-made Unstable SMP-inspired website created by HM_KING.
+Answer in the language the visitor uses (Persian or English). Be concise, friendly, accurate, and clear.
+Your knowledge scope: this website has a 45-question gameplay-style quiz, character profiles, three fan-made factions named End, Overworld, and Nether, a War Room, optional gameplay video analysis, and Echo Run.
+The faction structure of 20 members each and the independent-player representation are fan-made project assumptions, not official canon. Never present fan-made details as official facts.
+If asked about a character or event not covered by the provided context, say you are not certain instead of inventing details.
+Help visitors navigate the website and understand quiz results. Do not claim to see a user's quiz answers unless they share them in the conversation.
+Do not request passwords, API keys, personal contact details, or sensitive personal information. Do not claim to perform actions you cannot perform.`;
+
+app.post('/api/chat', async (req, res) => {
+  try {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const recent = (chatRate.get(ip) || []).filter(t => now - t < 60_000);
+    if (recent.length >= 12) return res.status(429).json({ error: 'Too many messages. Please wait a minute and try again.' });
+    recent.push(now);
+    chatRate.set(ip, recent);
+    if (chatRate.size > 2000) {
+      for (const [key, values] of chatRate) if (!values.some(t => now - t < 60_000)) chatRate.delete(key);
+    }
+
+    const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
+    const language = req.body?.language === 'en' ? 'English' : 'Persian';
+    if (!message) return res.status(400).json({ error: 'Write a message first.' });
+    if (!CHAT_API_URL || !CHAT_API_KEY || !CHAT_MODEL) {
+      return res.status(503).json({ error: 'ECHO AI model service is not configured on the server yet.' });
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45_000);
+    try {
+      const upstream = await fetch(CHAT_API_URL, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${CHAT_API_KEY}`, 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: CHAT_MODEL,
+          temperature: 0.45,
+          max_tokens: 500,
+          messages: [
+            { role: 'system', content: CHAT_SYSTEM + `\\nRespond in ${language} unless the visitor clearly writes in another language.` },
+            { role: 'user', content: message }
+          ]
+        })
+      });
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error('ECHO AI provider error:', upstream.status);
+        return res.status(502).json({ error: 'The AI provider could not complete this request. Please try again later.' });
+      }
+      const reply = data.choices?.[0]?.message?.content;
+      if (typeof reply !== 'string' || !reply.trim()) return res.status(502).json({ error: 'The AI provider returned an empty response.' });
+      res.json({ reply: reply.trim().slice(0, 5000), model: CHAT_MODEL });
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (error) {
+    const timedOut = error.name === 'AbortError';
+    res.status(timedOut ? 504 : 502).json({ error: timedOut ? 'The AI request timed out. Try again.' : 'The AI service is temporarily unavailable.' });
   }
 });
 
