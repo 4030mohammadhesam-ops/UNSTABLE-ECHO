@@ -54,6 +54,26 @@ assert.ok(
       body: JSON.stringify({ visitorId, name: 'ECHO Test', bestScore: 450000 })
     });
     assert.equal(registered.response.status, 200);
+    assert.ok(typeof registered.data.accessToken === 'string' && registered.data.accessToken.length >= 32);
+    const visitorAuth = { Authorization: 'Bearer ' + registered.data.accessToken };
+    const catalog = await call('/api/shop/catalog');
+    assert.equal(catalog.response.status, 200);
+    assert.equal(catalog.data.items.length, 12);
+    const walletUnauthorized = await call('/api/visitor/wallet/' + visitorId);
+    assert.equal(walletUnauthorized.response.status, 401);
+    const walletStart = await call('/api/visitor/wallet/' + visitorId, { headers: visitorAuth });
+    assert.equal(walletStart.response.status, 200);
+    assert.equal(walletStart.data.walletPoints, 0);
+    const scoreUnauthorized = await call('/api/visitor/score', {
+      method: 'POST', body: JSON.stringify({ visitorId, bestScore: 3000000 })
+    });
+    assert.equal(scoreUnauthorized.response.status, 401);
+    const scoreSynced = await call('/api/visitor/score', {
+      method: 'POST', headers: visitorAuth,
+      body: JSON.stringify({ visitorId, bestScore: 3000000 })
+    });
+    assert.equal(scoreSynced.response.status, 200);
+    assert.equal(scoreSynced.data.score, 3000000);
     const profile = await call('/api/community/profile/' + visitorId);
     assert.equal(profile.data.rank.name, 'Premium');
     assert.equal(profile.data.rank.premium, true);
@@ -101,6 +121,43 @@ assert.ok(
     });
     assert.equal(login.response.status, 200);
     const auth = { Authorization: 'Bearer ' + login.data.token };
+    const walletGrant = await call('/api/admin/visitor/' + visitorId + '/action', {
+      method: 'POST', headers: auth,
+      body: JSON.stringify({ action: 'wallet', amount: 25000 })
+    });
+    assert.equal(walletGrant.response.status, 200);
+    assert.equal(walletGrant.data.visitor.walletPoints, 25000);
+    const unauthPurchase = await call('/api/shop/purchase', {
+      method: 'POST', body: JSON.stringify({ visitorId, itemId: 'skin-notskrilley', requestId: 'unauth_try_0001' })
+    });
+    assert.equal(unauthPurchase.response.status, 401);
+    const purchase = await call('/api/shop/purchase', {
+      method: 'POST', headers: visitorAuth,
+      body: JSON.stringify({ visitorId, itemId: 'skin-notskrilley', requestId: 'purchase_test_0001' })
+    });
+    assert.equal(purchase.response.status, 201);
+    assert.equal(purchase.data.walletPoints, 5000);
+    assert.equal(purchase.data.item.id, 'skin-notskrilley');
+    const duplicatePurchase = await call('/api/shop/purchase', {
+      method: 'POST', headers: visitorAuth,
+      body: JSON.stringify({ visitorId, itemId: 'skin-notskrilley', requestId: 'purchase_test_0001' })
+    });
+    assert.equal(duplicatePurchase.response.status, 200);
+    assert.equal(duplicatePurchase.data.duplicate, true);
+    const repeatedItem = await call('/api/shop/purchase', {
+      method: 'POST', headers: visitorAuth,
+      body: JSON.stringify({ visitorId, itemId: 'skin-notskrilley', requestId: 'purchase_test_0002' })
+    });
+    assert.equal(repeatedItem.response.status, 409);
+    const insufficient = await call('/api/shop/purchase', {
+      method: 'POST', headers: visitorAuth,
+      body: JSON.stringify({ visitorId, itemId: 'skin-horace-altman', requestId: 'purchase_test_0003' })
+    });
+    assert.equal(insufficient.response.status, 402);
+    const walletAfter = await call('/api/visitor/wallet/' + visitorId, { headers: visitorAuth });
+    assert.equal(walletAfter.data.walletPoints, 5000);
+    assert.equal(walletAfter.data.ownedItems.length, 1);
+    assert.equal(walletAfter.data.transactions.filter(tx => tx.type === 'purchase').length, 1);
     const moderation = await call('/api/admin/comments', { headers: auth });
     assert.equal(moderation.data.pending, 1);
     const commentId = moderation.data.comments[0].id;
