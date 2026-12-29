@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b16">
@@ -34,13 +34,56 @@
 <div class="footnote" id="note">نسخه رابط ECHO AI · برای پاسخ هوشمند زنده، سرویس مدل باید به بک‌اند آنلاین متصل شود. کلیدهای API نباید در مرورگر قرار بگیرند.</div>
 </div></main></div><div class="toast" id="toast"></div>
 <script>
-const $=id=>document.getElementById(id);const API_BASE=(window.ECHO_API_BASE||'').replace(/\\/$/,'');let lang='fa',busy=false;
-const copy={fa:{ready:'رابط آماده است',placeholder:'پیامت را برای ECHO بنویس...',empty:'اول یک پیام بنویس.',wait:'در حال دریافت پاسخ...',fail:'سرویس هوش مصنوعی هنوز به بک‌اند آنلاین متصل نشده است. رابط آماده است؛ برای فعال‌سازی پاسخ واقعی باید API امن روی سرور تنظیم شود.',hero:'دستیار هوشمند دنیای UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها و نتیجه آزمونت سؤال بپرس.',hello:'سلام! من ECHO هستم. می‌توانم درباره دنیای Unstable، شخصیت‌ها، گروه‌ها و بخش‌های سایت راهنمایی‌ات کنم. از کجا شروع کنیم؟',note:'نسخه رابط ECHO AI · برای پاسخ هوشمند زنده، سرویس مدل باید به بک‌اند آنلاین متصل شود. کلیدهای API نباید در مرورگر قرار بگیرند.'},en:{ready:'Interface ready',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Waiting for a response...',fail:'The AI service is not connected to the online backend yet. The interface is ready; a secure server-side API is needed to enable live answers.',hero:'Your intelligent guide to UNSTABLE // ECHO. Ask about characters, factions and your quiz result.',hello:'Hi! I’m ECHO. I can guide you through the Unstable universe, characters, factions and this website. Where should we start?',note:'ECHO AI interface preview · Live AI responses require a model service connected to the online backend. API keys must never be placed in browser code.'}};
-function add(text,who){const el=document.createElement('div');el.className='msg '+who;const small=document.createElement('small');small.textContent=who==='ai'?'ECHO AI':'YOU';el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2800)}
-async function sendMessage(value){const text=value.trim();if(!text||busy){if(!text)toast(copy[lang].empty);return}add(text,'user');$('prompt').value='';busy=true;$('send').disabled=true;$('state').textContent=copy[lang].wait;$('online').textContent='● در حال پردازش';try{if(!API_BASE){add('سرور هوش مصنوعی هنوز منتشر و متصل نشده است. رابط آماده است؛ بعد از راه‌اندازی سرور، آدرس آن به این صفحه متصل می‌شود.','ai');$('online').textContent='● در انتظار راه‌اندازی سرور';return}const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,language:lang,source:'unstable-echo'})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||('HTTP '+response.status));const answer=data.reply||data.response||data.message;if(!answer)throw new Error('Empty response');add(String(answer),'ai');$('online').textContent='● متصل'}catch(err){add(copy[lang].fail,'ai');$('online').textContent='● نیازمند اتصال سرور'}finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}}
-$('send').addEventListener('click',()=>sendMessage($('prompt').value));$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('prompt').value)}});
+const $=id=>document.getElementById(id);
+const API_BASE=(window.ECHO_API_BASE||'').replace(/\/$/,'');
+let lang='en',busy=false;
+const copy={
+ en:{ready:'Free assistant ready',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Thinking...',hero:'Your guide to UNSTABLE // ECHO. Ask about characters, factions, the quiz and website features.',hello:'Hi! I’m ECHO, your free UNSTABLE // ECHO guide. Ask me about factions, characters, the 45-question quiz or the website.',note:'ECHO Local · Free built-in project knowledge. No external AI API or installation is required.',chat:'Chat with ECHO',online:'● FREE LOCAL MODE',search:'What are you looking for?',suggest:'SUGGESTED QUESTIONS',you:'YOU',groups:'FACTIONS',groupsSub:'Explore the three project factions',quiz:'QUIZ GUIDE',quizSub:'Understand the 45-question quiz',people:'CHARACTERS',peopleSub:'Explore character profiles',guide:'WEBSITE GUIDE',guideSub:'Find features and sections',chips:['What is different about the three factions?','What makes a good group leader?','How does the 45-question quiz work?']},
+ fa:{ready:'دستیار رایگان آماده است',placeholder:'پیامت را برای ECHO بنویس...',empty:'اول یک پیام بنویس.',wait:'در حال آماده‌سازی پاسخ...',hero:'راهنمای تو در UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها، آزمون و امکانات سایت سؤال بپرس.',hello:'سلام! من ECHO هستم؛ راهنمای رایگان UNSTABLE // ECHO. درباره گروه‌ها، شخصیت‌ها، آزمون ۴۵ سؤالی یا سایت سؤال بپرس.',note:'ECHO Local · دانش داخلی رایگان پروژه. بدون API خارجی و بدون نیاز به نصب.',chat:'گفت‌وگو با ECHO',online:'● حالت رایگان محلی',search:'دنبال چه چیزی می‌گردی؟',suggest:'سؤال‌های پیشنهادی',you:'شما',groups:'گروه‌ها',groupsSub:'آشنایی با سه گروه پروژه',quiz:'راهنمای آزمون',quizSub:'آشنایی با آزمون ۴۵ سؤالی',people:'شخصیت‌ها',peopleSub:'مشاهده پروفایل شخصیت‌ها',guide:'راهنمای سایت',guideSub:'پیدا کردن امکانات و بخش‌ها',chips:['تفاوت سه گروه چیست؟','ویژگی‌های یک رهبر خوب چیست؟','آزمون ۴۵ سؤالی چطور کار می‌کند؟']}
+};
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;const small=document.createElement('small');small.textContent=who==='ai'?'ECHO AI':copy[lang].you;el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function localAnswer(raw){
+ const q=raw.toLowerCase();
+ const has=(...words)=>words.some(w=>q.includes(w));
+ const fa=lang==='fa';
+ if(has('سلام','درود','hello','hi','hey'))return fa?'سلام! من ECHO هستم؛ راهنمای رایگان سایت UNSTABLE // ECHO. می‌توانم درباره گروه‌های End، Overworld و Nether، شخصیت‌ها، آزمون ۴۵ سؤالی و امکانات سایت راهنمایی‌ات کنم.':'Hello! I’m ECHO, the free guide for UNSTABLE // ECHO. I can help with the End, Overworld and Nether factions, characters, the 45-question quiz and website features.';
+ if(has('گروه','جناح','faction','team','end','overworld','nether'))return fa?'در این پروژه سه گروه اصلی داریم: End، Overworld و Nether. ترکیب و نقش‌های این گروه‌ها بخشی از طراحی طرفداری این وب‌سایت است و نباید آن را اطلاعات رسمی قطعی دانست. برای معرفی اعضا، بخش گروه‌ها را در صفحه اصلی باز کن.':'This project has three main factions: End, Overworld and Nether. Their line-ups and roles are fan-made website content, not official canon. Open the Factions section on the home page to explore them.';
+ if(has('آزمون','سوال','سؤال','quiz','question','نتیجه','45'))return fa?'آزمون سایت ۴۵ سؤال دارد و برای توصیف سبک بازی و تصمیم‌گیری طراحی شده است. پاسخ‌ها را انتخاب کن و در پایان سه شخصیت نزدیک به انتخاب‌هایت را ببین. این آزمون سرگرمی و تحلیلی است، نه سنجش قطعی مهارت.':'The quiz has 45 questions and describes your play style and decision-making. Complete it to see three character matches. It is an entertainment-oriented profile, not a definitive skill test.';
+ if(has('شخصیت','کاراکتر','character','player','بازیکن','wemmbu','flamefrags','minetech'))return fa?'در بخش شخصیت‌ها پروفایل چهره‌های مرتبط با پروژه را می‌بینی. اگر نام شخصیت مشخصی را بگویی، می‌توانم در حد اطلاعات راهنمای داخلی سایت راهنمایی کنم؛ اطلاعات ناموجود را حدس نمی‌زنم.':'The Characters section contains profiles of figures represented in this project. Ask about a specific name and I’ll use the available project guide; I won’t invent missing details.';
+ if(has('ویدئو','ویدیو','video','تحلیل','analysis'))return fa?'بخش Video Lab برای بررسی کلی ویدئوی گیم‌پلی طراحی شده است. تحلیل کامل ویدئو به ابزارهای پردازش جداگانه روی سرور نیاز دارد و ممکن است در نسخه میزبانی رایگان فعال نباشد.':'Video Lab is designed for high-level gameplay video review. Full video analysis requires separate processing tools on the server and may not be available on the free hosted instance.';
+ if(has('سایت','راهنما','کجا','بخش','website','where','navigate','help'))return fa?'از منوی اصلی می‌توانی به آزمون، شخصیت‌ها، گروه‌ها، Video Lab، War Room و ECHO AI بروی. در گوشی از منوی بالای صفحه استفاده کن.':'Use the main navigation to open the Quiz, Characters, Factions, Video Lab, War Room and ECHO AI. On mobile, use the navigation at the top of the page.';
+ if(has('سازنده','creator','hm_king','hm king','مالک','who made'))return fa?'این پروژه طرفداری و تعاملی با نام سازنده HM_KING معرفی شده است.':'This fan-made interactive project is credited to HM_KING.';
+ if(has('رایگان','هزینه','پول','free','cost','price'))return fa?'بله، ECHO Local رایگان است و برای پاسخ‌های راهنمای پروژه از API پولی خارجی استفاده نمی‌کند. پاسخ‌هایش محدود به اطلاعات داخلی پروژه هستند.':'Yes. ECHO Local is free and does not use a paid external API for its built-in project guide. Its answers are limited to the project knowledge included in the site.';
+ return fa?'این موضوع در راهنمای داخلی فعلی من ثبت نشده است و نمی‌خواهم اطلاعات نادرست بسازم. درباره گروه‌های End، Overworld و Nether، شخصیت‌ها، آزمون ۴۵ سؤالی یا امکانات سایت سؤال کن.':'That topic is not covered by my current built-in guide, and I don’t want to make up information. Ask about the End, Overworld and Nether factions, characters, the 45-question quiz or website features.';
+}
+function setLanguage(next,reset=true){
+ lang=next==='fa'?'fa':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const t=copy[lang];
+ $('lang').value=lang;$('state').textContent=t.ready;$('prompt').placeholder=t.placeholder;$('heroText').textContent=t.hero;$('chatTitle').textContent=t.chat;$('online').textContent=t.online;$('search').placeholder=t.search;$('suggestTitle').textContent=t.suggest;$('note').textContent=t.note;
+ const cards=document.querySelectorAll('.quick-card');const names=[t.groups,t.quiz,t.people,t.guide],subs=[t.groupsSub,t.quizSub,t.peopleSub,t.guideSub];
+ cards.forEach((b,i)=>{const title=b.querySelector('b'),sub=b.querySelector('small');if(title)title.textContent=names[i];if(sub)sub.textContent=subs[i];});
+ const prompts=lang==='fa'?['گروه‌های End، Overworld و Nether را معرفی کن.','آزمون ۴۵ سؤالی چطور کار می‌کند؟','شخصیت‌های مهم Unstable را معرفی کن.','بخش‌های مختلف سایت را راهنمایی کن.']:['Explain the End, Overworld and Nether factions.','How does the 45-question quiz work?','Introduce the important Unstable characters.','Guide me through the website sections.'];
+ cards.forEach((b,i)=>b.dataset.prompt=prompts[i]);
+ document.querySelectorAll('.chip').forEach((b,i)=>{b.textContent=t.chips[i];b.dataset.prompt=t.chips[i]});
+ if(reset){$('messages').innerHTML='';add(t.hello,'ai')}
+}
+async function sendMessage(value){
+ const message=value.trim();if(!message||busy){if(!message)toast(copy[lang].empty);return}
+ add(message,'user');$('prompt').value='';busy=true;$('send').disabled=true;$('state').textContent=copy[lang].wait;$('online').textContent=lang==='fa'?'● در حال پاسخ‌گویی':'● THINKING';
+ try{
+  let answer='';
+  if(API_BASE){
+   try{const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang,source:'unstable-echo'})});const data=await response.json().catch(()=>({}));if(response.ok)answer=data.reply||data.response||'';}catch(_){}
+  }
+  if(!answer)answer=localAnswer(message);
+  add(answer,'ai');$('online').textContent=copy[lang].online;
+ }finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
+}
+$('send').addEventListener('click',()=>sendMessage($('prompt').value));
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('prompt').value)}});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.prompt)));
-$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())sendMessage('در سایت این مورد را پیدا کن و راهنمایی کن: '+e.target.value.trim())});
-$('lang').addEventListener('change',e=>{lang=e.target.value;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';$('prompt').placeholder=copy[lang].placeholder;$('heroText').textContent=copy[lang].hero;$('state').textContent=copy[lang].ready;$('note').textContent=copy[lang].note;$('messages').innerHTML='';add(copy[lang].hello,'ai')});
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())sendMessage((lang==='fa'?'در سایت این مورد را پیدا کن و راهنمایی کن: ':'Find this on the website and guide me: ')+e.target.value.trim())});
+$('lang').addEventListener('change',e=>setLanguage(e.target.value));
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='ECHO_LANGUAGE')setLanguage(e.data.language)});
+setLanguage('en');
 </script></body></html>
