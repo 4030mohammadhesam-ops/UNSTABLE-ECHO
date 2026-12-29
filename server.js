@@ -233,13 +233,21 @@ app.post('/api/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
     const language = req.body?.language === 'en' ? 'en' : 'fa';
-    if (!GEMINI_API_KEY) return res.status(503).json({ error: 'ECHO AI is not connected yet. The server administrator must add GEMINI_API_KEY in Render Environment Variables.' });
+    if (!GEMINI_API_KEY) {
+      return res.json({
+        reply: echoLocalAnswer(message, language) + (language === 'fa'
+          ? '\\n\\nنکته: اتصال مدل هوش مصنوعی پیشرفته هنوز توسط مدیر سرویس فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
+          : '\\n\\nNote: the advanced AI model has not been enabled by the service administrator yet; this answer uses the built-in project guide.'),
+        mode: 'local-knowledge',
+        aiReady: false
+      });
+    }
     try {
-      const reply = await callGemini([{ text: `You are ECHO, the intelligent assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Use the supplied project context when relevant, distinguish verified facts from uncertainty, never invent character facts, and give useful step-by-step explanations. Keep responses concise, clear and age-appropriate. User message: ${message}` }], 45000);
-      return res.json({ reply, mode: 'gemini', model: GEMINI_MODEL });
+      const reply = await callGemini([{ text: `You are ECHO, the intelligent assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Use verified project context when relevant, distinguish facts from interpretation, never invent character facts, and provide clear, useful explanations with examples where appropriate. If the user asks a broad question, structure the answer with a direct answer, reasoning, and a practical next step. Keep responses clear and age-appropriate. User message: ${message}` }], 45000);
+      return res.json({ reply, mode: 'gemini', model: GEMINI_MODEL, aiReady: true });
     } catch (error) {
       console.error('Gemini chat error:', error.message);
-      return res.status(502).json({ error: error.message || 'Gemini AI could not answer. Check the Render logs and API configuration.' });
+      return res.status(502).json({ error: 'مدل هوش مصنوعی پاسخ نداد. تنظیم کلید، دسترسی مدل و گزارش‌های Render باید بررسی شود.' });
     }
   } catch (error) {
     console.error('ECHO local chat error:', error);
