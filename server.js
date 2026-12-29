@@ -20,8 +20,15 @@ const upload = multer({
   limits: { fileSize: MAX_BYTES, files: 1 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname || '').toLowerCase();
-    const allowed = file.mimetype.startsWith('video/') || ['.mp4', '.mov', '.m4v', '.webm', '.mkv', '.avi'].includes(ext);
-    cb(allowed ? null : new Error('Unsupported file type. Choose an MP4, MOV, WebM, MKV or AVI video.'), allowed);
+    const supportedExtensions = new Set([
+      '.mp4', '.m4v', '.mov', '.webm', '.mkv', '.avi', '.wmv',
+      '.flv', '.f4v', '.mpeg', '.mpg', '.mpe', '.m2v', '.3gp',
+      '.3g2', '.ts', '.mts', '.m2ts', '.vob', '.ogv', '.gifv'
+    ]);
+    const mime = String(file.mimetype || '').toLowerCase();
+    const allowed = mime.startsWith('video/') || supportedExtensions.has(ext);
+    cb(allowed ? null : new Error('Unsupported file type. Choose a common video file such as MP4, MOV, MKV, WebM, AVI, WMV, MPEG, 3GP or TS.'), allowed);
+  }
   }
 });
 
@@ -59,7 +66,7 @@ app.get('/api/health', async (_req, res) => {
   } catch (error) {
     ollamaError = error.name === 'AbortError' ? 'Ollama health check timed out.' : error.message;
   }
-  res.json({ ok: true, chatReady: true, chatEngine: 'free local knowledge assistant', model: MODEL, engine: 'optional local Ollama video analysis', ollama, modelInstalled, ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, maxFrames: MAX_FRAMES, ollamaError });
+  res.json({ ok: true, chatReady: true, chatEngine: 'free local knowledge assistant', model: MODEL, engine: 'optional local Ollama video analysis', ollama, modelInstalled, ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES, ollamaError });
 });
 
 function probeVideoDuration(input) {
