@@ -118,7 +118,7 @@ function buildPrompt(quiz, hasVideo) {
 MATCHUP (user-provided provisional structure):
 - Side being evaluated: ${m.side} (${m.sideCount} player${m.sideCount === 1 ? '' : 's'})
 - Opponent: ${m.opponent} (${m.opponentCount} player${m.opponentCount === 1 ? '' : 's'})
-- Overall stated model size: 63 slots = three groups of 20 (End, Overworld, Nether) plus four independent players (Wemmbu, FlameFrags, MineTech, Spoke).
+- Overall stated model size: 64 slots = three groups of 20 (End, Overworld, Nether) plus four independent players (Wemmbu, FlameFrags, MineTech, Spoke).
 - The user has NOT supplied the identities, equipment, stats, or skill levels of the other group members. Do not invent them. Do not assume the three groups have known canon names or known strength rankings.
 
 PLAYER QUIZ EVIDENCE:
