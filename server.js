@@ -248,68 +248,48 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
 });
 
 
-const CHAT_API_URL = process.env.CHAT_API_URL || '';
-const CHAT_API_KEY = process.env.CHAT_API_KEY || '';
-const CHAT_MODEL = process.env.CHAT_MODEL || '';
 const chatRate = new Map();
-const CHAT_SYSTEM = `You are ECHO AI, the helpful guide inside UNSTABLE // ECHO, a fan-made Unstable SMP-inspired website created by HM_KING.
-Answer in the language the visitor uses (Persian or English). Be concise, friendly, accurate, and clear.
-Your knowledge scope: this website has a 45-question gameplay-style quiz, character profiles, three fan-made factions named End, Overworld, and Nether, a War Room, optional gameplay video analysis, and Echo Run.
-The faction structure of 20 members each and the independent-player representation are fan-made project assumptions, not official canon. Never present fan-made details as official facts.
-If asked about a character or event not covered by the provided context, say you are not certain instead of inventing details.
-Help visitors navigate the website and understand quiz results. Do not claim to see a user's quiz answers unless they share them in the conversation.
-Do not request passwords, API keys, personal contact details, or sensitive personal information. Do not claim to perform actions you cannot perform.`;
+
+function echoLocalAnswer(raw, language) {
+  const q = raw.toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[؟?!.,،؛:()[\]{}"'`]/g, ' ').replace(/\s+/g, ' ').trim();
+  const fa = language !== 'en';
+  const has = (...terms) => terms.some(term => q.includes(term));
+  const answers = [
+    { keys: ['سلام','درود','hello','hi','hey','سلام echo'], fa: 'سلام! من ECHO هستم؛ راهنمای اختصاصی سایت UNSTABLE // ECHO. می‌توانم درباره گروه‌های End، Overworld و Nether، شخصیت‌ها، آزمون ۴۵ سؤالی و امکانات سایت راهنمایی‌ات کنم. چه چیزی می‌خواهی بدانی؟', en: 'Hello! I’m ECHO, the guide for UNSTABLE // ECHO. I can help with the End, Overworld and Nether factions, characters, the 45-question quiz and website features. What would you like to know?' },
+    { keys: ['گروه','جناح','faction','team','end','overworld','nether'], fa: 'در این پروژه سه گروه اصلی داریم: End، Overworld و Nether. این تقسیم‌بندی و ترکیب اعضا بخشی از طراحی طرفداری UNSTABLE // ECHO است و نباید آن را اطلاعات رسمی یا قطعی دنیای اصلی دانست. برای دیدن معرفی‌ها، بخش گروه‌ها را در صفحه اصلی باز کن.', en: 'This project features three main factions: End, Overworld and Nether. Their grouping and member setup are fan-made project design, not official canon. Open the Factions section on the home page to explore them.' },
+    { keys: ['آزمون','سوال','سؤال','quiz','question','نتیجه','امتیاز'], fa: 'آزمون سایت ۴۵ سؤال دارد و برای شناخت سبک بازی و تصمیم‌گیری تو طراحی شده است. پاسخ‌ها را با دقت انتخاب کن؛ نتیجه، یک پروفایل سرگرمی و تحلیلی است و ارزیابی قطعی مهارت واقعی نیست. از بخش آزمون در صفحه اصلی شروع کن.', en: 'The website quiz has 45 questions and is designed to describe your play style and decision-making. Choose answers carefully; the result is an entertainment-oriented profile, not a definitive measurement of real skill. Start from the Quiz section on the home page.' },
+    { keys: ['شخصیت','کاراکتر','character','player','بازیکن','wemmbu','flamefrags','minetech'], fa: 'در بخش شخصیت‌ها می‌توانی پروفایل بازیکنان و چهره‌های مرتبط با پروژه را ببینی. اگر درباره شخصیت مشخصی سؤال داری، نامش را بنویس تا بر اساس اطلاعات ثبت‌شده در پروژه راهنمایی‌ات کنم؛ اگر اطلاعات کافی نداشته باشم حدس نمی‌زنم.', en: 'The Characters section contains profiles of players and figures represented in this project. Ask about a specific character by name; I’ll use the project information and won’t invent details when information is missing.' },
+    { keys: ['ویدئو','ویدیو','video','تحلیل','analysis'], fa: 'بخش تحلیل ویدئو برای بررسی کلی ویدئوی گیم‌پلی در نظر گرفته شده است. این قابلیت به سرویس پردازش بک‌اند و ابزارهای موردنیاز آن وابسته است؛ اگر در دسترس نبود، می‌توانی فعلاً از آزمون و پروفایل شخصیت‌ها استفاده کنی.', en: 'The Video Analysis section is intended for high-level gameplay video review. It depends on the backend processing service and its required tools. If it is unavailable, you can still use the quiz and character profiles.' },
+    { keys: ['سایت','راهنما','کجا','بخش','website','where','navigate','help'], fa: 'از منوی بالای صفحه می‌توانی به بخش‌های اصلی بروی: آزمون، شخصیت‌ها، گروه‌ها، تحلیل ویدئو و دستیار هوشمند. در موبایل ممکن است منو در بالای صفحه یا منوی جمع‌شونده نمایش داده شود.', en: 'Use the site navigation to reach the main sections: Quiz, Characters, Factions, Video Analysis and AI Assistant. On mobile, navigation may appear in a compact menu.' },
+    { keys: ['سازنده','creator','hm_king','hm king','مالک','who made'], fa: 'UNSTABLE // ECHO یک پروژه طرفداری و تعاملی است که با نام HM_KING معرفی می‌شود.', en: 'UNSTABLE // ECHO is a fan-made interactive project credited to HM_KING.' },
+    { keys: ['رایگان','هزینه','پول','free','cost','price'], fa: 'نسخه فعلی ECHO Local رایگان است و برای پاسخ‌های دانش‌محور از API پولی خارجی استفاده نمی‌کند. پاسخ‌ها بر اساس راهنمای داخلی پروژه هستند و مثل یک مدل زبانی عمومی، دانش نامحدود ندارند.', en: 'The current ECHO Local version is free and does not use a paid external AI API. Its answers come from the project’s built-in knowledge and are not as open-ended as a general language model.' }
+  ];
+  const match = answers.find(item => item.keys.some(key => q.includes(key)));
+  if (match) return fa ? match.fa : match.en;
+  return fa
+    ? 'این مورد در راهنمای داخلی من ثبت نشده است و نمی‌خواهم اطلاعات نادرست بسازم. می‌توانی درباره گروه‌های End، Overworld و Nether، شخصیت‌ها، آزمون ۴۵ سؤالی یا امکانات سایت سؤال کنی.'
+    : 'I don’t have that information in my built-in project guide, and I don’t want to make up an answer. You can ask about the End, Overworld and Nether factions, characters, the 45-question quiz or website features.';
+}
 
 app.post('/api/chat', async (req, res) => {
   try {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     const now = Date.now();
     const recent = (chatRate.get(ip) || []).filter(t => now - t < 60_000);
-    if (recent.length >= 12) return res.status(429).json({ error: 'Too many messages. Please wait a minute and try again.' });
+    if (recent.length >= 20) return res.status(429).json({ error: 'Too many messages. Please wait a minute and try again.' });
     recent.push(now);
     chatRate.set(ip, recent);
     if (chatRate.size > 2000) {
       for (const [key, values] of chatRate) if (!values.some(t => now - t < 60_000)) chatRate.delete(key);
     }
-
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
-    const language = req.body?.language === 'en' ? 'English' : 'Persian';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
-    if (!CHAT_API_URL || !CHAT_API_KEY || !CHAT_MODEL) {
-      return res.status(503).json({ error: 'ECHO AI model service is not configured on the server yet.' });
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 45_000);
-    try {
-      const upstream = await fetch(CHAT_API_URL, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${CHAT_API_KEY}`, 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: CHAT_MODEL,
-          temperature: 0.45,
-          max_tokens: 500,
-          messages: [
-            { role: 'system', content: CHAT_SYSTEM + `\\nRespond in ${language} unless the visitor clearly writes in another language.` },
-            { role: 'user', content: message }
-          ]
-        })
-      });
-      const data = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        console.error('ECHO AI provider error:', upstream.status);
-        return res.status(502).json({ error: 'The AI provider could not complete this request. Please try again later.' });
-      }
-      const reply = data.choices?.[0]?.message?.content;
-      if (typeof reply !== 'string' || !reply.trim()) return res.status(502).json({ error: 'The AI provider returned an empty response.' });
-      res.json({ reply: reply.trim().slice(0, 5000), model: CHAT_MODEL });
-    } finally {
-      clearTimeout(timer);
-    }
+    const language = req.body?.language === 'en' ? 'en' : 'fa';
+    const reply = echoLocalAnswer(message, language);
+    return res.json({ reply, mode: 'local-knowledge', free: true });
   } catch (error) {
-    const timedOut = error.name === 'AbortError';
-    res.status(timedOut ? 504 : 502).json({ error: timedOut ? 'The AI request timed out. Try again.' : 'The AI service is temporarily unavailable.' });
+    console.error('ECHO local chat error:', error);
+    return res.status(500).json({ error: 'ECHO could not process this message.' });
   }
 });
 
