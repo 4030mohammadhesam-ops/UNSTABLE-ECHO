@@ -12,8 +12,8 @@ const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_FRAMES = 8;
 const ANALYSIS_TIMEOUT_MS = 8 * 60 * 1000;
-const OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
-const MODEL = process.env.OLLAMA_MODEL || 'qwen2.5vl:3b';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.7-flash';
 const MAX_BYTES = 150 * 1024 * 1024;
 const upload = multer({
   dest: os.tmpdir(),
@@ -50,22 +50,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.resolve(__dirname)));
 app.get('/api/health', async (_req, res) => {
-  let ollama = false;
-  let modelInstalled = false;
-  let ollamaError = '';
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4000);
-    const response = await fetch(`${OLLAMA_URL}/api/tags`, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!response.ok) throw new Error(`Ollama returned HTTP ${response.status}`);
-    ollama = true;
-    const data = await response.json();
-    modelInstalled = Array.isArray(data.models) && data.models.some(item => item.name === MODEL || item.name?.startsWith(`${MODEL}:`));
-  } catch (error) {
-    ollamaError = error.name === 'AbortError' ? 'Ollama health check timed out.' : error.message;
-  }
-  res.json({ ok: true, chatReady: true, chatEngine: 'free local knowledge assistant', model: MODEL, engine: 'optional local Ollama video analysis', ollama, modelInstalled, ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES, ollamaError });
+  res.json({ ok: true, chatReady: true, chatEngine: GEMINI_API_KEY ? 'Gemini AI with local knowledge fallback' : 'local knowledge fallback', videoAIReady: Boolean(GEMINI_API_KEY), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
@@ -95,6 +80,36 @@ async function runFfmpeg(input, outDir) {
     child.on('error', () => reject(new Error('Could not start FFmpeg. Reinstall backend dependencies with npm install.')));
     child.on('close', code => code === 0 ? resolve() : reject(new Error(error || `FFmpeg exited with ${code}`)));
   });
+}
+
+async function callGemini(parts, timeoutMs = ANALYSIS_TIMEOUT_MS) {
+  if (!GEMINI_API_KEY) throw new Error('Video AI is not configured. Add GEMINI_API_KEY to the Render environment variables.');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+      signal: controller.signal,
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.25, maxOutputTokens: 1800 } })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
+    const answer = (payload.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    if (!answer) throw new Error('Gemini returned an empty response.');
+    return answer;
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('AI analysis timed out. Try a shorter clip.');
+    throw error;
+  } finally { clearTimeout(timer); }
+}
+async function analyzeVideoFrames(images, language = 'en') {
+  const prompt = language === 'fa'
+    ? 'ویدئوی گیم‌پلی Minecraft را فقط بر اساس فریم‌های نمونه‌برداری‌شده بررسی کن. گزارش فارسی با تیترهای کوتاه بده: اتفاقات قابل مشاهده، روند کلی، تعامل بازیکنان، لحظه‌های مهم و محدودیت‌ها. درباره رویدادهای خارج از فریم‌ها حدس نزن و در صورت ناکافی بودن شواهد صریح بگو.'
+    : 'Review this Minecraft gameplay using only the sampled frames. Write a concise structured report: visible events, broad sequence, player interactions, notable moments, and limitations. Do not guess about events outside the frames; state when evidence is insufficient.';
+  const parts = [{ text: prompt }];
+  for (const data of images) parts.push({ inline_data: { mime_type: 'image/jpeg', data } });
+  return callGemini(parts);
 }
 
 function cleanQuiz(raw) {
@@ -222,19 +237,19 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
   const workDir = path.join(os.tmpdir(), `unstable-echo-${crypto.randomUUID()}`);
   try {
-    const quiz = cleanQuiz(JSON.parse(req.body.quiz || '{}'));
-    if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is missing. In the backend folder, run npm install again.');
-    if (quiz.answers.length !== 45 || quiz.answers.some(a => !a.answer)) throw new Error('Answer all 45 questions before requesting a combined forecast.');
-    if (quiz.matchup.side === quiz.matchup.opponent) throw new Error('Choose two different sides.');
+    if (!GEMINI_API_KEY) throw new Error('AI video analysis is not configured on Render yet.');
+    if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is unavailable on this server.');
     fs.mkdirSync(workDir, { recursive: true });
     await runFfmpeg(req.file.path, workDir);
     const files = fs.readdirSync(workDir).filter(f => f.endsWith('.jpg')).sort();
-    if (!files.length) throw new Error('No frames could be extracted from this video.');
-    const images = files.slice(0, MAX_FRAMES).map(f => fs.readFileSync(path.join(workDir, f)).toString('base64'));
-    const forecast = await askOllama(quiz, images);
-    res.json({ forecast, framesAnalysed: images.length, model: MODEL, privacy: 'Processed locally; no cloud AI service used.' });
+    if (!files.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
+    const images = files.slice(0, MAX_FRAMES).map(file => fs.readFileSync(path.join(workDir, file)).toString('base64'));
+    const language = req.body?.language === 'fa' ? 'fa' : 'en';
+    const analysis = await analyzeVideoFrames(images, language);
+    res.json({ ok: true, analysis, framesAnalysed: images.length, model: GEMINI_MODEL });
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Local analysis failed.' });
+    console.error('Video analysis failed:', err);
+    res.status(503).json({ error: err.message || 'Video analysis failed.' });
   } finally {
     if (req.file?.path) fs.rmSync(req.file.path, { force: true });
     fs.rmSync(workDir, { recursive: true, force: true });
@@ -282,8 +297,16 @@ app.post('/api/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
     const language = req.body?.language === 'en' ? 'en' : 'fa';
-    const reply = echoLocalAnswer(message, language);
-    return res.json({ reply, mode: 'local-knowledge', free: true });
+    let reply = '';
+    let mode = 'local-knowledge';
+    if (GEMINI_API_KEY) {
+      try {
+        reply = await callGemini([{ text: `You are ECHO, the helpful assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Distinguish project facts from uncertainty and never invent character facts. Keep responses concise and age-appropriate. User message: ${message}` }], 45000);
+        mode = 'gemini';
+      } catch (error) { console.error('Gemini chat fallback:', error.message); }
+    }
+    if (!reply) reply = echoLocalAnswer(message, language);
+    return res.json({ reply, mode, free: false });
   } catch (error) {
     console.error('ECHO local chat error:', error);
     return res.status(500).json({ error: 'ECHO could not process this message.' });
@@ -297,5 +320,5 @@ app.use((err, _req, res, _next) => {
 
 app.listen(PORT, HOST, () => {
   console.log(`UNSTABLE // ECHO running at http://${HOST}:${PORT}`);
-  console.log(`Local AI model: ${MODEL} (Ollama at ${OLLAMA_URL})`);
+  console.log(`Gemini AI: ${GEMINI_API_KEY ? GEMINI_MODEL : 'not configured'}`);
 });
