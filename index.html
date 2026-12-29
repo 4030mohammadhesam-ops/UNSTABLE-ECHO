@@ -543,6 +543,7 @@ body.echo-gated{overflow:hidden}
   if(response.status===403&&data.banned)throw new Error('این حساب توسط مدیر سایت مسدود شده است.');
   if(!response.ok)throw new Error(data.error||'ثبت نام در سرور انجام نشد.');
   visitorRegistered=true;
+  window.dispatchEvent(new CustomEvent('echo:registered'));
   if(typeof window.echoSyncScore==='function')window.echoSyncScore(Number(localStorage.getItem('unstableEchoRunBestV3')||0));
   return data;
  }
