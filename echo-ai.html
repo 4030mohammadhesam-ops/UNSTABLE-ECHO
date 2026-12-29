@@ -64,7 +64,7 @@ async function sendMessage(value){
   if(!answer)throw new Error('The server returned an empty answer.');
   add(answer,'ai');
   $('online').textContent=data.mode==='local-knowledge'
-   ?(lang==='fa'?'● راهنمای داخلی · هوش پیشرفته غیرفعال':'● BUILT-IN GUIDE · ADVANCED AI OFF')
+   ?(lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · OPENAI NOT CONFIGURED')
    :(lang==='fa'?'● OpenAI متصل':'● OPENAI CONNECTED');
  }catch(error){
   add((lang==='fa'?'اتصال به سرویس پاسخ‌گو ناموفق بود: ':'Assistant service unavailable: ')+error.message,'ai');
