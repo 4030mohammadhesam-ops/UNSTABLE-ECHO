@@ -4,7 +4,9 @@
   "private": true,
   "description": "Gemini-powered chat and gameplay video analysis backend for UNSTABLE // ECHO",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node tests/community-smoke.test.js",
+    "check": "node --check server.js && node --check community.js"
   },
   "dependencies": {
     "express": "^4.21.2",
