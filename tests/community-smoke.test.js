@@ -27,7 +27,8 @@ assert.ok(
     HOST: '127.0.0.1',
     ADMIN_PASSWORD: adminPassword,
     GEMINI_API_KEY: '',
-    DATA_FILE: path.join(tempDir, 'site-data.json')
+    DATA_FILE: path.join(tempDir, 'site-data.json'),
+    ECHO_TEST_ALLOW_EPHEMERAL_WALLET: 'true'
   };
   const child = spawn(process.execPath, ['server.js'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = '';
@@ -53,6 +54,8 @@ assert.ok(
     }
     assert.equal(ready, true, 'server should start');
     const visitorId = 'test_user_000000000001';
+    const health = await call('/api/health');
+    assert.equal(health.data.walletReady, true);
     const registered = await call('/api/visitor/register', {
       method: 'POST',
       body: JSON.stringify({ visitorId, name: 'ECHO Test', bestScore: 450000 })
@@ -63,11 +66,13 @@ assert.ok(
     const catalog = await call('/api/shop/catalog');
     assert.equal(catalog.response.status, 200);
     assert.equal(catalog.data.items.length, 12);
+    assert.equal(catalog.data.walletReady, true);
     const walletUnauthorized = await call('/api/visitor/wallet/' + visitorId);
     assert.equal(walletUnauthorized.response.status, 401);
     const walletStart = await call('/api/visitor/wallet/' + visitorId, { headers: visitorAuth });
     assert.equal(walletStart.response.status, 200);
     assert.equal(walletStart.data.walletPoints, 0);
+    assert.equal(walletStart.data.walletReady, true);
     const scoreUnauthorized = await call('/api/visitor/score', {
       method: 'POST', body: JSON.stringify({ visitorId, bestScore: 3000000 })
     });
