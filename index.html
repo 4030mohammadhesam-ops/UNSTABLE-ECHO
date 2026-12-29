@@ -284,7 +284,7 @@ async function requestForecast(withVideo){
 $('predictFromQuiz').addEventListener('click',()=>requestForecast(false));
 $('predictWithVideo').addEventListener('click',()=>requestForecast(true));
 
-function showResult(){clearTimeout(advanceTimer);if(chosen.some(v=>v<0)){current=chosen.findIndex(v=>v<0);renderQ();return}const traitCounts=Array(6).fill(0);chosen.forEach((v,qi)=>{const t=Number(Q[qi][3]?.[v]);if(Number.isInteger(t)&&t>=0&&t<6)traitCounts[t]++});const totalTraits=traitCounts.reduce((a,b)=>a+b,0)||1;const userVector=traitCounts.map(n=>n/totalTraits);const ranked=profiles.map((p,i)=>{const weights=p[5].map(Number),sum=weights.reduce((a,b)=>a+b,0)||1,profileVector=weights.map(n=>n/sum);const distance=userVector.reduce((acc,n,j)=>acc+Math.abs(n-profileVector[j]),0);const similarity=Math.max(0,Math.min(100,Math.round((1-distance)*100)));return {score:similarity,i}}).sort((a,b)=>b.score-a.score);lastTop=ranked.slice(0,3).map(x=>({...x,percent:x.score}));const player=$('playerName').value.trim(),copy=ui[language];$('resultTitle').textContent=player?player+' — '+copy.done:copy.done;$('resultIntro').textContent=copy.intro+'. '+(language==='fa'?'درصدها امتیاز نسبی مدل هواداری سایت هستند و رتبه‌بندی رسمی شخصیت‌ها نیستند.':language==='ja'?'一致度はファン制作モデルによる相対スコアで、公式評価ではありません。':language==='ko'?'일치도는 팬 제작 모델의 상대 점수이며 공식 평가가 아닙니다.':'Percentages are relative scores from this fan-made model, not official character ratings.');$('matches').innerHTML='';lastTop.forEach((x,n)=>{const p=profiles[x.i],el=document.createElement('div');el.className='match';const label=n===0?copy.primary:n===1?copy.second:copy.third;const head=document.createElement('div');head.className='match-heading';const portrait=document.createElement('img');portrait.src='https://mc-heads.net/body/'+encodeURIComponent(p[0])+'/100';portrait.alt=p[0]+' Minecraft skin';portrait.width=76;portrait.height=92;portrait.onerror=()=>{portrait.onerror=null;portrait.src='https://mc-heads.net/avatar/'+encodeURIComponent(p[0])+'/128'};const identity=document.createElement('div');const small=document.createElement('small');small.textContent=label+' · '+p[1];const name=document.createElement('h4');name.textContent=p[0];identity.append(small,name);head.append(portrait,identity);const viewerWrap=document.createElement('div');viewerWrap.className='match-3d-wrap';const viewerLabel=document.createElement('span');viewerLabel.textContent=language==='fa'?'مدل سه‌بعدی اسکین':'3D CHARACTER SKIN';const canvas=document.createElement('canvas');canvas.className='match-3d-canvas';canvas.width=180;canvas.height=225;canvas.dataset.skinUrl='https://mc-heads.net/skin/'+encodeURIComponent(p[0]);canvas.setAttribute('aria-label',p[0]+' interactive 3D Minecraft skin');viewerWrap.append(viewerLabel,canvas);const percent=document.createElement('div');percent.className='percent';percent.textContent=x.percent+'% '+copy.match;const desc=document.createElement('p');desc.textContent=p[3];const traits=document.createElement('p');traits.className='match-traits';traits.textContent=p[4];el.append(head,viewerWrap,percent,desc,traits);$('matches').appendChild(el);initSkinViewer(canvas)});$('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'center'})}
+function showResult(){clearTimeout(advanceTimer);if(chosen.some(v=>v<0)){current=chosen.findIndex(v=>v<0);renderQ();return}const traitCounts=Array(6).fill(0);chosen.forEach((v,qi)=>{const t=Number(Q[qi][3]?.[v]);if(Number.isInteger(t)&&t>=0&&t<6)traitCounts[t]++});const totalTraits=traitCounts.reduce((a,b)=>a+b,0)||1;const userVector=traitCounts.map(n=>n/totalTraits);const ranked=profiles.map((p,i)=>{const weights=p[5].map(Number),sum=weights.reduce((a,b)=>a+b,0)||1,profileVector=weights.map(n=>n/sum);const distance=userVector.reduce((acc,n,j)=>acc+Math.abs(n-profileVector[j]),0);const similarity=Math.max(0,Math.min(100,Math.round((1-distance)*100)));return {score:similarity,i}}).sort((a,b)=>b.score-a.score);lastTop=ranked.slice(0,3).map(x=>({...x,percent:x.score}));const player=$('playerName').value.trim(),copy=ui[language];$('resultTitle').textContent=player?player+' — '+copy.done:copy.done;$('resultIntro').textContent=copy.intro+'. '+(language==='fa'?'درصدها امتیاز نسبی مدل هواداری سایت هستند و رتبه‌بندی رسمی شخصیت‌ها نیستند.':language==='ja'?'一致度はファン制作モデルによる相対スコアで、公式評価ではありません。':language==='ko'?'일치도는 팬 제작 모델의 상대 점수이며 공식 평가가 아닙니다.':'Percentages are relative scores from this fan-made model, not official character ratings.');$('matches').innerHTML='';lastTop.forEach((x,n)=>{const p=profiles[x.i],el=document.createElement('div');el.className='match';const label=n===0?copy.primary:n===1?copy.second:copy.third;const head=document.createElement('div');head.className='match-heading';const portrait=document.createElement('img');portrait.src='https://mc-heads.net/body/'+encodeURIComponent(p[0])+'/100';portrait.alt=p[0]+' Minecraft skin';portrait.width=76;portrait.height=92;portrait.onerror=()=>{portrait.onerror=null;portrait.src='https://mc-heads.net/avatar/'+encodeURIComponent(p[0])+'/128'};const identity=document.createElement('div');const small=document.createElement('small');small.textContent=label+' · '+p[1];const name=document.createElement('h4');name.textContent=p[0];identity.append(small,name);head.append(portrait,identity);const viewerWrap=document.createElement('div');viewerWrap.className='match-3d-wrap';const viewerLabel=document.createElement('span');viewerLabel.textContent=language==='fa'?'مدل سه‌بعدی اسکین':'3D CHARACTER SKIN';const canvas=document.createElement('canvas');canvas.className='match-3d-canvas';canvas.width=180;canvas.height=225;canvas.dataset.skinUrl='https://mc-heads.net/skin/'+encodeURIComponent(p[0]);canvas.setAttribute('aria-label',p[0]+' interactive 3D Minecraft skin');viewerWrap.append(viewerLabel,canvas);const percent=document.createElement('div');percent.className='percent';percent.textContent=x.percent+'% '+copy.match;const desc=document.createElement('p');desc.textContent=p[3];const traits=document.createElement('p');traits.className='match-traits';traits.textContent=p[4];el.append(head,viewerWrap,percent,desc,traits);$('matches').appendChild(el);initSkinViewer(canvas)});$('result').classList.add('show');window.echoSaveTest?.();$('result').scrollIntoView({behavior:'smooth',block:'center'})}
 function renderAnswerAnalysis(){const box=$('answerAnalysis');const fa=language==='fa';const labels=fa?['استراتژی و تحلیل','اقدام و ابتکار','خلاقیت و سازگاری','رهبری و هماهنگی','وفاداری و حمایت','اکتشاف و کنجکاوی']:['Strategy & analysis','Action & initiative','Creativity & adaptation','Leadership & coordination','Loyalty & support','Exploration & curiosity'];const counts=Array(6).fill(0);const examples=Array.from({length:6},()=>[]);chosen.forEach((v,i)=>{const t=Number(Q[i][3]?.[v]);if(t>=0&&t<6){counts[t]++;if(examples[t].length<2)examples[t].push(qText(Q[i])[v+1]||Q[i][1][v])}});const ranked=counts.map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n);const top=ranked.slice(0,2),low=ranked.slice(-2).reverse();const roles=fa?['برنامه‌ریز و تحلیل‌گر','فرد عمل‌گرا و پیش‌برنده','حل‌کننده خلاق مسئله','هماهنگ‌کننده یا رهبر تیم','هم‌تیمی پشتیبان و قابل اتکا','اکتشاف‌گر و جمع‌آورنده اطلاعات']:['Planner and analyst','Action-oriented contributor','Creative problem solver','Team coordinator or leader','Reliable support teammate','Explorer and information gatherer'];const role=roles[top[0].i];const title=fa?'گزارش تحلیلی پاسخ‌های تو':'Your 45-answer analysis';const lead=fa?'این گزارش از الگوی انتخاب‌ها ساخته شده؛ تشخیص قطعی شخصیت یا اندازه‌گیری مهارت واقعی نیست.':'This report describes patterns in your choices; it is not a definitive personality or skill assessment.';const strengths=top.map(x=>labels[x.i]+' ('+x.n+'/45)');const less=low.map(x=>labels[x.i]+' ('+x.n+'/45)');const evidence=top.flatMap(x=>examples[x.i].slice(0,1));const htmlSafe=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));box.innerHTML='<div class="war-topline"><strong>'+title+'</strong><span class="war-pill">45 / 45</span></div><p class="range-note">'+lead+'</p><h4>'+ (fa?'الگوهای پررنگ‌تر':'Most visible tendencies')+'</h4><ul class="war-evidence">'+strengths.map(x=>'<li>'+htmlSafe(x)+'</li>').join('')+'</ul><h4>'+ (fa?'نقش احتمالی در تیم':'Likely team contribution')+'</h4><p class="range-note">'+(fa?'بر اساس دو بُعد غالب، نقش پیشنهادی: ':'Based on your two strongest dimensions: ')+role+'</p><h4>'+ (fa?'ابعادی که کمتر در پاسخ‌ها دیده شدند':'Less represented dimensions')+'</h4><ul class="war-evidence">'+less.map(x=>'<li>'+htmlSafe(x)+'</li>').join('')+'</ul><h4>'+ (fa?'نمونه‌ای از انتخاب‌های تو':'Examples from your choices')+'</h4><ul class="war-evidence">'+evidence.map(x=>'<li>'+htmlSafe(x)+'</li>').join('')+'</ul><p class="notice">'+(fa?'نکته برای رشد: در موقعیت‌هایی که کمتر به آن‌ها گرایش نشان دادی، عمداً نقش متفاوتی را در یک پروژه گروهی امتحان کن. این پیشنهاد بر اساس توزیع پاسخ‌هاست، نه ضعف قطعی تو.':'Growth idea: deliberately try a less-used role in a group project. A lower score here means fewer choices in that category, not a personal weakness.')+'</p>';} $('analyzeAnswers').addEventListener('click',()=>{renderAnswerAnalysis();$('answerAnalysis').classList.remove('hidden');$('answerAnalysis').scrollIntoView({behavior:'smooth',block:'center'})});
 function restartQuiz(){current=0;chosen=Array(Q.length).fill(-1);lastTop=[];clearTimeout(advanceTimer);$('result').classList.remove('show');renderQ();$('quiz').scrollIntoView({behavior:'smooth'})}
 function renderRoster(){ $('rosterGrid').innerHTML='';profiles.forEach(p=>{const el=document.createElement('div');el.className='roster-card';el.innerHTML=`<img src="https://mc-heads.net/body/${encodeURIComponent(p[0])}/100" alt="${p[0]} skin" loading="lazy" onerror="this.onerror=null;this.src='https://mc-heads.net/avatar/'+encodeURIComponent(this.alt.replace(' skin','').replace(' Minecraft skin',''))+'/128'"><div><b>${p[0]}</b><small>${p[1]}</small></div>`;$('rosterGrid').appendChild(el)}) }
@@ -449,7 +449,90 @@ $('gameplayVideo').addEventListener('change',e=>{
 $('videoPreview').addEventListener('loadedmetadata',()=>{const v=$('videoPreview');if(!videoFile)return;const dur=Math.round(v.duration);$('videoMeta').textContent=videoFile.name+' • '+v.videoWidth+' × '+v.videoHeight+' • '+Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0')+' • '+(videoFile.size/1024/1024).toFixed(1)+' MB';});
 $('videoPreview').addEventListener('error',()=>{if(videoFile)$('videoStatus').textContent=language==='fa'?'پیش‌نمایش این کدک در مرورگر پشتیبانی نمی‌شود؛ فایل همچنان برای بررسی سمت سرور انتخاب شده است.':'This codec is not supported by the browser preview; the file remains selected for server-side analysis.'});
 $('clearVideo').onclick=()=>{if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=null;videoFile=null;$('gameplayVideo').value='';$('videoPreview').removeAttribute('src');$('videoPreview').load();$('videoPreview').classList.add('hidden');$('videoMeta').textContent='';videoAnalysisResult.textContent='';videoAnalysisResult.classList.add('hidden');$('prepareReview').disabled=true;$('clearVideo').disabled=true;$('videoStatus').textContent=language==='fa'?'ویدئو حذف شد.':'Video removed.'};$('prepareReview').classList.add('hidden');$('prepareReview').onclick=()=>{};
-</script></body></html>
+</script>
+<style>
+#echoNameGate{position:fixed;inset:0;z-index:2000000;display:grid;place-items:center;padding:20px;background:rgba(5,7,13,.94);backdrop-filter:blur(16px)}
+#echoNameGate[hidden]{display:none}
+#echoNameGate .gate-card{width:min(440px,100%);padding:30px;border:1px solid #53617b;border-radius:18px;background:linear-gradient(145deg,#1b2233,#0d111c);box-shadow:0 28px 90px #000b;text-align:center}
+#echoNameGate .gate-mark{font:11px 'DM Mono';letter-spacing:.18em;color:var(--lime);margin-bottom:14px}
+#echoNameGate h2{font-size:clamp(24px,5vw,32px);margin:0 0 10px}
+#echoNameGate p{font-size:13px;line-height:1.8;color:#aab4c8;margin:0 0 16px}
+#echoNameGate input{width:100%;margin:0 0 12px;padding:14px;border:1px solid #53617b;border-radius:10px;background:#090e18;color:white;outline:none}
+#echoNameGate input:focus{border-color:var(--lime)}
+#echoNameGate button{width:100%}
+#echoNameGate .gate-error{min-height:22px;color:#ff7188;font-size:12px;margin-top:8px}
+body.echo-gated{overflow:hidden}
+</style>
+<div id="echoNameGate" role="dialog" aria-modal="true" aria-labelledby="echoGateTitle">
+ <div class="gate-card">
+  <div class="gate-mark">UNSTABLE // ECHO · IDENTITY CHECK</div>
+  <h2 id="echoGateTitle">برای ادامه، نامت را وارد کن</h2>
+  <p>برای ورود به سایت باید یک نام یا لقب ثبت کنی. نامت در پروفایل بازدید این مرورگر استفاده می‌شود.</p>
+  <form id="echoNameForm">
+   <input id="echoGateName" maxlength="24" minlength="1" autocomplete="nickname" placeholder="نام یا لقب..." required>
+   <button class="btn" id="echoGateSubmit" type="submit">ورود به سایت ↗</button>
+  </form>
+  <div class="gate-error" id="echoGateError" aria-live="polite"></div>
+ </div>
+</div>
+<script>
+(()=>{
+ const API=typeof API_BASE==='string'?API_BASE:'https://unstable-echo-api.onrender.com';
+ const $=id=>document.getElementById(id);
+ const gate=$('echoNameGate'),form=$('echoNameForm'),gateInput=$('echoGateName'),gateError=$('echoGateError'),heroInput=$('playerName');
+ if(!gate||!form||!gateInput||!heroInput)return;
+ let visitorId='';
+ try{
+  visitorId=localStorage.getItem('unstableEchoVisitorId')||'';
+  if(!/^[a-zA-Z0-9_-]{12,80}$/.test(visitorId)){
+   visitorId=(crypto.randomUUID?crypto.randomUUID():('echo'+Date.now()+Math.random().toString(36).slice(2))).replace(/[^a-zA-Z0-9_-]/g,'');
+   localStorage.setItem('unstableEchoVisitorId',visitorId);
+  }
+ }catch{visitorId='echo'+Date.now()+Math.random().toString(36).slice(2)}
+ window.echoVisitorId=visitorId;
+ const savedName=(()=>{try{return(localStorage.getItem('unstableEchoVisitorName')||'').trim().slice(0,24)}catch{return''}})();
+ async function register(name){
+  const response=await fetch(API+'/api/visitor/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,name})});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===403&&data.banned)throw new Error('این حساب توسط مدیر سایت مسدود شده است.');
+  if(!response.ok)throw new Error(data.error||'ثبت نام در سرور انجام نشد.');
+  return data;
+ }
+ async function accept(name){
+  name=String(name||'').trim().slice(0,24);
+  if(!name){gateError.textContent='برای ادامه باید نام وارد کنی.';return}
+  $('echoGateSubmit').disabled=true;gateError.textContent='در حال ثبت نام...';
+  try{
+   await register(name);
+   try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}
+   heroInput.value=name;gate.hidden=true;document.body.classList.remove('echo-gated');gateError.textContent='';
+  }catch(error){
+   if(String(error.message).includes('مسدود')){gateError.textContent=error.message;return}
+   try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}
+   heroInput.value=name;gate.hidden=true;document.body.classList.remove('echo-gated');
+   console.warn('Visitor registration could not sync:',error.message);
+  }finally{$('echoGateSubmit').disabled=false}
+ }
+ form.addEventListener('submit',e=>{e.preventDefault();accept(gateInput.value)});
+ heroInput.addEventListener('change',async()=>{
+  const name=heroInput.value.trim().slice(0,24);
+  if(!name){gate.hidden=false;document.body.classList.add('echo-gated');gateInput.focus();return}
+  try{await register(name);try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}}
+  catch(error){if(String(error.message).includes('مسدود')){gate.hidden=false;document.body.classList.add('echo-gated');gateError.textContent=error.message;gateInput.value=name}}
+ });
+ window.echoSaveTest=async()=>{
+  if(!visitorId||!Array.isArray(window.lastTop))return;
+  try{await fetch(API+'/api/visitor/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,matches:window.lastTop.map(x=>({name:x.name||'',percent:x.percent||x.score||0}))})})}
+  catch(error){console.warn('Could not save quiz result:',error.message)}
+ };
+ if(savedName){
+  heroInput.value=savedName;gate.hidden=true;document.body.classList.remove('echo-gated');
+  register(savedName).catch(error=>{if(String(error.message).includes('مسدود')){gate.hidden=false;document.body.classList.add('echo-gated');gateError.textContent=error.message;gateInput.value=savedName}});
+ }else{document.body.classList.add('echo-gated');gate.hidden=false;setTimeout(()=>gateInput.focus(),0)}
+})();
+</script>
+
+</body></html>
 
 <style>
 /* REWARD VAULT RESPONSIVE PASS: keep the downloadable portrait and full-body 3D model side-by-side, then stack reward cards on narrow screens. */
