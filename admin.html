@@ -12,7 +12,7 @@
 <header class="top"><div class="brand">UNSTABLE <b>// ECHO</b> <span class="sub">ADMIN CONTROL</span></div><div class="sub">HM_KING · PRIVATE DASHBOARD</div></header>
 <section id="loginPanel" class="card login"><h1 class="h">ورود مدیر</h1><p class="muted">این بخش فقط برای مدیر سایت است. رمز عبور در سرور بررسی می‌شود و در سایت ذخیره نمی‌شود.</p><form id="loginForm"><input id="password" type="password" autocomplete="current-password" placeholder="رمز مدیریت" required><button id="loginBtn" type="submit">ورود به پنل</button></form><div id="loginError" class="error"></div></section>
 <section id="dashboard" class="hidden">
-<div class="toolbar"><div><h1 class="h">مرکز مدیریت کاربران</h1><div class="muted">بازدیدکنندگان، نتیجه آزمون، امتیاز، اسکین و دسترسی</div></div><div class="actions"><button class="secondary" id="refreshBtn">به‌روزرسانی</button><button class="danger" id="logoutBtn">خروج امن</button></div></div>
+<div class="toolbar"><div><h1 class="h">مرکز مدیریت کاربران</h1><div class="muted">بازدیدکنندگان، نتیجه آزمون، امتیاز، اسکین و دسترسی</div></div><div class="actions"><button class="secondary" id="refreshBtn">به‌روزرسانی</button><button class="secondary" id="backupBtn">دانلود پشتیبان</button><label class="secondary" style="padding:10px 12px;border-radius:9px;cursor:pointer;font-size:12px">انتخاب فایل پشتیبان<input id="restoreFile" type="file" accept="application/json,.json" hidden></label><button class="danger" id="logoutBtn">خروج امن</button></div></div>
 <div class="stats"><div class="stat"><strong id="total">0</strong><span>کل کاربران ثبت‌شده</span></div><div class="stat"><strong id="banned">0</strong><span>کاربران مسدود</span></div><div class="stat"><strong id="tested">0</strong><span>کاربران دارای نتیجه آزمون</span></div><div class="stat"><strong id="pendingComments">0</strong><span>نظرات در انتظار تأیید</span></div></div>
 <div class="toolbar"><input id="search" placeholder="جست‌وجو با نام کاربر..."><span class="muted" id="status">در انتظار دریافت اطلاعات</span></div>
 <div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>کاربر</th><th>IP آخرین اتصال</th><th>بازدید</th><th>آخرین حضور</th><th>نتیجه آزمون</th><th>بهترین امتیاز بازی</th><th>پلی‌تایم</th><th>رنک</th><th>اسکین اختصاص‌یافته</th><th>وضعیت</th><th>کنترل‌ها</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">هنوز داده‌ای دریافت نشده است.</td></tr></tbody></table></div></div>
@@ -25,7 +25,7 @@
    <label for="reportBugs">باگ‌ها و وضعیت آن‌ها</label><textarea id="reportBugs" maxlength="1200"></textarea>
    <label for="reportTests">تست‌های اجراشده و نتیجه</label><textarea id="reportTests" maxlength="1200"></textarea>
    <label for="reportRemaining">کارهای باقی‌مانده</label><textarea id="reportRemaining" maxlength="1200"></textarea>
-   <button type="submit" id="reportSubmit">ذخیره گزارش روزانه</button><div id="reportStatus" class="muted" role="status"></div>
+   <button type="submit" id="reportSubmit">ذخیره گزارش روزانه</button><div id="reportStatus" class="muted" role="status"></div><p class="muted">مهم: سرویس Render فعلاً روی پلن Free تنظیم شده است؛ فایل‌های محلی آن پس از راه‌اندازی مجدد یا Deploy ماندگار نیستند. پیش از Deploy یا در پایان هر روز از داده‌ها خروجی JSON بگیر و آن را در جای امن نگه دار.</p>
   </form><div id="adminReports"></div>
  </section>
 </div>
@@ -84,5 +84,15 @@ $('reportForm').addEventListener('submit',async event=>{
  finally{button.disabled=false}
 });
 async function action(v,act,extra={}){try{await request('/api/admin/visitor/'+encodeURIComponent(v.id)+'/action',{method:'POST',body:JSON.stringify({action:act,...extra})});await load()}catch(err){alert(err.message)}}
+$('backupBtn').onclick=async()=>{
+ try{const data=await request('/api/admin/backup');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='unstable-echo-backup-'+new Date().toISOString().slice(0,10)+'.json';link.click();URL.revokeObjectURL(url)}
+ catch(err){alert('پشتیبان‌گیری ناموفق بود: '+err.message)}
+};
+$('restoreFile').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{const backup=JSON.parse(await file.text());if(!confirm('بازیابی پشتیبان، داده‌های فعلی کاربران، نظرات و گزارش‌ها را جایگزین می‌کند. ادامه می‌دهی؟'))return;const result=await request('/api/admin/backup/restore',{method:'POST',body:JSON.stringify({backup})});alert('بازیابی انجام شد. کاربران: '+result.visitors+' · نظرات: '+result.comments);await load()}
+ catch(err){alert('بازیابی ناموفق بود: '+err.message)}
+ finally{event.target.value=''}
+});
 $('refreshBtn').onclick=load;$('search').oninput=render;$('logoutBtn').onclick=()=>{token='';sessionStorage.removeItem('echoAdminToken');enter()};setInterval(()=>{if(token&&!document.hidden)load()},30000);enter();
 </script></body></html>
