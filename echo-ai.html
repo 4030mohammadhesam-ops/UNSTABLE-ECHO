@@ -74,17 +74,19 @@ async function sendMessage(value){
  const message=value.trim();if(!message||busy){if(!message)toast(copy[lang].empty);return}
  add(message,'user');$('prompt').value='';busy=true;$('send').disabled=true;$('state').textContent=copy[lang].wait;$('online').textContent=lang==='fa'?'● در حال پاسخ‌گویی':'● THINKING';
  try{
-  let answer='';
-  if(API_BASE){
-   const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang,source:'unstable-echo'})});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||('AI server returned HTTP '+response.status));
-   answer=data.reply||data.response||'';
-   if(!answer)throw new Error('The AI server returned an empty answer.');
-  }else{answer=localAnswer(message);}
-  add(answer,'ai');$('online').textContent=copy[lang].online;
- }catch(error){add((lang==='fa'?'اتصال هوش مصنوعی برقرار نشد: ':'AI connection failed: ')+error.message,'ai');$('online').textContent=lang==='fa'?'● اتصال ناموفق':'● OFFLINE'}
- finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
+  const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang,source:'unstable-echo'})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('AI server returned HTTP '+response.status));
+  const answer=data.reply||data.response||'';
+  if(!answer)throw new Error('The server returned an empty answer.');
+  add(answer,'ai');
+  $('online').textContent=data.mode==='local-knowledge'
+   ?(lang==='fa'?'● راهنمای داخلی · هوش پیشرفته غیرفعال':'● BUILT-IN GUIDE · ADVANCED AI OFF')
+   :(lang==='fa'?'● هوش مصنوعی متصل':'● AI CONNECTED');
+ }catch(error){
+  add((lang==='fa'?'اتصال به سرویس پاسخ‌گو ناموفق بود: ':'Assistant service unavailable: ')+error.message,'ai');
+  $('online').textContent=lang==='fa'?'● اتصال ناموفق':'● OFFLINE';
+ }finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
 }
 $('send').addEventListener('click',()=>sendMessage($('prompt').value));
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('prompt').value)}});
