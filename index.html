@@ -208,24 +208,24 @@ renderQ();renderRoster();setLanguage('en');
 // Echo Run v2: skill arcade, persistent local best score and reward unlocks.
 const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
 const rewardData=[
-{name:'NotSkrilley',score:2000,tier:'FIELD SCOUT',fa:'پیشاهنگ میدان',color:'#69d8c8'},
-{name:'Horace_Altman',score:4000,tier:'BUILDER',fa:'سازنده',color:'#9bdc70'},
-{name:'4CVIT',score:7000,tier:'ENGINEER',fa:'مهندس',color:'#68b8ff'},
-{name:'Reddoons',score:10000,tier:'TRADE MASTER',fa:'استاد تجارت',color:'#e4b66a'},
-{name:'LettuceK',score:14000,tier:'STRATEGIST',fa:'استراتژیست',color:'#b79aff'},
-{name:'Boosfer',score:20000,tier:'TREASURE HUNTER',fa:'شکارچی گنج',color:'#f0c65e'},
-{name:'ParrotX2',score:28000,tier:'KINGDOM BUILDER',fa:'سازنده قلمرو',color:'#6bd5e8'},
-{name:'JumperWho',score:38000,tier:'ELITE OPERATIVE',fa:'عضو نخبه',color:'#a7b5ca'},
-{name:'ClownPierce',score:52000,tier:'NETHER SOVEREIGN',fa:'فرمانروای ندر',color:'#ff6576'},
-{name:'Spoke',score:68000,tier:'NULL COMMANDER',fa:'فرمانده نال',color:'#8e9cff'},
-{name:'FlameFrags',score:85000,tier:'IMMORTAL DEMON',fa:'مدال جاودانه',color:'#ff875b'},
-{name:'Wemmbu',score:105000,tier:'INVISIBLE KNIGHT',fa:'شوالیه نامرئی',color:'#d7e5ff'}];
+{name:'NotSkrilley',score:2000,tier:'FIELD SCOUT',fa:'پیشاهنگ میدان',medal:'MIST SCOUT MEDAL',color:'#69d8c8'},
+{name:'Horace_Altman',score:4000,tier:'BUILDER',fa:'سازنده',medal:'MASTER BUILDER MEDAL',color:'#9bdc70'},
+{name:'4CVIT',score:7000,tier:'ENGINEER',fa:'مهندس',medal:'REDSTONE ENGINEER MEDAL',color:'#68b8ff'},
+{name:'Reddoons',score:10000,tier:'TRADE MASTER',fa:'استاد تجارت',medal:'CAPITAL TYCOON MEDAL',color:'#e4b66a'},
+{name:'LettuceK',score:14000,tier:'STRATEGIST',fa:'استراتژیست',medal:'CROWN STRATEGIST MEDAL',color:'#b79aff'},
+{name:'Boosfer',score:20000,tier:'TREASURE HUNTER',fa:'شکارچی گنج',medal:'GOLDEN JESTER MEDAL',color:'#f0c65e'},
+{name:'ParrotX2',score:28000,tier:'KINGDOM BUILDER',fa:'سازنده قلمرو',medal:'KINGDOM ARCHITECT MEDAL',color:'#6bd5e8'},
+{name:'JumperWho',score:38000,tier:'ELITE OPERATIVE',fa:'عضو نخبه',medal:'ELITE OPERATIVE MEDAL',color:'#a7b5ca'},
+{name:'ClownPierce',score:52000,tier:'NETHER SOVEREIGN',fa:'فرمانروای ندر',medal:'NETHER SOVEREIGN MEDAL',color:'#ff6576'},
+{name:'Spoke',score:68000,tier:'NULL COMMANDER',fa:'فرمانده نال',medal:'NULL COMMANDER MEDAL',color:'#8e9cff'},
+{name:'FlameFrags',score:85000,tier:'IMMORTAL DEMON',fa:'مدال جاودانه',medal:'IMMORTAL DEMON MEDAL',color:'#ff875b'},
+{name:'Wemmbu',score:105000,tier:'INVISIBLE KNIGHT',fa:'شوالیه نامرئی',medal:'INVISIBLE KNIGHT MEDAL',color:'#d7e5ff'}];
 const bestKey='unstableEchoRunBestV2',unlockKey='unstableEchoRunUnlocksV2';
 let best=Number(localStorage.getItem(bestKey)||0),unlocked=JSON.parse(localStorage.getItem(unlockKey)||'[]');
 let running=false,paused=false,score=0,elapsed=0,spawnTimer=0,shardTimer=0,lives=3,shardCount=0,invulnerable=0,blocks=[],shards=[],player={x:480,y:450,r:17},keys={left:false,right:false},lastTime=0,raf=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=n=>Math.floor(n).toLocaleString(language==='fa'?'fa-IR':'en-US');
 function nextMilestone(){return rewardData.find(r=>!unlocked.includes(r.name))||null}
-function renderRewards(){const grid=$('rewardGrid');if(!grid)return;grid.innerHTML='';rewardData.forEach(r=>{const yes=unlocked.includes(r.name)||best>=r.score;if(yes&&!unlocked.includes(r.name)){unlocked.push(r.name);localStorage.setItem(unlockKey,JSON.stringify(unlocked))}const card=document.createElement('article');card.className='reward-card'+(yes?' unlocked':'');card.style.setProperty('--tier',r.color);const avatar=document.createElement('div');avatar.className='reward-avatar';const img=document.createElement('img');img.src='https://mc-heads.net/avatar/'+encodeURIComponent(r.name)+'/64';img.alt=r.name+' character avatar';img.loading='lazy';img.onerror=()=>{avatar.textContent=r.name.slice(0,2).toUpperCase()};avatar.appendChild(img);const meta=document.createElement('div');meta.className='reward-meta';const small=document.createElement('small');small.textContent=language==='fa'?r.fa:r.tier;const name=document.createElement('b');name.textContent=r.name;const info=document.createElement('span');info.textContent=yes?(language==='fa'?'آزاد شد • نشان':'UNLOCKED • BADGE'):(fmt(r.score)+' PTS • '+(language==='fa'?'قفل':'LOCKED'));meta.append(small,name,info);const lock=document.createElement('div');lock.className='reward-lock';lock.textContent=yes?'✦':'▣';card.append(avatar,meta,lock);grid.appendChild(card)});$('vaultBest').textContent=fmt(best);const next=nextMilestone();$('nextReward').textContent=next?fmt(next.score):'MAX';const prev=[...rewardData].reverse().find(r=>best>=r.score);const low=prev?prev.score:0,high=next?next.score:low,pct=next?clamp((best-low)/(high-low)*100,0,100):100;$('rewardProgressBar').style.width=pct+'%';$('rewardProgressText').textContent=Math.round(pct)+'%'}
+function renderRewards(){const grid=$('rewardGrid');if(!grid)return;grid.innerHTML='';rewardData.forEach(r=>{const yes=unlocked.includes(r.name)||best>=r.score;if(yes&&!unlocked.includes(r.name)){unlocked.push(r.name);localStorage.setItem(unlockKey,JSON.stringify(unlocked))}const card=document.createElement('article');card.className='reward-card'+(yes?' unlocked':'');card.style.setProperty('--tier',r.color);const avatar=document.createElement('div');avatar.className='reward-avatar';const img=document.createElement('img');img.src='https://mc-heads.net/avatar/'+encodeURIComponent(r.name)+'/64';img.alt=r.name+' character avatar';img.loading='lazy';img.onerror=()=>{avatar.textContent=r.name.slice(0,2).toUpperCase()};avatar.appendChild(img);const meta=document.createElement('div');meta.className='reward-meta';const small=document.createElement('small');small.textContent=language==='fa'?r.fa:r.tier;const name=document.createElement('b');name.textContent=r.name;const info=document.createElement('span');info.textContent=yes?(language==='fa'?'آزاد شد • مدال: ':'UNLOCKED • MEDAL: ')+r.medal:(fmt(r.score)+' PTS • '+(language==='fa'?'قفل':'LOCKED'));meta.append(small,name,info);const lock=document.createElement('div');lock.className='reward-lock';lock.textContent=yes?'✦':'▣';card.append(avatar,meta,lock);grid.appendChild(card)});$('vaultBest').textContent=fmt(best);const next=nextMilestone();$('nextReward').textContent=next?fmt(next.score):'MAX';const prev=[...rewardData].reverse().find(r=>best>=r.score);const low=prev?prev.score:0,high=next?next.score:low,pct=next?clamp((best-low)/(high-low)*100,0,100):100;$('rewardProgressBar').style.width=pct+'%';$('rewardProgressText').textContent=Math.round(pct)+'%'}
 function syncBest(){if(score>best){best=Math.floor(score);localStorage.setItem(bestKey,String(best));const old=unlocked.length;rewardData.forEach(r=>{if(best>=r.score&&!unlocked.includes(r.name))unlocked.push(r.name)});localStorage.setItem(unlockKey,JSON.stringify(unlocked));$('best').textContent=fmt(best);renderRewards();if(unlocked.length>old)showOverlay(language==='fa'?'جایزه جدید آزاد شد!':'NEW REWARD UNLOCKED!',language==='fa'?'رکوردت از آستانه یک جایزه عبور کرد.':'Your new best score crossed a reward milestone.',false)}}
 function showOverlay(t,p,button=true){$('overlayTitle').textContent=t;$('overlayText').textContent=p;$('startGame').textContent=button?(language==='fa'?'شروع دوباره ↗':'START RUN ↗'):(language==='fa'?'ادامه بازی':'RESUME');$('gameOverlay').classList.remove('hidden')}
 function hideOverlay(){$('gameOverlay').classList.add('hidden')}
