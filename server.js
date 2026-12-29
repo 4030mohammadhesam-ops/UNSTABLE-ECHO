@@ -29,7 +29,6 @@ const upload = multer({
     const allowed = mime.startsWith('video/') || supportedExtensions.has(ext);
     cb(allowed ? null : new Error('Unsupported file type. Choose a common video file such as MP4, MOV, MKV, WebM, AVI, WMV, MPEG, 3GP or TS.'), allowed);
   }
-  }
 });
 
 const allowedOrigins = new Set([
