@@ -73,3 +73,10 @@
 .echo-rank-step.current{border-color:var(--echo-accent);color:var(--echo-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--echo-accent) 15%,transparent)}
 .echo-my-rank.premium{border-color:#c8ff55;background:linear-gradient(110deg,#c8ff5514,#a98bff14);box-shadow:0 0 24px #c8ff5512}
 .echo-my-rank.premium .echo-rank-emblem{background:linear-gradient(135deg,#c8ff55,#a98bff);color:#141824}
+
+.nav-icon{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.nav-icon svg{display:block;width:calc(var(--echo-icon-size,20px)*.95);height:calc(var(--echo-icon-size,20px)*.95);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav-item:hover .nav-icon{transform:translateY(-2px);border-color:var(--echo-accent);background:color-mix(in srgb,var(--echo-accent) 18%,transparent)}
+.echo-lore-card,.echo-blueprint-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.echo-lore-card:hover,.echo-blueprint-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--echo-accent) 50%,var(--line));box-shadow:0 15px 35px #0003}
+@media(prefers-reduced-motion:reduce){.nav-icon,.echo-lore-card,.echo-blueprint-card{transition:none}.nav-item:hover .nav-icon,.echo-lore-card:hover,.echo-blueprint-card:hover{transform:none}}
