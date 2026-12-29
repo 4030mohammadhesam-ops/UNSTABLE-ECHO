@@ -496,6 +496,7 @@ body.echo-gated{overflow:hidden}
   const data=await response.json().catch(()=>({}));
   if(response.status===403&&data.banned)throw new Error('این حساب توسط مدیر سایت مسدود شده است.');
   if(!response.ok)throw new Error(data.error||'ثبت نام در سرور انجام نشد.');
+  visitorRegistered=true;
   if(typeof window.echoSyncScore==='function')window.echoSyncScore(Number(localStorage.getItem('unstableEchoRunBestV3')||0));
   return data;
  }
@@ -521,7 +522,7 @@ body.echo-gated{overflow:hidden}
   try{await register(name);try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}}
   catch(error){if(String(error.message).includes('مسدود')){gate.hidden=false;document.body.classList.add('echo-gated');gateError.textContent=error.message;gateInput.value=name}}
  });
- let scoreSyncInFlight=false,pendingBestScore=Number(localStorage.getItem('unstableEchoRunBestV3')||0);
+ let scoreSyncInFlight=false,visitorRegistered=false,retryCount=0,syncedBestScore=0,pendingBestScore=Number(localStorage.getItem('unstableEchoRunBestV3')||0);
   window.echoSyncScore=async(bestScore)=>{
    const value=Number(bestScore);
    if(!Number.isFinite(value)||value<0)return;
@@ -532,8 +533,13 @@ body.echo-gated{overflow:hidden}
     const response=await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore:pendingBestScore})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||'Score sync failed ('+response.status+').');
-   }catch(error){console.warn('Could not sync arcade score; it will be retried after registration:',error.message)}
-   finally{scoreSyncInFlight=false}
+    syncedBestScore=Math.max(syncedBestScore,pendingBestScore);
+    retryCount=0;
+   }catch(error){retryCount++;console.warn('Could not sync arcade score:',error.message)}
+   finally{
+    scoreSyncInFlight=false;
+    if(visitorRegistered&&pendingBestScore>syncedBestScore&&retryCount<=3)setTimeout(()=>window.echoSyncScore(pendingBestScore),1500);
+   }
   };
   window.echoSaveTest=async()=>{
   if(!visitorId||!Array.isArray(lastTop))return;
