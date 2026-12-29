@@ -50,7 +50,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.resolve(__dirname)));
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, chatReady: true, chatEngine: GEMINI_API_KEY ? 'Gemini AI with local knowledge fallback' : 'local knowledge fallback', videoAIReady: Boolean(GEMINI_API_KEY), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? 'Gemini AI' : 'not configured', videoAIReady: Boolean(GEMINI_API_KEY), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
