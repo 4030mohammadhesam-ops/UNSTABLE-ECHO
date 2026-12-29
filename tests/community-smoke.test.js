@@ -6,6 +6,13 @@ const os = require('node:os');
 const path = require('node:path');
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const frontendPath = path.join(__dirname, '..', 'index.html');
+const frontendSource = require('node:fs').readFileSync(frontendPath, 'utf8');
+assert.ok(
+  frontendSource.includes('localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);'),
+  'HMKING45 reward must sync the 3,000,000-point best score to the server'
+);
+
 (async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'echo-smoke-'));
   const port = 18780 + Math.floor(Math.random() * 500);
@@ -56,7 +63,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       { id: 'rank_test_000000000001', score: 16999, expected: 'Unranked' },
       { id: 'rank_test_000000000002', score: 17000, expected: 'Iron' },
       { id: 'rank_test_000000000003', score: 399999, expected: 'Champion' },
-      { id: 'rank_test_000000000004', score: 400000, expected: 'Premium' }
+      { id: 'rank_test_000000000004', score: 400000, expected: 'Premium' },
+      { id: 'rank_test_000000000005', score: 3000000, expected: 'Premium' }
     ];
     for (const item of rankCases) {
       const result = await call('/api/visitor/register', {
