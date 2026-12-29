@@ -330,7 +330,7 @@ grid.appendChild(card)});
 const canvases=[...grid.querySelectorAll('.skin-3d-canvas')];if('IntersectionObserver'in window){window.skinObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){initSkinViewer(entry.target);window.skinObserver.unobserve(entry.target)}}),{rootMargin:'180px'});canvases.forEach(c=>window.skinObserver.observe(c))}else canvases.forEach(initSkinViewer);
 $('vaultBest').textContent=fmt(best);const next=nextMilestone();$('nextReward').textContent=next?fmt(next.score):'MAX';const prev=[...rewardData].reverse().find(r=>best>=r.score);const low=prev?prev.score:0,high=next?next.score:low,pct=next?clamp((best-low)/(high-low)*100,0,100):100;$('rewardProgressBar').style.width=pct+'%';$('rewardProgressText').textContent=Math.round(pct)+'%'}
 
-function syncBest(){if(score>best){best=Math.floor(score);localStorage.setItem(bestKey,String(best));const old=unlocked.length;rewardData.forEach(r=>{if(best>=r.score&&!unlocked.includes(r.name))unlocked.push(r.name)});localStorage.setItem(unlockKey,JSON.stringify(unlocked));$('best').textContent=fmt(best);renderRewards();if(unlocked.length>old)showOverlay(language==='fa'?'جایزه جدید آزاد شد!':'NEW REWARD UNLOCKED!',language==='fa'?'رکوردت از آستانه یک جایزه عبور کرد.':'Your new best score crossed a reward milestone.',false)}}
+function syncBest(){if(score>best){best=Math.floor(score);localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);const old=unlocked.length;rewardData.forEach(r=>{if(best>=r.score&&!unlocked.includes(r.name))unlocked.push(r.name)});localStorage.setItem(unlockKey,JSON.stringify(unlocked));$('best').textContent=fmt(best);renderRewards();if(unlocked.length>old)showOverlay(language==='fa'?'جایزه جدید آزاد شد!':'NEW REWARD UNLOCKED!',language==='fa'?'رکوردت از آستانه یک جایزه عبور کرد.':'Your new best score crossed a reward milestone.',false)}}
 function showOverlay(t,p,button=true){$('overlayTitle').textContent=t;$('overlayText').textContent=p;$('startGame').textContent=button?(language==='fa'?'شروع دوباره ↗':'START RUN ↗'):(language==='fa'?'ادامه بازی':'RESUME');$('gameOverlay').classList.remove('hidden')}
 function hideOverlay(){$('gameOverlay').classList.add('hidden')}
 function updateHud(){$('score').textContent=fmt(score);$('lives').textContent='♥ '.repeat(lives).trim()||'—';$('sector').textContent=String(1+Math.floor(score/500)).padStart(2,'0');$('shards').textContent=String(shardCount);$('best').textContent=fmt(best);const n=nextMilestone();$('nextReward').textContent=n?fmt(n.score):'MAX'}
@@ -492,7 +492,7 @@ body.echo-gated{overflow:hidden}
  window.echoVisitorId=visitorId;
  const savedName=(()=>{try{return(localStorage.getItem('unstableEchoVisitorName')||'').trim().slice(0,24)}catch{return''}})();
  async function register(name){
-  const response=await fetch(API+'/api/visitor/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,name})});
+  const response=await fetch(API+'/api/visitor/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,name,bestScore:Number(localStorage.getItem('unstableEchoRunBestV3')||0)})});
   const data=await response.json().catch(()=>({}));
   if(response.status===403&&data.banned)throw new Error('این حساب توسط مدیر سایت مسدود شده است.');
   if(!response.ok)throw new Error(data.error||'ثبت نام در سرور انجام نشد.');
@@ -520,7 +520,8 @@ body.echo-gated{overflow:hidden}
   try{await register(name);try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}}
   catch(error){if(String(error.message).includes('مسدود')){gate.hidden=false;document.body.classList.add('echo-gated');gateError.textContent=error.message;gateInput.value=name}}
  });
- window.echoSaveTest=async()=>{
+ window.echoSyncScore=async(bestScore)=>{try{await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore})})}catch(error){console.warn('Could not sync arcade score:',error.message)}};
+  window.echoSaveTest=async()=>{
   if(!visitorId||!Array.isArray(lastTop))return;
   try{await fetch(API+'/api/visitor/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,matches:lastTop.map(x=>({name:profiles[x.i]?.[0]||'',percent:x.percent||x.score||0}))})})}
   catch(error){console.warn('Could not save quiz result:',error.message)}
