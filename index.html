@@ -496,6 +496,7 @@ body.echo-gated{overflow:hidden}
   const data=await response.json().catch(()=>({}));
   if(response.status===403&&data.banned)throw new Error('این حساب توسط مدیر سایت مسدود شده است.');
   if(!response.ok)throw new Error(data.error||'ثبت نام در سرور انجام نشد.');
+  if(typeof window.echoSyncScore==='function')window.echoSyncScore(Number(localStorage.getItem('unstableEchoRunBestV3')||0));
   return data;
  }
  async function accept(name){
@@ -520,7 +521,20 @@ body.echo-gated{overflow:hidden}
   try{await register(name);try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}}
   catch(error){if(String(error.message).includes('مسدود')){gate.hidden=false;document.body.classList.add('echo-gated');gateError.textContent=error.message;gateInput.value=name}}
  });
- window.echoSyncScore=async(bestScore)=>{try{await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore})})}catch(error){console.warn('Could not sync arcade score:',error.message)}};
+ let scoreSyncInFlight=false,pendingBestScore=Number(localStorage.getItem('unstableEchoRunBestV3')||0);
+  window.echoSyncScore=async(bestScore)=>{
+   const value=Number(bestScore);
+   if(!Number.isFinite(value)||value<0)return;
+   pendingBestScore=Math.max(pendingBestScore,Math.floor(value));
+   if(scoreSyncInFlight||!visitorId)return;
+   scoreSyncInFlight=true;
+   try{
+    const response=await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore:pendingBestScore})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'Score sync failed ('+response.status+').');
+   }catch(error){console.warn('Could not sync arcade score; it will be retried after registration:',error.message)}
+   finally{scoreSyncInFlight=false}
+  };
   window.echoSaveTest=async()=>{
   if(!visitorId||!Array.isArray(lastTop))return;
   try{await fetch(API+'/api/visitor/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,matches:lastTop.map(x=>({name:profiles[x.i]?.[0]||'',percent:x.percent||x.score||0}))})})}
