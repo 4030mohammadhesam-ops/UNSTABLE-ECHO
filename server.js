@@ -87,7 +87,7 @@ async function runFfmpeg(input, outDir) {
 }
 
 function readTimedFrames(outDir, rate) {
-  return fs.readdirSync(outDir).filter(f => /^frame-\\d+\\.jpg$/.test(f)).sort().map((file, index) => ({
+  return fs.readdirSync(outDir).filter(f => /^frame-\d+\.jpg$/.test(f)).sort().map((file, index) => ({
     timestamp: Number((index / rate).toFixed(2)),
     base64: fs.readFileSync(path.join(outDir, file)).toString('base64')
   }));
