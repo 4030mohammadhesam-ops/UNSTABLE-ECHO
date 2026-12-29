@@ -33,4 +33,4 @@ jobs:
           print(f'Checked {total} inline scripts across index, admin and market pages.')
           PY
       - name: Run community API smoke tests
-        run: node tests/community-smoke.test.js
+        run: npm test
