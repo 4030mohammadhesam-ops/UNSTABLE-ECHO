@@ -537,12 +537,16 @@ body.echo-gated{overflow:hidden}
   }
  }catch{visitorId='echo'+Date.now()+Math.random().toString(36).slice(2)}
  window.echoVisitorId=visitorId;
+ let visitorAccessToken='';
+ try{visitorAccessToken=localStorage.getItem('unstableEchoAccessToken')||''}catch{}
+ window.echoAccessToken=visitorAccessToken;
  const savedName=(()=>{try{return(localStorage.getItem('unstableEchoVisitorName')||'').trim().slice(0,24)}catch{return''}})();
  async function register(name){
-  const response=await fetch(API+'/api/visitor/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,name,bestScore:Number(localStorage.getItem('unstableEchoRunBestV3')||0)})});
+  const response=await fetch(API+'/api/visitor/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,name,bestScore:Number(localStorage.getItem('unstableEchoRunBestV3')||0),accessToken:visitorAccessToken})});
   const data=await response.json().catch(()=>({}));
   if(response.status===403&&data.banned)throw new Error('این حساب توسط مدیر سایت مسدود شده است.');
   if(!response.ok)throw new Error(data.error||'ثبت نام در سرور انجام نشد.');
+  if(data.accessToken){visitorAccessToken=data.accessToken;window.echoAccessToken=visitorAccessToken;try{localStorage.setItem('unstableEchoAccessToken',visitorAccessToken)}catch{}}
   visitorRegistered=true;
   window.dispatchEvent(new CustomEvent('echo:registered'));
   if(typeof window.echoSyncScore==='function')window.echoSyncScore(Number(localStorage.getItem('unstableEchoRunBestV3')||0));
@@ -579,7 +583,7 @@ body.echo-gated{overflow:hidden}
    scoreSyncInFlight=true;
    const scoreToSync=pendingBestScore;
    try{
-    const response=await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore:scoreToSync})});
+    const response=await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json',...(visitorAccessToken?{Authorization:'Bearer '+visitorAccessToken}:{})},body:JSON.stringify({visitorId,bestScore:scoreToSync})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||'Score sync failed ('+response.status+').');
     syncedBestScore=Math.max(syncedBestScore,scoreToSync);
