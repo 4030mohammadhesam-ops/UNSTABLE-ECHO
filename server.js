@@ -58,6 +58,7 @@ app.use(express.static(path.resolve(__dirname)));
 
 const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/data/unstable-echo-data.json' : path.join(__dirname, 'data', 'unstable-echo-data.json'));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const WALLET_STORAGE_READY = (DATA_FILE.startsWith('/var/data/') && process.env.ECHO_PERSISTENT_STORAGE_CONFIRMED === 'true') || process.env.ECHO_TEST_ALLOW_EPHEMERAL_WALLET === 'true';
 const adminSessions = new Map();
 const adminLoginAttempts = new Map();
 let siteData = { visitors: {}, audit: [], comments: [], reports: [] };
@@ -201,7 +202,7 @@ app.post('/api/visitor/score', (req, res) => {
 
 app.get('/api/shop/catalog', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=300');
-  res.json({ currency: 'ECHO POINTS', items: SHOP_CATALOG });
+  res.json({ currency: 'ECHO POINTS', walletReady: WALLET_STORAGE_READY, items: SHOP_CATALOG });
 });
 
 app.get('/api/visitor/wallet/:id', (req, res) => {
@@ -212,7 +213,7 @@ app.get('/api/visitor/wallet/:id', (req, res) => {
   if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const ownedItems = (Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : []).map(itemId => SHOP_ITEMS.get(itemId)).filter(Boolean);
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
+  res.json({ walletReady: WALLET_STORAGE_READY, walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
 });
 
 app.post('/api/shop/purchase', (req, res) => {
@@ -221,6 +222,7 @@ app.post('/api/shop/purchase', (req, res) => {
   if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
   if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
   if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
+  if (!WALLET_STORAGE_READY) return res.status(503).json({ error: 'Purchases are paused until durable storage is configured.', code: 'WALLET_STORAGE_NOT_DURABLE' });
   const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId : '';
   const item = SHOP_ITEMS.get(itemId);
   if (!item) return res.status(404).json({ error: 'Shop item was not found.' });
@@ -443,6 +445,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
     if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000) return res.status(400).json({ error: 'Score change must be between -1,000,000 and 1,000,000.' });
     visitor.score = Math.max(0, Math.min(1_000_000_000, Number(visitor.score || 0) + Math.trunc(delta)));
   } else if (action === 'wallet') {
+    if (!WALLET_STORAGE_READY) return res.status(503).json({ error: 'Wallet adjustments are paused until durable storage is configured.', code: 'WALLET_STORAGE_NOT_DURABLE' });
     const delta = Number(req.body?.amount);
     const current = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(visitor.walletPoints) || 0)));
     if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000) return res.status(400).json({ error: 'Wallet adjustment must be between -1,000,000 and 1,000,000.' });
@@ -466,7 +469,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
 });
 
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem', rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem', walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
