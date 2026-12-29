@@ -8,7 +8,7 @@ These files are vanilla Minecraft function files (.mcfunction), not WorldEdit .s
 - End Observatory — compact purpur and end-stone tower.
 
 ## Use
-1. Add the selected function file to a datapack namespace's functions folder.
+1. Add the selected function file to a datapack namespace's function folder (Minecraft 1.21+). For older versions, the folder is named functions.
 2. Reload the datapack.
 3. Stand at the center of a clear build area.
 4. Run the function as an operator.
