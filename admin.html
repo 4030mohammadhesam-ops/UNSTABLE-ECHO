@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#100407">
 <title>UNSTABLE // ECHO — Admin</title>
 <style>
+.admin-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.admin-extra h2{font-size:19px;margin:0 0 7px}.admin-extra textarea{width:100%;min-height:75px;resize:vertical;padding:10px;border:1px solid #713044;border-radius:9px;background:#10070b;color:white;font:inherit;font-size:12px;line-height:1.7}.admin-extra label{display:block;color:#e4c5cc;font-size:11px;margin:10px 0 4px}.admin-extra form button{margin-top:10px}.admin-item{padding:12px;margin:9px 0;border:1px solid #592637;border-radius:10px;background:#170b11}.admin-item p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;color:#f5e6e9}.admin-item small{color:#bd8994;font-size:10px}.admin-item .actions{margin-top:9px}.report-item{border-right:3px solid #ff405e}.admin-extra .muted{margin-bottom:10px}@media(max-width:850px){.admin-extra-grid{grid-template-columns:1fr}}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#45101d,transparent 45%),#0d070a;color:#f8edf0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;min-height:100vh}.wrap{width:min(1180px,calc(100% - 28px));margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #57202d}.brand{font:800 18px Inter,sans-serif;letter-spacing:.1em}.brand b{color:#ff405e}.sub{color:#bd8994;font-size:12px}.card{background:linear-gradient(145deg,#261019,#150a0e);border:1px solid #632638;border-radius:16px;padding:22px;box-shadow:0 18px 55px #0005}.login{max-width:430px;margin:12vh auto}.h{font-size:26px;margin:0 0 8px}.muted{color:#bd8994;font-size:13px;line-height:1.7}input{width:100%;padding:13px;border:1px solid #713044;border-radius:9px;background:#10070b;color:white;margin:10px 0;font:inherit}button{border:0;border-radius:9px;padding:11px 15px;background:#e52c4b;color:white;font:700 13px Tahoma,"Segoe UI",Arial,sans-serif;cursor:pointer}button.secondary{background:#391421;border:1px solid #713044}button.danger{background:#9e1730}button:disabled{opacity:.5;cursor:wait}.error{color:#ff7188;min-height:24px;font-size:12px}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stat{padding:16px;border:1px solid #5b2635;border-radius:12px;background:#1a0b11}.stat strong{display:block;font:800 28px Inter;color:#ff526d}.stat span{font-size:12px;color:#c69aa3}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:18px 0}.toolbar input{max-width:320px;margin:0}.table-wrap{overflow:auto;border:1px solid #592637;border-radius:12px}table{width:100%;border-collapse:collapse;min-width:780px}th,td{text-align:right;padding:13px;border-bottom:1px solid #48202b;font-size:12px;vertical-align:top}th{color:#ff8294;background:#210c14}td{color:#f5e6e9}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#153a29;color:#8ef0b5}.status.banned{background:#4b1220;color:#ff8294}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:11px}.tests{color:#cba6ae;line-height:1.8}.empty{padding:30px;text-align:center;color:#bd8994}.foot{padding:22px 0;color:#966a75;font-size:11px}@media(max-width:600px){.stats{grid-template-columns:1fr}.top{align-items:flex-start;gap:8px;flex-direction:column}.card{padding:16px}}
 </style></head>
 <body><main class="wrap">
@@ -12,9 +13,22 @@
 <section id="loginPanel" class="card login"><h1 class="h">ورود مدیر</h1><p class="muted">این بخش فقط برای مدیر سایت است. رمز عبور در سرور بررسی می‌شود و در سایت ذخیره نمی‌شود.</p><form id="loginForm"><input id="password" type="password" autocomplete="current-password" placeholder="رمز مدیریت" required><button id="loginBtn" type="submit">ورود به پنل</button></form><div id="loginError" class="error"></div></section>
 <section id="dashboard" class="hidden">
 <div class="toolbar"><div><h1 class="h">مرکز مدیریت کاربران</h1><div class="muted">بازدیدکنندگان، نتیجه آزمون، امتیاز، اسکین و دسترسی</div></div><div class="actions"><button class="secondary" id="refreshBtn">به‌روزرسانی</button><button class="danger" id="logoutBtn">خروج امن</button></div></div>
-<div class="stats"><div class="stat"><strong id="total">0</strong><span>کل کاربران ثبت‌شده</span></div><div class="stat"><strong id="banned">0</strong><span>کاربران مسدود</span></div><div class="stat"><strong id="tested">0</strong><span>کاربران دارای نتیجه آزمون</span></div></div>
+<div class="stats"><div class="stat"><strong id="total">0</strong><span>کل کاربران ثبت‌شده</span></div><div class="stat"><strong id="banned">0</strong><span>کاربران مسدود</span></div><div class="stat"><strong id="tested">0</strong><span>کاربران دارای نتیجه آزمون</span></div><div class="stat"><strong id="pendingComments">0</strong><span>نظرات در انتظار تأیید</span></div></div>
 <div class="toolbar"><input id="search" placeholder="جست‌وجو با نام کاربر..."><span class="muted" id="status">در انتظار دریافت اطلاعات</span></div>
-<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>کاربر</th><th>IP آخرین اتصال</th><th>بازدید</th><th>آخرین حضور</th><th>نتیجه آزمون</th><th>بهترین امتیاز بازی</th><th>اسکین اختصاص‌یافته</th><th>وضعیت</th><th>کنترل‌ها</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">هنوز داده‌ای دریافت نشده است.</td></tr></tbody></table></div></div>
+<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>کاربر</th><th>IP آخرین اتصال</th><th>بازدید</th><th>آخرین حضور</th><th>نتیجه آزمون</th><th>بهترین امتیاز بازی</th><th>پلی‌تایم</th><th>رنک</th><th>اسکین اختصاص‌یافته</th><th>وضعیت</th><th>کنترل‌ها</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">هنوز داده‌ای دریافت نشده است.</td></tr></tbody></table></div></div>
+<div class="admin-extra-grid">
+ <section class="card admin-extra"><h2>مدیریت نظرات کاربران</h2><p class="muted">نظرات ابتدا در صف بررسی قرار می‌گیرند. فقط موارد تأییدشده در سایت عمومی دیده می‌شوند.</p><div id="commentStatus" class="muted">در حال دریافت نظرات…</div><div id="adminComments"></div></section>
+ <section class="card admin-extra"><h2>گزارش روزانه پروژه</h2><p class="muted">گزارش تغییرات، فایل‌ها، باگ‌ها، تست‌ها و کارهای باقی‌مانده را ثبت کن.</p>
+  <form id="reportForm">
+   <label for="reportSummary">خلاصه تغییرات *</label><textarea id="reportSummary" maxlength="1600" required></textarea>
+   <label for="reportFiles">فایل‌های ویرایش‌شده</label><textarea id="reportFiles" maxlength="1200" placeholder="index.html, server.js, ..."></textarea>
+   <label for="reportBugs">باگ‌ها و وضعیت آن‌ها</label><textarea id="reportBugs" maxlength="1200"></textarea>
+   <label for="reportTests">تست‌های اجراشده و نتیجه</label><textarea id="reportTests" maxlength="1200"></textarea>
+   <label for="reportRemaining">کارهای باقی‌مانده</label><textarea id="reportRemaining" maxlength="1200"></textarea>
+   <button type="submit" id="reportSubmit">ذخیره گزارش روزانه</button><div id="reportStatus" class="muted" role="status"></div>
+  </form><div id="adminReports"></div>
+ </section>
+</div>
 </section><footer class="foot">UNSTABLE // ECHO · Private admin area · HM_KING</footer>
 </main>
 <script>
@@ -25,8 +39,50 @@ async function request(path,options={}){const response=await fetch(API+path,{...
 function enter(){if(token){$('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');load()}else{$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden')}}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{const data=await request('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('password').value})});token=data.token;sessionStorage.setItem('echoAdminToken',token);$('password').value='';enter()}catch(err){$('loginError').textContent=err.message}finally{$('loginBtn').disabled=false}});
 function date(v){if(!v)return'—';try{return new Date(v).toLocaleString('fa-IR')}catch{return v}}
-async function load(){ $('status').textContent='در حال دریافت...';try{const data=await request('/api/admin/visitors');visitors=data.visitors||[];$('total').textContent=data.total||0;$('banned').textContent=data.banned||0;$('tested').textContent=visitors.filter(v=>v.tests?.length).length;render();$('status').textContent='آخرین به‌روزرسانی: '+new Date().toLocaleTimeString('fa-IR')}catch(err){$('status').textContent=err.message;if(/session|sign in|ورود/i.test(err.message)){token='';sessionStorage.removeItem('echoAdminToken');enter()}}}
-function render(){const q=$('search').value.trim().toLocaleLowerCase();const list=visitors.filter(v=>v.name.toLocaleLowerCase().includes(q));$('rows').replaceChildren();if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.className='empty';td.textContent='کاربری پیدا نشد.';tr.append(td);$('rows').append(tr);return}for(const v of list){const tr=document.createElement('tr');const td=(value,cls='')=>{const el=document.createElement('td');if(cls)el.className=cls;el.textContent=value;return el};const latest=v.tests?.[v.tests.length-1];const summary=latest?.matches?.length?latest.matches.map(m=>m.name+' '+m.percent+'٪').join('، '):'هنوز آزمونی ثبت نشده';tr.append(td(v.name+' · '+v.id.slice(0,8)),td(v.ip||'ثبت نشده'),td(String(v.visits||0)),td(date(v.lastSeen)),td(summary,'tests'),td(Number(v.score??0).toLocaleString('en-US')),td(v.skin||'—'));const state=td(v.banned?'مسدود':'فعال');const badge=document.createElement('span');badge.className='status'+(v.banned?' banned':'');badge.textContent=v.banned?'مسدود':'فعال';state.replaceChildren(badge);tr.append(state);const controls=td('');const box=document.createElement('div');box.className='actions';const make=(label,fn,cls='secondary')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;box.append(b)};make(v.banned?'رفع مسدودی':'مسدود کردن',()=>action(v,v.banned?'unban':'ban'),v.banned?'secondary':'danger');make('افزودن امتیاز',()=>{const n=prompt('مقدار امتیاز (عدد مثبت یا منفی):','100');if(n!==null)action(v,'score',{amount:Number(n)})});make('اختصاص اسکین',()=>{const skin=prompt('نام یا شناسه اسکین: ',v.skin||'');if(skin!==null&&skin.trim())action(v,'skin',{skin:skin.trim()})});make('حذف اسکین',()=>action(v,'reset-skin'));controls.append(box);tr.append(controls);$('rows').append(tr)}}
+async function load(){ $('status').textContent='در حال دریافت...';try{const data=await request('/api/admin/visitors');visitors=data.visitors||[];$('total').textContent=data.total||0;$('banned').textContent=data.banned||0;$('tested').textContent=visitors.filter(v=>v.tests?.length).length;render();$('status').textContent='آخرین به‌روزرسانی: '+new Date().toLocaleTimeString('fa-IR');loadComments();loadReports()}catch(err){$('status').textContent=err.message;if(/session|sign in|ورود/i.test(err.message)){token='';sessionStorage.removeItem('echoAdminToken');enter()}}}
+function duration(seconds){const total=Math.max(0,Math.floor(Number(seconds)||0)),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60);return hours+'س '+minutes+'د'}
+function render(){const q=$('search').value.trim().toLocaleLowerCase();const list=visitors.filter(v=>v.name.toLocaleLowerCase().includes(q));$('rows').replaceChildren();if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=11;td.className='empty';td.textContent='کاربری پیدا نشد.';tr.append(td);$('rows').append(tr);return}for(const v of list){const tr=document.createElement('tr');const td=(value,cls='')=>{const el=document.createElement('td');if(cls)el.className=cls;el.textContent=value;return el};const latest=v.tests?.[v.tests.length-1];const summary=latest?.matches?.length?latest.matches.map(m=>m.name+' '+m.percent+'٪').join('، '):'هنوز آزمونی ثبت نشده';tr.append(td(v.name+' · '+v.id.slice(0,8)),td(v.ip||'ثبت نشده'),td(String(v.visits||0)),td(date(v.lastSeen)),td(summary,'tests'),td(Number(v.score??0).toLocaleString('en-US')),td(duration(v.playtimeSeconds)),td(v.rank?.name||'Unranked'),td(v.skin||'—'));const state=td(v.banned?'مسدود':'فعال');const badge=document.createElement('span');badge.className='status'+(v.banned?' banned':'');badge.textContent=v.banned?'مسدود':'فعال';state.replaceChildren(badge);tr.append(state);const controls=td('');const box=document.createElement('div');box.className='actions';const make=(label,fn,cls='secondary')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;box.append(b)};make(v.banned?'رفع مسدودی':'مسدود کردن',()=>action(v,v.banned?'unban':'ban'),v.banned?'secondary':'danger');make('افزودن امتیاز',()=>{const n=prompt('مقدار امتیاز (عدد مثبت یا منفی):','100');if(n!==null)action(v,'score',{amount:Number(n)})});make('اختصاص اسکین',()=>{const skin=prompt('نام یا شناسه اسکین: ',v.skin||'');if(skin!==null&&skin.trim())action(v,'skin',{skin:skin.trim()})});make('حذف اسکین',()=>action(v,'reset-skin'));controls.append(box);tr.append(controls);$('rows').append(tr)}}
+async function loadComments(){
+ try{
+  const data=await request('/api/admin/comments');$('pendingComments').textContent=data.pending||0;$('commentStatus').textContent=(data.comments||[]).length+' نظر اخیر';
+  const list=$('adminComments');list.replaceChildren();
+  if(!data.comments?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='هنوز نظری ثبت نشده است.';list.append(empty);return}
+  for(const item of data.comments){
+   const card=document.createElement('article');card.className='admin-item';
+   const head=document.createElement('strong');head.textContent=item.name||'Player';
+   const status=document.createElement('small');status.textContent=' · '+item.status+' · '+date(item.createdAt);
+   const body=document.createElement('p');body.textContent=item.text||'';
+   card.append(head,status,body);
+   const actions=document.createElement('div');actions.className='actions';
+   const make=(label,action,cls='secondary')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>moderate(item.id,action);actions.append(b)};
+   if(item.status!=='approved')make('تأیید','approve');
+   if(item.status!=='hidden')make('پنهان‌کردن','hide','secondary');
+   make('حذف','delete','danger');card.append(actions);list.append(card);
+  }
+ }catch(err){$('commentStatus').textContent=err.message}
+}
+async function moderate(id,action){
+ try{await request('/api/admin/comments/'+encodeURIComponent(id)+'/moderate',{method:'POST',body:JSON.stringify({action})});await loadComments()}catch(err){alert(err.message)}
+}
+async function loadReports(){
+ try{
+  const data=await request('/api/admin/reports'),list=$('adminReports');list.replaceChildren();
+  for(const item of data.reports||[]){
+   const card=document.createElement('article');card.className='admin-item report-item';
+   const title=document.createElement('strong');title.textContent='گزارش '+date(item.date);
+   const summary=document.createElement('p');summary.textContent=item.summary||'';
+   const details=document.createElement('small');details.textContent='فایل‌ها: '+(item.files||'—')+' · تست‌ها: '+(item.tests||'—')+' · باگ‌ها: '+(item.bugs||'—')+' · باقی‌مانده: '+(item.remaining||'—');
+   card.append(title,summary,details);list.append(card);
+  }
+ }catch(err){$('reportStatus').textContent='گزارش‌ها بارگذاری نشدند: '+err.message}
+}
+$('reportForm').addEventListener('submit',async event=>{
+ event.preventDefault();const button=$('reportSubmit');button.disabled=true;$('reportStatus').textContent='در حال ذخیره…';
+ const payload={summary:$('reportSummary').value,files:$('reportFiles').value,bugs:$('reportBugs').value,tests:$('reportTests').value,remaining:$('reportRemaining').value};
+ try{await request('/api/admin/reports',{method:'POST',body:JSON.stringify(payload)});$('reportForm').reset();$('reportStatus').textContent='گزارش ذخیره شد.';await loadReports()}
+ catch(err){$('reportStatus').textContent=err.message}
+ finally{button.disabled=false}
+});
 async function action(v,act,extra={}){try{await request('/api/admin/visitor/'+encodeURIComponent(v.id)+'/action',{method:'POST',body:JSON.stringify({action:act,...extra})});await load()}catch(err){alert(err.message)}}
 $('refreshBtn').onclick=load;$('search').oninput=render;$('logoutBtn').onclick=()=>{token='';sessionStorage.removeItem('echoAdminToken');enter()};setInterval(()=>{if(token&&!document.hidden)load()},30000);enter();
 </script></body></html>
