@@ -71,6 +71,22 @@ async function sendMessage(value){
   $('online').textContent=lang==='fa'?'● اتصال ناموفق':'● OFFLINE';
  }finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
 }
+async function checkService(){
+ try{
+  const response=await fetch(API_BASE+'/api/health',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(data.chatReady){
+   $('online').textContent=lang==='fa'?'● کلید OpenAI شناسایی شد':'● OPENAI KEY DETECTED';
+   $('state').textContent=lang==='fa'?'کلید روی سرور تنظیم شده':'Server key detected';
+  }else{
+   $('online').textContent=lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · OPENAI NOT CONFIGURED';
+  }
+  if(!data.ffmpegReady)$('state').textContent=lang==='fa'?'FFmpeg در دسترس نیست':'FFmpeg unavailable';
+ }catch(error){
+  $('online').textContent=lang==='fa'?'● سرور در دسترس نیست':'● SERVICE OFFLINE';
+ }
+}
 $('send').addEventListener('click',()=>sendMessage($('prompt').value));
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('prompt').value)}});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.prompt)));
@@ -78,4 +94,5 @@ $('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.tr
 $('lang').addEventListener('change',e=>setLanguage(e.target.value));
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='ECHO_LANGUAGE')setLanguage(e.data.language)});
 setLanguage('en');
+checkService();
 </script></body></html>
