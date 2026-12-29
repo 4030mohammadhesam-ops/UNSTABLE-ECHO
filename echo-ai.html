@@ -76,11 +76,15 @@ async function sendMessage(value){
  try{
   let answer='';
   if(API_BASE){
-   try{const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang,source:'unstable-echo'})});const data=await response.json().catch(()=>({}));if(response.ok)answer=data.reply||data.response||'';}catch(_){}
-  }
-  if(!answer)answer=localAnswer(message);
+   const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang,source:'unstable-echo'})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||('AI server returned HTTP '+response.status));
+   answer=data.reply||data.response||'';
+   if(!answer)throw new Error('The AI server returned an empty answer.');
+  }else{answer=localAnswer(message);}
   add(answer,'ai');$('online').textContent=copy[lang].online;
- }finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
+ }catch(error){add((lang==='fa'?'اتصال هوش مصنوعی برقرار نشد: ':'AI connection failed: ')+error.message,'ai');$('online').textContent=lang==='fa'?'● اتصال ناموفق':'● OFFLINE'}
+ finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
 }
 $('send').addEventListener('click',()=>sendMessage($('prompt').value));
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('prompt').value)}});
