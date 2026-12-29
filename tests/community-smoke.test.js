@@ -124,7 +124,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
       method: 'POST', headers: auth, body: JSON.stringify({ backup: backup.data })
     });
     assert.equal(restored.response.status, 200);
-    assert.equal(restored.data.visitors, 1);
+    assert.equal(restored.data.visitors, rankCases.length + 1);
 
     for (const id of [visitorId, ...rankCases.map(item => item.id)]) {
       const banned = await call('/api/admin/visitor/' + id + '/action', {
