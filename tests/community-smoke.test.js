@@ -52,6 +52,22 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     assert.equal(profile.data.rank.premium, true);
     assert.equal('ip' in profile.data, false);
 
+    const rankCases = [
+      { id: 'rank_test_000000000001', score: 16999, expected: 'Unranked' },
+      { id: 'rank_test_000000000002', score: 17000, expected: 'Iron' },
+      { id: 'rank_test_000000000003', score: 399999, expected: 'Champion' },
+      { id: 'rank_test_000000000004', score: 400000, expected: 'Premium' }
+    ];
+    for (const item of rankCases) {
+      const result = await call('/api/visitor/register', {
+        method: 'POST',
+        body: JSON.stringify({ visitorId: item.id, name: item.expected + ' Test', bestScore: item.score })
+      });
+      assert.equal(result.response.status, 200);
+      const publicProfile = await call('/api/community/profile/' + item.id);
+      assert.equal(publicProfile.data.rank.name, item.expected);
+    }
+
     await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
     await delay(1100);
     const heartbeat = await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
@@ -110,10 +126,12 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     assert.equal(restored.response.status, 200);
     assert.equal(restored.data.visitors, 1);
 
-    const banned = await call('/api/admin/visitor/' + visitorId + '/action', {
-      method: 'POST', headers: auth, body: JSON.stringify({ action: 'ban' })
-    });
-    assert.equal(banned.response.status, 200);
+    for (const id of [visitorId, ...rankCases.map(item => item.id)]) {
+      const banned = await call('/api/admin/visitor/' + id + '/action', {
+        method: 'POST', headers: auth, body: JSON.stringify({ action: 'ban' })
+      });
+      assert.equal(banned.response.status, 200);
+    }
     const boardAfterBan = await call('/api/community/leaderboard');
     assert.equal(boardAfterBan.data.players.length, 0);
     console.log('ECHO community smoke tests passed.');
