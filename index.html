@@ -345,6 +345,38 @@ function loop(ts){if(!running||paused)return;if(!lastTime)lastTime=ts;const dt=M
 function hold(btn,dir){const down=e=>{e.preventDefault();keys[dir]=true},up=e=>{e.preventDefault();keys[dir]=false};btn.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,up))}
 $('startGame').onclick=()=>{if(paused){togglePause();return}startGame();canvas.focus({preventScroll:true})};$('pauseGame').onclick=togglePause;canvas.tabIndex=0;hold($('left'),'left');hold($('right'),'right');const gameKeyDirection=e=>{const k=String(e.key||'').toLowerCase(),c=String(e.code||''),n=e.keyCode||e.which||0;return {left:c==='KeyA'||c==='ArrowLeft'||k==='a'||k==='arrowleft'||n===65,right:c==='KeyD'||c==='ArrowRight'||k==='d'||k==='arrowright'||n===68}};const gameKeys=e=>{const target=e.target;if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable))return;const d=gameKeyDirection(e);if(d.left||d.right){if(d.left)keys.left=true;if(d.right)keys.right=true;if(running)e.preventDefault()}if((e.code==='Escape'||e.key==='Escape'||e.keyCode===27)&&running){e.preventDefault();togglePause()}};const releaseGameKeys=e=>{const d=gameKeyDirection(e);if(d.left)keys.left=false;if(d.right)keys.right=false};window.addEventListener('keydown',gameKeys,{passive:false,capture:true});window.addEventListener('keyup',releaseGameKeys,{capture:true});window.addEventListener('blur',()=>{keys.left=keys.right=false});let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture(e.pointerId);moveTo(e)});canvas.addEventListener('pointermove',e=>{if(dragging)moveTo(e)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);function moveTo(e){const r=canvas.getBoundingClientRect();player.x=clamp((e.clientX-r.left)/r.width*960,24,936)}drawGame();$('best').textContent=fmt(best);renderRewards();updateHud();
 $('playerName').addEventListener('input',()=>{if($('playerName').value.trim().toUpperCase()!=='HMKING45')return;best=Math.max(best,3000000);localStorage.setItem(bestKey,String(best));rewardData.forEach(r=>{if(!unlocked.includes(r.name))unlocked.push(r.name)});localStorage.setItem(unlockKey,JSON.stringify(unlocked));$('best').textContent=fmt(best);renderRewards();updateHud()});
+
+/* ROHAM EASTER EGG — isolated from the quiz and other site features */
+(()=>{
+ const nameField=$('playerName');
+ if(!nameField)return;
+ let repeatTimer=null,hideTimer=null,active=false,overlay=null;
+ const style=document.createElement('style');
+ style.textContent='.roham-easter-overlay{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:24px;background:#b00018;color:#fff;text-align:center;font-family:Vazirmatn,Inter,sans-serif;direction:rtl}.roham-easter-overlay[hidden]{display:none}.roham-easter-overlay strong{font-size:clamp(28px,7vw,64px);font-weight:900;text-shadow:0 4px 24px #45000a;line-height:1.6}';
+ document.head.appendChild(style);
+ overlay=document.createElement('div');
+ overlay.className='roham-easter-overlay';
+ overlay.hidden=true;
+ overlay.setAttribute('role','status');
+ overlay.setAttribute('aria-live','polite');
+ const message=document.createElement('strong');
+ message.textContent='رهام نوب تو چیتری';
+ overlay.appendChild(message);
+ document.body.appendChild(overlay);
+ const isRoham=()=>{const value=String(nameField.value||'').trim().toLocaleLowerCase();return value==='رهام'||value==='roham'};
+ const hide=()=>{overlay.hidden=true;clearTimeout(hideTimer);hideTimer=null};
+ const show=()=>{overlay.hidden=false;clearTimeout(hideTimer);hideTimer=setTimeout(hide,10000)};
+ const stop=()=>{active=false;clearInterval(repeatTimer);repeatTimer=null;hide()};
+ nameField.addEventListener('input',()=>{
+  if(!isRoham()){stop();return}
+  if(active)return;
+  active=true;
+  show();
+  repeatTimer=setInterval(()=>{if(isRoham())show();else stop()},60000);
+ });
+ window.addEventListener('pagehide',()=>{clearInterval(repeatTimer);clearTimeout(hideTimer)});
+})();
+
 $('languageSelect').addEventListener('change',()=>{renderRewards();updateHud()});
 // Browser preview is optional: FFmpeg on the backend handles decoding for analysis.
 const VIDEO_EXTENSIONS=new Set(['mp4','m4v','mov','webm','mkv','avi','wmv','flv','f4v','mpeg','mpg','mpe','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv','gifv']);
