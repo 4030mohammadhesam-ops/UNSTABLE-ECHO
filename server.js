@@ -100,7 +100,7 @@ function cleanQuiz(raw) {
     battleTag: ['tactics','combat','adaptation','coordination','preparation'].includes(a?.battleTag) ? a.battleTag : null
   })) : [];
   const m = q.matchup && typeof q.matchup === 'object' ? q.matchup : {};
-  const validSides = new Set(['End', 'Overworld', 'Nether', 'Wemmbu', 'FlameFrags', 'MineTech']);
+  const validSides = new Set(['End', 'Overworld', 'Nether', 'Wemmbu', 'FlameFrags', 'MineTech', 'Spoke']);
   const side = validSides.has(m.side) ? m.side : 'End';
   const opponent = validSides.has(m.opponent) ? m.opponent : 'Overworld';
   const count = name => ['End', 'Overworld', 'Nether'].includes(name) ? 20 : 1;
@@ -118,7 +118,7 @@ function buildPrompt(quiz, hasVideo) {
 MATCHUP (user-provided provisional structure):
 - Side being evaluated: ${m.side} (${m.sideCount} player${m.sideCount === 1 ? '' : 's'})
 - Opponent: ${m.opponent} (${m.opponentCount} player${m.opponentCount === 1 ? '' : 's'})
-- Overall stated model size: 63 slots = three groups of 20 (End, Overworld, Nether) plus three independent players (Wemmbu, FlameFrags, MineTech).
+- Overall stated model size: 63 slots = three groups of 20 (End, Overworld, Nether) plus four independent players (Wemmbu, FlameFrags, MineTech, Spoke).
 - The user has NOT supplied the identities, equipment, stats, or skill levels of the other group members. Do not invent them. Do not assume the three groups have known canon names or known strength rankings.
 
 PLAYER QUIZ EVIDENCE:
@@ -177,38 +177,26 @@ async function askOllama(quiz, images = []) {
 
 function buildQuizOnlyForecast(quiz) {
   const { side, opponent, sideCount, opponentCount } = quiz.matchup;
-  const traitLabels = ['strategy and analysis', 'action and combat initiative', 'creativity and improvisation', 'leadership and coordination', 'loyalty and support', 'exploration and discovery'];
+  const labels = ['strategy and analysis', 'action and initiative', 'creativity and adaptation', 'leadership and coordination', 'loyalty and support', 'exploration and discovery'];
   const counts = [0, 0, 0, 0, 0, 0];
   for (const item of quiz.answers) if (item.trait >= 0 && item.trait < counts.length) counts[item.trait]++;
-  const ranked = counts.map((n, i) => ({ n, label: traitLabels[i] })).sort((a, b) => b.n - a.n);
-  const top = ranked.slice(0, 2);
-  let win_range = '45-55';
-  let summary = `The selected matchup is ${side} (${sideCount}) versus ${opponent} (${opponentCount}). The quiz indicates this player's strongest tendencies are ${top.map(x => x.label).join(' and ')}, but it does not measure either full roster.`;
-  let evidence = [
-    `Top quiz tendency: ${top[0].label} (${top[0].n} answer signals).`,
-    `Second tendency: ${top[1].label} (${top[1].n} answer signals).`,
-    'No verified roster statistics, equipment data or comparative match footage were supplied.'
+  const ranked = counts.map((n, i) => ({ n, label: labels[i] })).sort((a, b) => b.n - a.n);
+  const evidence = [
+    `The quiz most often indicates ${ranked[0].label} (${ranked[0].n} of 45 choices).`,
+    `The next strongest tendency is ${ranked[1].label} (${ranked[1].n} of 45 choices).`,
+    `Listed team size: ${side} has ${sideCount}; ${opponent} has ${opponentCount}.`,
+    'No verified comparative player statistics, complete rosters, equipment data or match footage were supplied.'
   ];
-  if (sideCount === opponentCount) {
-    win_range = '45-55';
-    summary += ' Both sides have equal listed size, so the estimate stays neutral while their rosters remain unknown.';
-  } else if (sideCount < opponentCount) {
-    win_range = '35-40';
-    summary += ' The selected side has a major numerical disadvantage; the quiz cannot establish that one player can overcome it.';
-    evidence.unshift(`Numerical difference: ${side} has ${sideCount} listed player(s), compared with ${opponent} at ${opponentCount}.`);
-  } else {
-    win_range = '60-65';
-    summary += ' The selected side has the numerical advantage, but unknown roster quality prevents a confident conclusion.';
-    evidence.unshift(`Numerical difference: ${side} has ${sideCount} listed player(s), compared with ${opponent} at ${opponentCount}.`);
-  }
+  let summary = `The quiz describes one player's decision preferences. It does not measure PvP performance or establish who would win ${side} versus ${opponent}.`;
+  if (sideCount !== opponentCount) summary += ` The listed player counts differ (${sideCount} versus ${opponentCount}), but headcount alone is not enough to calculate a reliable win probability.`;
   return {
-    win_range,
+    win_range: 'insufficient_data',
     confidence: 'low',
     side,
     opponent,
     summary,
-    evidence: evidence.slice(0, 4),
-    limitations: 'This is a cautious, rule-based estimate, not a measured prediction. The quiz describes one player only; it cannot establish the skills of all 20 faction members, the opponent roster, gear, alliances or current server conditions.'
+    evidence,
+    limitations: 'No win percentage is shown because the quiz does not measure combat performance. A fair comparison needs comparable player records, rules, equipment, team composition and match evidence.'
   };
 }
 
