@@ -266,6 +266,35 @@ app.post('/api/admin/comments/:id/moderate', adminAuth, (req, res) => {
   res.json({ ok: true });
 });
 
+app.get('/api/admin/backup', adminAuth, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Disposition', 'attachment; filename="unstable-echo-backup.json"');
+  res.json({ version: 1, exportedAt: new Date().toISOString(), siteData });
+});
+
+app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
+  const backup = req.body?.backup;
+  const incoming = backup?.siteData;
+  if (!backup || backup.version !== 1 || !incoming || typeof incoming !== 'object' ||
+      !incoming.visitors || typeof incoming.visitors !== 'object' ||
+      !Array.isArray(incoming.comments) || !Array.isArray(incoming.audit) || !Array.isArray(incoming.reports)) {
+    return res.status(400).json({ error: 'Invalid ECHO backup file.' });
+  }
+  if (Object.keys(incoming.visitors).length > 100_000 || incoming.comments.length > 2_000 ||
+      incoming.audit.length > 500 || incoming.reports.length > 180) {
+    return res.status(413).json({ error: 'Backup exceeds the supported data limits.' });
+  }
+  siteData = {
+    visitors: incoming.visitors,
+    comments: incoming.comments.slice(-2000),
+    audit: incoming.audit.slice(-500),
+    reports: incoming.reports.slice(-180)
+  };
+  presenceSessions.clear();
+  saveSiteData();
+  res.json({ ok: true, visitors: Object.keys(siteData.visitors).length, comments: siteData.comments.length });
+});
+
 app.get('/api/admin/reports', adminAuth, (_req, res) => {
   res.json({ reports: (Array.isArray(siteData.reports) ? siteData.reports : []).slice(-60).reverse() });
 });
@@ -333,7 +362,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
 });
 
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem', rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
@@ -590,10 +619,11 @@ app.post('/api/chat', async (req, res) => {
     }
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
-    const language = req.body?.language === 'en' ? 'en' : 'fa';
+    const language = ['en','fa','es','fr','de','ja','ko'].includes(req.body?.language) ? req.body.language : 'en';
+    const languageNames = { en:'English', fa:'Persian', es:'Spanish', fr:'French', de:'German', ja:'Japanese', ko:'Korean' };
     if (!GEMINI_API_KEY) {
       return res.json({
-        reply: echoLocalAnswer(message, language) + (language === 'fa'
+        reply: echoLocalAnswer(message, language === 'fa' ? 'fa' : 'en') + (language === 'fa'
           ? '\n\nنکته: اتصال Gemini هنوز روی سرور فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
           : '\n\nNote: Gemini is not configured on the server yet; this answer uses the built-in project guide.'),
         mode: 'local-knowledge',
@@ -602,7 +632,7 @@ app.post('/api/chat', async (req, res) => {
       });
     }
     try {
-      const instructions = `You are ECHO, the AI assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Be genuinely helpful and conversational, not a short keyword lookup. Use project facts only when supported; clearly label fan-made project details, inference, and uncertainty. Never invent character facts, statistics, or events. For broad questions, give a direct answer, explain the reasoning, and add a useful example or next step. Keep responses clear, concise, and age-appropriate.`;
+      const instructions = `You are ECHO, the AI guide for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${languageNames[language]}. Be genuinely helpful and conversational. The project includes a 45-question character quiz, 36-character roster, AI/video lab, War Room, Echo Run arcade, global leaderboard, player ranks, moderated community comments, lore archive and vanilla .mcfunction starter blueprints. Rank thresholds are Unranked 0, Iron 17,000, Bronze 35,000, Silver 60,000, Gold 100,000, Platinum 160,000, Diamond 230,000, Champion 320,000 and Premium 400,000 arcade points. The leaderboard score is a player-reported arcade personal best and is not independently verified; playtime is estimated from active page heartbeats. Never describe a .mcfunction as a WorldEdit or Litematica schematic. Use project facts only when supported; clearly label fan-made details, inference and uncertainty. Never invent official character facts, statistics, releases or events. Do not claim you can change accounts, approve comments or edit the admin panel; explain the actual website controls instead. Give direct answers, practical examples and age-appropriate guidance.`;
       const reply = await callGemini(message, 60000, instructions);
       return res.json({ reply, mode: 'gemini', model: GEMINI_MODEL, provider: 'Google Gemini', aiReady: true });
     } catch (error) {
