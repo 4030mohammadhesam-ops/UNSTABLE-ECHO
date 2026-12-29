@@ -10,7 +10,8 @@ const crypto = require('crypto');
 const app = express();
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
-const MAX_FRAMES = 8;
+const MAX_FRAMES = 40;
+const VIDEO_SAMPLE_FPS = 2;
 const ANALYSIS_TIMEOUT_MS = 8 * 60 * 1000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
@@ -74,16 +75,22 @@ function probeVideoDuration(input) {
 async function runFfmpeg(input, outDir) {
   if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg binary is unavailable. Reinstall dependencies with npm install inside backend.');
   const duration = await probeVideoDuration(input);
-  // Spread up to eight frames across the full clip instead of inspecting only its opening seconds.
-  const rate = duration && duration > 0 ? Math.min(1, MAX_FRAMES / duration) : 0.25;
+  const rate = duration && duration > 0 ? Math.min(VIDEO_SAMPLE_FPS, MAX_FRAMES / duration) : 1;
   return new Promise((resolve, reject) => {
-    const args = ['-hide_banner', '-loglevel', 'error', '-i', input, '-vf', `fps=${rate.toFixed(6)},scale=512:512:force_original_aspect_ratio=decrease:force_divisible_by=2`, '-frames:v', String(MAX_FRAMES), '-q:v', '7', path.join(outDir, 'frame-%02d.jpg')];
+    const args = ['-hide_banner', '-loglevel', 'error', '-i', input, '-vf', `fps=${rate.toFixed(6)},scale=768:768:force_original_aspect_ratio=decrease:force_divisible_by=2`, '-frames:v', String(MAX_FRAMES), '-q:v', '3', path.join(outDir, 'frame-%03d.jpg')];
     const child = spawn(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
     let error = '';
     child.stderr.on('data', chunk => error += chunk.toString());
     child.on('error', () => reject(new Error('Could not start FFmpeg. Reinstall backend dependencies with npm install.')));
-    child.on('close', code => code === 0 ? resolve() : reject(new Error(error || `FFmpeg exited with ${code}`)));
+    child.on('close', code => code === 0 ? resolve({ rate, duration }) : reject(new Error(error || `FFmpeg exited with ${code}`)));
   });
+}
+
+function readTimedFrames(outDir, rate) {
+  return fs.readdirSync(outDir).filter(f => /^frame-\\d+\\.jpg$/.test(f)).sort().map((file, index) => ({
+    timestamp: Number((index / rate).toFixed(2)),
+    base64: fs.readFileSync(path.join(outDir, file)).toString('base64')
+  }));
 }
 
 async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '') {
@@ -127,17 +134,42 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
   }
 }
 
-async function analyzeVideoFrames(images, language = 'en') {
+async function analyzeVideoFrames(frames, language = 'en') {
+  const timeline = frames.map((frame, i) => `Frame ${i + 1} — video time ${frame.timestamp.toFixed(2)} seconds`).join('\\n');
   const prompt = language === 'fa'
-    ? 'این تصاویر، فریم‌های نمونه‌برداری‌شده از یک ویدئوی گیم‌پلی Minecraft هستند. فقط بر اساس چیزهایی که واقعاً در فریم‌ها دیده می‌شود تحلیل کن. گزارش فارسی و منظم بنویس: ۱) صحنه‌ها و اتفاقات قابل مشاهده ۲) ترتیب تقریبی اتفاقات در فریم‌های نمونه ۳) بازیکنان و تعاملات قابل تشخیص ۴) لحظه‌های مهم ۵) محدودیت‌ها و موارد نامشخص. بین مشاهده و برداشت تفاوت بگذار. رویدادهای خارج از فریم‌ها، هویت نامشخص بازیکنان یا علت اتفاقات را حدس نزن. اگر کیفیت یا تعداد فریم‌ها کافی نیست، صریح اعلام کن.'
-    : 'These are sampled frames from a Minecraft gameplay video. Analyze only what is actually visible. Write a structured report: (1) visible scenes and events, (2) approximate sequence across the sampled frames, (3) identifiable players and interactions, (4) notable moments, and (5) limitations and unknowns. Separate observations from interpretation. Do not invent events between frames, player identities, or causes. Explicitly state when the sampled frames are insufficient.';
+    ? `تو تحلیل‌گر تخصصی Minecraft Java PvP هستی. نسخه هدف کاربر Minecraft Java 1.21.11 است؛ اگر نشانه‌ای از نسخه یا مکانیک خاص در تصویر قابل تأیید نیست، آن را قطعی فرض نکن. این فریم‌ها به ترتیب زمانی و با زمان تقریبی زیر ثبت شده‌اند:\\n${timeline}\\n\\nیک گزارش دقیق و زمان‌دار به فارسی بده. روی این موارد تمرکز کن: تشخیص سلاح قابل مشاهده (از جمله Mace و Spear فقط اگر واقعاً قابل تشخیص باشند)، تعویض سلاح و فاصله زمانی تقریبی بین تعویض‌ها، تلاش برای حمله در برابر برخورد قابل تأیید، زمان‌بندی و ریتم حمله، نشانه‌های قابل مشاهده آسیب‌دیدن مثل تغییر نوار سلامتی یا افکت آسیب، فاصله و موقعیت‌گیری، جاخالی/عقب‌نشینی، خطاهای قابل مشاهده و فرصت‌های ازدست‌رفته. رویدادها را با timestamp فهرست کن. میان «مشاهده مستقیم»، «استنباط با اطمینان» و «قابل تشخیص نیست» تفاوت بگذار. از فریم‌های نمونه‌برداری‌شده نمی‌توان CPS دقیق، هر کلیک، دمیج عددی یا برخوردهای خارج از فریم را اثبات کرد؛ عددسازی نکن. اگر HUD، دست بازیکن یا سلاح واضح نیست، صریح بگو. در پایان نقاط قوت، موارد قابل بهبود و محدودیت‌ها را خلاصه کن.`
+    : `You are a specialist Minecraft Java PvP video analyst. Target version is Minecraft Java 1.21.11; do not assume a version-specific mechanic unless visible evidence supports it. Frames are in chronological order with approximate timestamps:\\n${timeline}\\n\\nWrite a detailed timestamped report. Focus on visible weapons (including Mace and Spear only when identifiable), weapon swaps and approximate swap intervals, attempted attacks versus visually supported hits, attack rhythm and timing, visible damage evidence such as health-bar changes or hurt indicators, spacing and positioning, dodges/retreats, observable mistakes and missed opportunities. Separate direct observation, cautious inference, and not identifiable. Sampled frames cannot prove exact CPS, every click, numeric damage, or events between frames; never invent these. State when the HUD, hand, or weapon is unclear. End with strengths, improvement areas, and limitations.`;
   const content = [{ type: 'input_text', text: prompt }];
-  for (const data of images) content.push({
+  for (const frame of frames) content.push({
     type: 'input_image',
-    image_url: `data:image/jpeg;base64,${data}`,
-    detail: 'low'
+    image_url: `data:image/jpeg;base64,${frame.base64}`,
+    detail: 'high'
   });
-  return callGemini([{ role: 'user', content }]);
+  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, 'Analyze Minecraft PvP footage conservatively. Never fabricate exact game telemetry from images.');
+}
+
+async function buildCombinedForecast(quiz, videoAnalysis, language = 'en') {
+  const summary = quiz.answers.map((a, i) => `${i + 1}. ${a.question} => ${a.answer}`).join('\\n');
+  const matchup = quiz.matchup;
+  const prompt = language === 'fa'
+    ? `برای UNSTABLE // ECHO یک تحلیل و پیش‌بینی نبرد بساز. بازی هدف Minecraft Java 1.21.11 است. طرف اول: ${matchup.side} (تعداد ثبت‌شده: ${matchup.sideCount}). طرف دوم: ${matchup.opponent} (تعداد ثبت‌شده: ${matchup.opponentCount}). پاسخ‌های آزمون یک بازیکن:\\n${summary}\\n\\nتحلیل ویدئوی واقعی:\\n${videoAnalysis}\\n\\nخروجی فقط JSON معتبر با کلیدهای summary، confidence (low/medium/high)، win_range (یکی از 35-40,40-45,45-55,55-60,60-65,over-65,insufficient_data)، evidence (آرایه حداکثر 6 مورد)، limitations. پاسخ آزمون فقط سبک تصمیم‌گیری یک نفر را نشان می‌دهد. ویدئو فقط عملکردی را نشان می‌دهد که واقعاً در کلیپ دیده شده. اگر کلیپ فقط POV یک طرف است یا داده مقایسه‌ای حریف/اعضای تیم وجود ندارد، win_range باید insufficient_data باشد و درصد نساز. تعداد نفرات به‌تنهایی برتری مهارتی را ثابت نمی‌کند. اگر شواهد هر دو طرف کافی و قابل مقایسه نیست، عدم قطعیت را روشن توضیح بده. تحلیل فایت را از پاسخ‌های شخصیتی جدا نگه دار و بعد ارتباطشان را توضیح بده.`
+    : `Create a careful battle forecast for UNSTABLE // ECHO. Target game: Minecraft Java 1.21.11. Side A: ${matchup.side} (listed size ${matchup.sideCount}). Side B: ${matchup.opponent} (listed size ${matchup.opponentCount}). One player's quiz answers:\\n${summary}\\n\\nActual video analysis:\\n${videoAnalysis}\\n\\nReturn valid JSON only with keys summary, confidence (low/medium/high), win_range (one of 35-40,40-45,45-55,55-60,60-65,over-65,insufficient_data), evidence (array up to 6 items), limitations. Quiz answers describe one player's decision style only. The video only supports performance actually visible in the clip. If footage is POV for one side or comparative opponent/team data is missing, win_range MUST be insufficient_data; do not invent odds. Headcount alone does not establish skill advantage. Explain uncertainty and distinguish personality evidence from combat evidence.`;
+  const raw = await callGemini(prompt, 90000, 'Return strict JSON only. Do not invent player statistics, roster abilities, combat events, or win probabilities.');
+  const cleaned = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '');
+  try {
+    const parsed = JSON.parse(cleaned);
+    const validRanges = new Set(['35-40','40-45','45-55','55-60','60-65','over-65','insufficient_data']);
+    return {
+      win_range: validRanges.has(parsed.win_range) ? parsed.win_range : 'insufficient_data',
+      confidence: ['low','medium','high'].includes(parsed.confidence) ? parsed.confidence : 'low',
+      side: matchup.side, opponent: matchup.opponent,
+      summary: String(parsed.summary || 'شواهد برای پیش‌بینی قطعی کافی نیست.').slice(0, 2500),
+      evidence: Array.isArray(parsed.evidence) ? parsed.evidence.slice(0, 6).map(x => String(x).slice(0, 500)) : [],
+      limitations: String(parsed.limitations || 'اطلاعات مقایسه‌ای کافی در دسترس نیست.').slice(0, 1500)
+    };
+  } catch {
+    return { win_range: 'insufficient_data', confidence: 'low', side: matchup.side, opponent: matchup.opponent, summary: raw.slice(0, 2500), evidence: ['خروجی مدل قابل تبدیل به پیش‌بینی ساختاریافته نبود.'], limitations: 'هیچ درصد پیروزی قابل اتکایی محاسبه نشد.' };
+  }
 }
 
 function cleanQuiz(raw) {
@@ -185,38 +217,57 @@ function buildQuizOnlyForecast(quiz) {
   };
 }
 
-app.post('/api/predict', async (req, res) => {
+app.post('/api/predict', upload.single('video'), async (req, res) => {
+  let workDir = null;
   try {
-    const quiz = cleanQuiz(req.body);
+    const raw = req.file ? JSON.parse(req.body?.quiz || '{}') : req.body;
+    const quiz = cleanQuiz(raw);
     if (quiz.answers.length !== 45 || quiz.answers.some(a => !a.answer)) return res.status(400).json({ error: 'Answer all 45 questions before requesting a forecast.' });
     if (quiz.matchup.side === quiz.matchup.opponent) return res.status(400).json({ error: 'Choose two different sides.' });
-    const forecast = buildQuizOnlyForecast(quiz);
-    res.json({ forecast, source: 'quiz answers only', engine: 'local deterministic rules' });
+    if (!req.file) {
+      const forecast = buildQuizOnlyForecast(quiz);
+      return res.json({ forecast, source: 'quiz answers only', engine: 'local deterministic rules', requiresVideoForCombatComparison: true });
+    }
+    if (!GEMINI_API_KEY) throw new Error('Gemini is not configured on Render.');
+    if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is unavailable on this server.');
+    workDir = path.join(os.tmpdir(), `unstable-echo-forecast-${crypto.randomUUID()}`);
+    fs.mkdirSync(workDir, { recursive: true });
+    const media = await runFfmpeg(req.file.path, workDir);
+    const frames = readTimedFrames(workDir, media.rate);
+    if (!frames.length) throw new Error('No frames could be extracted from this video.');
+    const language = req.body?.language === 'fa' ? 'fa' : 'en';
+    const videoAnalysis = await analyzeVideoFrames(frames, language);
+    const forecast = await buildCombinedForecast(quiz, videoAnalysis, language);
+    return res.json({ ok: true, forecast, videoAnalysis, framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', source: 'quiz + timestamped gameplay video' });
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Forecast failed.' });
+    console.error('Battle forecast failed:', err);
+    return res.status(503).json({ error: err.message || 'Battle forecast failed.' });
+  } finally {
+    if (req.file?.path) fs.rmSync(req.file.path, { force: true });
+    if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
   }
 });
 
 app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
-  const workDir = path.join(os.tmpdir(), `unstable-echo-${crypto.randomUUID()}`);
+  let workDir = null;
   try {
     if (!GEMINI_API_KEY) throw new Error('Gemini video analysis is not configured on Render yet. Add GEMINI_API_KEY to the service environment.');
     if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is unavailable on this server.');
+    workDir = path.join(os.tmpdir(), `unstable-echo-${crypto.randomUUID()}`);
     fs.mkdirSync(workDir, { recursive: true });
-    await runFfmpeg(req.file.path, workDir);
-    const files = fs.readdirSync(workDir).filter(f => f.endsWith('.jpg')).sort();
-    if (!files.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
-    const images = files.slice(0, MAX_FRAMES).map(file => fs.readFileSync(path.join(workDir, file)).toString('base64'));
+    const media = await runFfmpeg(req.file.path, workDir);
+    const frames = readTimedFrames(workDir, media.rate);
+    if (!frames.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
-    const analysis = await analyzeVideoFrames(images, language);
-    res.json({ ok: true, analysis, framesAnalysed: images.length, model: GEMINI_MODEL, provider: 'Google Gemini' });
+    const analysis = await analyzeVideoFrames(frames, language);
+    res.json({ ok: true, analysis, framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', targetVersion: 'Minecraft Java 1.21.11' });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
   } finally {
     if (req.file?.path) fs.rmSync(req.file.path, { force: true });
-    fs.rmSync(workDir, { recursive: true, force: true });
+    if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
   }
 });
 
