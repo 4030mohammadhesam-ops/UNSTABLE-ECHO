@@ -73,6 +73,23 @@ const RANKS = [
   { id: 'champion', name: 'Champion', min: 320000 },
   { id: 'premium', name: 'Premium', min: 400000 }
 ];
+
+// Wallet currency is separate from the client-reported Echo Run personal best.
+const SHOP_CATALOG = [
+  { id: 'skin-notskrilley', name: 'NotSkrilley', price: 20000, tier: 'FIELD SCOUT', medal: 'MIST SCOUT MEDAL' },
+  { id: 'skin-horace-altman', name: 'Horace_Altman', price: 30000, tier: 'BUILDER', medal: 'MASTER BUILDER MEDAL' },
+  { id: 'skin-4cvit', name: '4CVIT', price: 42000, tier: 'ENGINEER', medal: 'REDSTONE ENGINEER MEDAL' },
+  { id: 'skin-reddoons', name: 'Reddoons', price: 55000, tier: 'TRADE MASTER', medal: 'CAPITAL TYCOON MEDAL' },
+  { id: 'skin-lettucek', name: 'LettuceK', price: 70000, tier: 'STRATEGIST', medal: 'CROWN STRATEGIST MEDAL' },
+  { id: 'skin-boosfer', name: 'Boosfer', price: 85000, tier: 'TREASURE HUNTER', medal: 'GOLDEN JESTER MEDAL' },
+  { id: 'skin-parrotx2', name: 'ParrotX2', price: 100000, tier: 'KINGDOM BUILDER', medal: 'KINGDOM ARCHITECT MEDAL' },
+  { id: 'skin-jumperwho', name: 'JumperWho', price: 115000, tier: 'ELITE OPERATIVE', medal: 'ELITE OPERATIVE MEDAL' },
+  { id: 'skin-clownpierce', name: 'ClownPierce', price: 135000, tier: 'NETHER SOVEREIGN', medal: 'NETHER SOVEREIGN MEDAL' },
+  { id: 'skin-spoke', name: 'Spoke', price: 155000, tier: 'NULL COMMANDER', medal: 'NULL COMMANDER MEDAL' },
+  { id: 'skin-flamefrags', name: 'FlameFrags', price: 175000, tier: 'IMMORTAL DEMON', medal: 'IMMORTAL DEMON MEDAL' },
+  { id: 'skin-wemmbu', name: 'Wemmbu', price: 200000, tier: 'INVISIBLE KNIGHT', medal: 'INVISIBLE KNIGHT MEDAL' }
+];
+const SHOP_ITEMS = new Map(SHOP_CATALOG.map(item => [item.id, item]));
 function rankForScore(value) {
   const score = Math.max(0, Math.floor(Number(value) || 0));
   let rank = RANKS[0];
@@ -109,12 +126,29 @@ function adminAuth(req, res, next) {
   }
   next();
 }
+function hashVisitorToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+function verifyVisitorToken(visitor, token) {
+  if (!visitor?.accessTokenHash || typeof token !== 'string' || token.length < 32 || token.length > 128) return false;
+  const expected = Buffer.from(visitor.accessTokenHash, 'hex');
+  const supplied = Buffer.from(hashVisitorToken(token), 'hex');
+  return expected.length === supplied.length && crypto.timingSafeEqual(expected, supplied);
+}
+function bearerToken(req) {
+  const match = String(req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : '';
+}
+
 function safeVisitor(visitor) {
   return {
     id: visitor.id, name: visitor.name, createdAt: visitor.createdAt, lastSeen: visitor.lastSeen,
     visits: visitor.visits, ip: visitor.ip || '', banned: Boolean(visitor.banned), score: Number(visitor.score || 0),
     skin: visitor.skin || '', tests: Array.isArray(visitor.tests) ? visitor.tests.slice(-10) : [],
     playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
+    walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)),
+    ownedShopItems: Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems.slice(0, 100) : [],
+    walletTransactions: Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions.slice(-10) : [],
     rank: rankForScore(visitor.score)
   };
 }
@@ -129,14 +163,26 @@ app.post('/api/visitor/register', (req, res) => {
   const now = new Date().toISOString();
   let visitor = siteData.visitors[id];
   if (visitor?.banned) return res.status(403).json({ banned: true, error: 'Access to this site has been restricted by the administrator.' });
-  if (!visitor) visitor = siteData.visitors[id] = { id, name, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [] };
+  if (!visitor) visitor = siteData.visitors[id] = { id, name, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [], walletPoints: 0, ownedShopItems: [], walletTransactions: [] };
+  let issuedAccessToken = '';
+  if (visitor.accessTokenHash) {
+    if (!verifyVisitorToken(visitor, req.body?.accessToken)) return res.status(401).json({ error: 'This visitor profile requires its saved access token. Restore the original browser data or contact the site administrator.' });
+  } else {
+    issuedAccessToken = crypto.randomBytes(32).toString('base64url');
+    visitor.accessTokenHash = hashVisitorToken(issuedAccessToken);
+  }
+  visitor.walletPoints = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(visitor.walletPoints) || 0)));
+  visitor.ownedShopItems = Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : [];
+  visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions.slice(-100) : [];
   visitor.name = name;
   visitor.score = Math.max(Number(visitor.score || 0), reportedScore);
   visitor.ip = ip;
   visitor.lastSeen = now;
   visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
   saveSiteData();
-  return res.json({ ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } });
+  const payload = { ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } };
+  if (issuedAccessToken) payload.accessToken = issuedAccessToken;
+  return res.json(payload);
 });
 
 app.post('/api/visitor/score', (req, res) => {
@@ -144,12 +190,58 @@ app.post('/api/visitor/score', (req, res) => {
   const visitor = siteData.visitors[id];
   if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
   if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const score = Number(req.body?.bestScore);
   if (!Number.isFinite(score) || score < 0 || score > 1_000_000_000) return res.status(400).json({ error: 'Invalid score.' });
   visitor.score = Math.max(Number(visitor.score || 0), Math.floor(score));
   visitor.lastSeen = new Date().toISOString();
   saveSiteData();
   return res.json({ ok: true, score: visitor.score });
+});
+
+app.get('/api/shop/catalog', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json({ currency: 'ECHO POINTS', items: SHOP_CATALOG });
+});
+
+app.get('/api/visitor/wallet/:id', (req, res) => {
+  const id = String(req.params.id || '').slice(0, 80);
+  const visitor = siteData.visitors[id];
+  if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
+  if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
+  const ownedItems = (Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : []).map(itemId => SHOP_ITEMS.get(itemId)).filter(Boolean);
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
+});
+
+app.post('/api/shop/purchase', (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const visitor = siteData.visitors[id];
+  if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
+  if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
+  const itemId = typeof req.body?.itemId === 'string' ? req.body.itemId : '';
+  const item = SHOP_ITEMS.get(itemId);
+  if (!item) return res.status(404).json({ error: 'Shop item was not found.' });
+  const requestId = typeof req.body?.requestId === 'string' ? req.body.requestId : '';
+  if (!/^[a-zA-Z0-9_-]{8,80}$/.test(requestId)) return res.status(400).json({ error: 'A valid purchase request ID is required.' });
+  visitor.walletPoints = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(visitor.walletPoints) || 0)));
+  visitor.ownedShopItems = Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : [];
+  visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : [];
+  const previous = visitor.walletTransactions.find(tx => tx.requestId === requestId);
+  if (previous) return res.json({ ok: true, duplicate: true, walletPoints: visitor.walletPoints, transaction: previous });
+  if (visitor.ownedShopItems.includes(item.id)) return res.status(409).json({ error: 'You already own this item.' });
+  if (visitor.walletPoints < item.price) return res.status(402).json({ error: 'Not enough ECHO POINTS.', required: item.price, balance: visitor.walletPoints });
+  const now = new Date().toISOString();
+  visitor.walletPoints -= item.price;
+  visitor.ownedShopItems.push(item.id);
+  const transaction = { id: crypto.randomUUID(), requestId, type: 'purchase', itemId: item.id, itemName: item.name, amount: -item.price, balanceAfter: visitor.walletPoints, at: now };
+  visitor.walletTransactions.push(transaction);
+  visitor.walletTransactions = visitor.walletTransactions.slice(-100);
+  visitor.lastSeen = now;
+  saveSiteData();
+  res.status(201).json({ ok: true, walletPoints: visitor.walletPoints, item, transaction });
 });
 
 app.post('/api/visitor/test', (req, res) => {
@@ -350,6 +442,16 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
     const delta = Number(req.body?.amount);
     if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000) return res.status(400).json({ error: 'Score change must be between -1,000,000 and 1,000,000.' });
     visitor.score = Math.max(0, Math.min(1_000_000_000, Number(visitor.score || 0) + Math.trunc(delta)));
+  } else if (action === 'wallet') {
+    const delta = Number(req.body?.amount);
+    const current = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(visitor.walletPoints) || 0)));
+    if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000) return res.status(400).json({ error: 'Wallet adjustment must be between -1,000,000 and 1,000,000.' });
+    const next = current + Math.trunc(delta);
+    if (next < 0 || next > 1_000_000_000) return res.status(400).json({ error: 'Wallet balance would be outside the supported range.' });
+    visitor.walletPoints = next;
+    visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : [];
+    visitor.walletTransactions.push({ id: crypto.randomUUID(), requestId: 'admin_' + crypto.randomUUID(), type: 'admin_adjustment', itemId: '', itemName: 'Admin wallet adjustment', amount: Math.trunc(delta), balanceAfter: next, at: new Date().toISOString() });
+    visitor.walletTransactions = visitor.walletTransactions.slice(-100);
   } else if (action === 'skin') {
     const skin = typeof req.body?.skin === 'string' ? req.body.skin.trim().slice(0, 60) : '';
     if (!skin) return res.status(400).json({ error: 'Enter a skin name or identifier.' });
