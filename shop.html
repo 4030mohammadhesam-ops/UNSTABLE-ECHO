@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="The official UNSTABLE // ECHO community market. Spend ECHO POINTS on character skins and track every purchase.">
+<title>ECHO MARKET — UNSTABLE // ECHO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#090b12;--panel:#111725;--panel2:#172238;--line:#2c3952;--text:#f4f6fb;--muted:#9aa8be;--lime:#c8ff55;--cyan:#5de4f2;--pink:#ff5d9e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% -8%,#273858 0,transparent 42%),radial-gradient(ellipse at 0 42%,#1b1630 0,transparent 36%),var(--bg);color:var(--text);font-family:Inter,Vazirmatn,sans-serif}
+a{color:inherit;text-decoration:none}.shell{width:min(1160px,calc(100% - 32px));margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #ffffff17;gap:14px}.brand{font:800 16px Inter,sans-serif;letter-spacing:.13em}.brand b{color:var(--lime)}.top-actions{display:flex;gap:9px;align-items:center}.top-link,.lang-btn{border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:#cbd5e6;background:#111827;font:10px 'DM Mono';letter-spacing:.1em}.lang-btn{cursor:pointer;color:var(--lime)}
+.hero{padding:58px 0 28px;display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:end}.eyebrow{font:10px 'DM Mono';letter-spacing:.22em;color:var(--cyan)}h1{font-size:clamp(36px,6vw,66px);line-height:.98;letter-spacing:-.06em;margin:15px 0}.hero p{max-width:660px;color:var(--muted);font-size:14px;line-height:1.9;margin:0}.hero-mark{min-height:170px;border:1px solid #5de4f233;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at center,#5de4f21b,transparent 58%),linear-gradient(145deg,#17263b,#0d1421);position:relative;overflow:hidden}.hero-mark:before,.hero-mark:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #5de4f225;border-radius:50%}.hero-mark:after{width:150px;height:150px}.hero-mark strong{font:800 55px 'DM Mono';color:var(--lime);text-shadow:0 0 32px #c8ff5544;z-index:1}
+.wallet{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:19px 21px;border:1px solid #c8ff5544;border-radius:15px;background:linear-gradient(110deg,#192337,#111725 68%);margin:18px 0 36px}.wallet-label{color:var(--muted);font:10px 'DM Mono';letter-spacing:.15em}.wallet-name{font-weight:700;font-size:16px;margin-top:6px}.wallet-balance{text-align:right}.wallet-balance b{font:700 26px 'DM Mono';color:var(--lime)}.wallet-balance small{display:block;color:var(--muted);font:9px 'DM Mono';letter-spacing:.12em;margin-top:4px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:16px}.section-head h2{font-size:25px;margin:6px 0 0;letter-spacing:-.04em}.section-head p{font-size:11px;color:var(--muted);max-width:420px;line-height:1.7;margin:0}.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.item{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#172238,#0d1421 78%);padding:16px;min-width:0;transition:transform .2s,border-color .2s}.item:hover{transform:translateY(-3px);border-color:#5de4f266}.item.owned{border-color:#c8ff5577}.item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.item-tier{color:var(--cyan);font:9px 'DM Mono';letter-spacing:.13em}.owned-tag{color:var(--lime);font:9px 'DM Mono';letter-spacing:.1em}.portrait{height:148px;margin:13px 0;display:grid;place-items:center;border:1px solid #ffffff12;border-radius:11px;background:radial-gradient(ellipse at 50% 45%,#344765,#101827 72%)}.portrait img{width:112px;height:112px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 10px 18px #0008)}.item h3{margin:0 0 5px;font-size:17px}.medal{color:var(--muted);font:9px 'DM Mono';letter-spacing:.04em;min-height:28px}.item-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid #ffffff12}.price{color:var(--lime);font:700 14px 'DM Mono';white-space:nowrap}.buy{border:0;border-radius:8px;padding:10px 12px;background:var(--lime);color:#101522;font:800 10px 'DM Mono';letter-spacing:.08em;cursor:pointer}.buy:disabled{background:#29354a;color:#a6b3c8;cursor:not-allowed}.buy.owned-btn{background:#243a2b;color:#b8f58f}
+.panel{margin:38px 0 55px;padding:20px;border:1px solid var(--line);border-radius:15px;background:#111725aa}.panel h2{font-size:19px;margin:0 0 7px}.panel-intro{font-size:11px;color:var(--muted);line-height:1.7;margin:0 0 12px}.transactions{display:grid;gap:8px}.tx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff04;font-size:11px}.tx small{display:block;color:var(--muted);margin-top:4px}.tx b{font:700 12px 'DM Mono';white-space:nowrap}.positive{color:var(--lime)}.negative{color:#ff879d}.notice{padding:15px;border:1px dashed #51617b;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.8;text-align:center}.status{min-height:24px;color:var(--muted);font-size:11px;margin:10px 0}.status.success{color:var(--lime)}.status.error{color:#ff879d}.foot{padding:0 0 25px;color:#697891;font:9px 'DM Mono';letter-spacing:.12em;text-align:center}
+body[dir="rtl"]{font-family:Vazirmatn,Inter,sans-serif}body[dir="rtl"] .wallet-balance{text-align:left}body[dir="rtl"] .top,body[dir="rtl"] .section-head{direction:rtl}
+@media(max-width:850px){.hero{grid-template-columns:1fr .45fr}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shell{width:min(100% - 24px,1160px)}.top{align-items:flex-start}.brand{font-size:13px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-link,.lang-btn{font-size:8px;padding:8px}.hero{grid-template-columns:1fr;padding-top:40px}.hero-mark{min-height:105px}.hero-mark strong{font-size:38px}.hero-mark:before{width:160px;height:160px}.hero-mark:after{width:110px;height:110px}.wallet{align-items:flex-start;padding:15px}.wallet-balance b{font-size:21px}.section-head{align-items:flex-start;flex-direction:column}.catalog{grid-template-columns:1fr}.item{display:grid;grid-template-columns:92px 1fr;column-gap:12px;align-items:center}.item-top{grid-column:1/-1}.portrait{grid-column:1;grid-row:2/5;height:115px;margin:8px 0}.portrait img{width:90px;height:90px}.item h3,.medal,.item-bottom{grid-column:2}.item h3{align-self:end}.medal{align-self:start}.item-bottom{align-self:end;margin-top:8px;padding-top:8px}.buy{padding:9px}.tx{align-items:flex-start}.tx b{font-size:10px}}
+</style>
+</head>
+<body>
+<header class="shell top">
+  <a class="brand" href="index.html">UNSTABLE <b>//</b> ECHO</a>
+  <div class="top-actions"><a class="top-link" href="index.html" data-en="← MAIN SITE" data-fa="بازگشت به سایت ←">← MAIN SITE</a><button class="lang-btn" id="languageToggle" type="button">فارسی</button></div>
+</header>
+<main class="shell">
+<section class="hero">
+  <div><div class="eyebrow" data-en="COMMUNITY ECONOMY / 01" data-fa="اقتصاد جامعه / ۰۱">COMMUNITY ECONOMY / 01</div><h1 data-en="THE ECHO<br>MARKET." data-fa="بازار<br>اِکو.">THE ECHO<br>MARKET.</h1><p data-en="A separate wallet for your community purchases. Your Echo Run record and rank are not used as spendable currency. Every purchase is checked and recorded by the server." data-fa="کیف پول جداگانه برای خریدهای جامعه. رکورد Echo Run و رنک تو پول قابل‌خرج نیستند. هر خرید در سرور بررسی و ثبت می‌شود.">A separate wallet for your community purchases. Your Echo Run record and rank are not used as spendable currency. Every purchase is checked and recorded by the server.</p></div>
+  <div class="hero-mark" aria-hidden="true"><strong>EC</strong></div>
+</section>
+<section class="wallet" aria-live="polite">
+  <div><div class="wallet-label" data-en="SIGNED-IN PLAYER" data-fa="بازیکن واردشده">SIGNED-IN PLAYER</div><div class="wallet-name" id="playerName">Loading profile…</div></div>
+  <div class="wallet-balance"><b id="balance">—</b><small>ECHO POINTS</small></div>
+</section>
+<section>
+  <div class="section-head"><div><div class="eyebrow" data-en="AVAILABLE ITEMS" data-fa="آیتم‌های موجود">AVAILABLE ITEMS</div><h2 data-en="Character skins" data-fa="اسکین شخصیت‌ها">Character skins</h2></div><p data-en="Prices are fixed by the server. Owned items cannot be purchased twice. Wallet balance changes only after a successful server response." data-fa="قیمت‌ها توسط سرور تعیین می‌شوند. آیتم خریداری‌شده دوباره قابل خرید نیست. موجودی فقط پس از تأیید موفق سرور تغییر می‌کند.">Prices are fixed by the server. Owned items cannot be purchased twice. Wallet balance changes only after a successful server response.</p></div>
+  <div id="catalog" class="catalog"><div class="notice">Loading ECHO market…</div></div>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+  <h2 data-en="Wallet activity" data-fa="تاریخچه کیف پول">Wallet activity</h2>
+  <p class="panel-intro" data-en="Your latest purchases and administrator balance adjustments." data-fa="آخرین خریدها و تغییرات موجودی توسط مدیر.">Your latest purchases and administrator balance adjustments.</p>
+  <div id="transactions" class="transactions"><div class="notice">No activity loaded.</div></div>
+</section>
+<div class="foot">UNSTABLE // ECHO · COMMUNITY MARKET · HM_KING</div>
+</main>
+<script>
+const API='https://unstable-echo-api.onrender.com';
+const visitorId=(()=>{try{return localStorage.getItem('unstableEchoVisitorId')||''}catch{return''}})();
+const accessToken=(()=>{try{return localStorage.getItem('unstableEchoAccessToken')||''}catch{return''}})();
+const savedName=(()=>{try{return localStorage.getItem('unstableEchoVisitorName')||'Player'}catch{return'Player'}})();
+const $=id=>document.getElementById(id);
+let catalog=[],wallet=null,language='en';
+const fmt=value=>Math.max(0,Math.floor(Number(value)||0)).toLocaleString(language==='fa'?'fa-IR':'en-US');
+function status(message,kind=''){ $('status').textContent=message;$('status').className='status '+kind; }
+function request(path,options={}){return fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(accessToken?{Authorization:'Bearer '+accessToken}:{}),...(options.headers||{})}}).then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed ('+response.status+').');return data;});}
+function translate(lang){language=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';$('languageToggle').textContent=lang==='fa'?'English':'فارسی';document.querySelectorAll('[data-en][data-fa]').forEach(node=>{node.innerHTML=node.dataset[lang]});renderCatalog();renderWallet();}
+function renderWallet(){ $('playerName').textContent=savedName; $('balance').textContent=wallet?fmt(wallet.walletPoints):'—'; }
+function renderCatalog(){
+ const root=$('catalog');root.replaceChildren();
+ if(!catalog.length){const empty=document.createElement('div');empty.className='notice';empty.textContent='The market is currently unavailable.';root.append(empty);return}
+ const owned=new Set((wallet?.ownedItems||[]).map(item=>item.id));
+ for(const item of catalog){
+  const card=document.createElement('article');card.className='item'+(owned.has(item.id)?' owned':'');
+  const top=document.createElement('div');top.className='item-top';
+  const tier=document.createElement('span');tier.className='item-tier';tier.textContent=item.tier;
+  const tag=document.createElement('span');tag.className='owned-tag';tag.textContent=owned.has(item.id)?(language==='fa'?'خریداری‌شده':'OWNED'):'';
+  top.append(tier,tag);
+  const portrait=document.createElement('div');portrait.className='portrait';
+  const image=document.createElement('img');image.loading='lazy';image.alt=item.name+' Minecraft skin preview';image.src='https://mc-heads.net/avatar/'+encodeURIComponent(item.name)+'/112';image.onerror=()=>{image.alt='Skin preview unavailable'};portrait.append(image);
+  const name=document.createElement('h3');name.textContent=item.name;
+  const medal=document.createElement('div');medal.className='medal';medal.textContent=item.medal;
+  const bottom=document.createElement('div');bottom.className='item-bottom';
+  const price=document.createElement('span');price.className='price';price.textContent=fmt(item.price)+' PTS';
+  const button=document.createElement('button');button.className='buy';button.type='button';
+  const isOwned=owned.has(item.id),enough=Number(wallet?.walletPoints||0)>=item.price;
+  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):enough?(language==='fa'?'خرید آیتم':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
+  button.disabled=isOwned||!enough||!visitorId||!accessToken;
+  if(isOwned)button.classList.add('owned-btn');
+  button.addEventListener('click',()=>purchase(item,button));
+  bottom.append(price,button);card.append(top,portrait,name,medal,bottom);root.append(card);
+ }
+}
+function renderTransactions(){
+ const root=$('transactions');root.replaceChildren();const records=wallet?.transactions||[];
+ if(!records.length){const empty=document.createElement('div');empty.className='notice';empty.textContent=language==='fa'?'هنوز تراکنشی ثبت نشده است.':'No wallet activity yet.';root.append(empty);return}
+ for(const tx of records){const row=document.createElement('div');row.className='tx';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=tx.itemName||tx.type;const date=document.createElement('small');date.textContent=tx.at?new Date(tx.at).toLocaleString(language==='fa'?'fa-IR':'en-US'):'—';info.append(title,date);const amount=document.createElement('b');amount.className=Number(tx.amount)>=0?'positive':'negative';amount.textContent=(Number(tx.amount)>0?'+':'')+fmt(Math.abs(Number(tx.amount)))+' PTS';row.append(info,amount);root.append(row)}
+}
+async function load(){
+ if(!visitorId||!accessToken){$('catalog').innerHTML='';const note=document.createElement('div');note.className='notice';note.textContent=language==='fa'?'ابتدا با نام خود در سایت اصلی ثبت‌نام کن؛ سپس بازار را دوباره باز کن.':'Register your player name on the main site first, then open the market again.';$('catalog').append(note);status(language==='fa'?'اطلاعات ورود پیدا نشد.':'Visitor credentials were not found.','error');return}
+ try{
+  const [catalogData,walletData]=await Promise.all([request('/api/shop/catalog'),request('/api/visitor/wallet/'+encodeURIComponent(visitorId))]);
+  catalog=catalogData.items||[];wallet=walletData;renderWallet();renderCatalog();renderTransactions();status(language==='fa'?'کیف پول و بازار با موفقیت بارگذاری شدند.':'Wallet and market loaded successfully.','success');
+ }catch(error){status(error.message,'error');$('catalog').innerHTML='';const note=document.createElement('div');note.className='notice';note.textContent=error.message;$('catalog').append(note)}
+}
+async function purchase(item,button){
+ if(!visitorId||!accessToken)return;
+ const promptText=language==='fa'?'خرید '+item.name+' با '+fmt(item.price)+' امتیاز؟':'Purchase '+item.name+' for '+fmt(item.price)+' ECHO POINTS?';
+ if(!confirm(promptText))return;
+ button.disabled=true;button.textContent=language==='fa'?'در حال خرید…':'PURCHASING…';status('');
+ try{
+  await request('/api/shop/purchase',{method:'POST',body:JSON.stringify({visitorId,itemId:item.id,requestId:'shop_'+crypto.randomUUID()})});
+  await load();status(language==='fa'?'خرید با موفقیت ثبت شد.':'Purchase completed and recorded by the server.','success');
+ }catch(error){status(error.message,'error');button.disabled=false;button.textContent=language==='fa'?'خرید آیتم':'PURCHASE'}
+}
+$('languageToggle').addEventListener('click',()=>translate(language==='en'?'fa':'en'));
+translate('en');load();
+</script>
+</body>
+</html>
