@@ -238,23 +238,52 @@ function buildClientForecast(answers,matchup){
 }
 async function requestForecast(withVideo){
  const fa=language==='fa';
- if(withVideo){
-  if(!videoFile){$('warStatus').textContent=fa?'اول یک ویدئو در Video Lab انتخاب کن.':'Choose a video in Video Lab first.';document.querySelector('#video').scrollIntoView({behavior:'smooth'});return false;}
-  document.querySelector('#video').scrollIntoView({behavior:'smooth'});
-  $('warStatus').textContent=fa?'تحلیل ویدئو به‌صورت خودکار پس از انتخاب فایل شروع می‌شود.':'Video analysis starts automatically when a file is selected.';
-  return true;
- }
  if(chosen.some(v=>v<0)){
   const first=chosen.findIndex(v=>v<0);current=first;renderQ();
-  $('warStatus').textContent=fa?'برای پیش‌بینی آزمون، ابتدا هر ۴۵ سؤال را تکمیل کن.':'Complete all 45 quiz questions before requesting a quiz forecast.';
+  $('warStatus').textContent=fa?'برای پیش‌بینی، ابتدا هر ۴۵ سؤال را تکمیل کن.':'Complete all 45 quiz questions first.';
   document.querySelector('#quiz').scrollIntoView({behavior:'smooth'});return false;
  }
  const matchup=getMatchup();
  if(matchup.side===matchup.opponent){$('warStatus').textContent=fa?'دو طرف متفاوت انتخاب کن.':'Choose two different sides.';return false;}
- renderWarForecast(buildClientForecast(getQuizEvidence(),matchup));
- $('warStatus').textContent=fa?'گزارش بر اساس پاسخ‌های آزمون آماده شد؛ این نتیجه تحلیل ویدئو نیست.':'Quiz-based report ready. This is not a video analysis.';
- return true;
+ if(withVideo&&!videoFile){
+  $('warStatus').textContent=fa?'اول یک ویدئوی فایت در بخش تحلیل ویدئو انتخاب کن.':'Choose a gameplay fight video in Video Lab first.';
+  document.querySelector('#video').scrollIntoView({behavior:'smooth'});return false;
+ }
+ const buttons=[$('predictFromQuiz'),$('predictWithVideo')];
+ buttons.forEach(b=>b.disabled=true);
+ $('warResult').classList.add('hidden');
+ $('warStatus').textContent=withVideo
+  ?(fa?'در حال بررسی فریم‌های زمان‌دار و ترکیب آن‌ها با پاسخ‌های آزمون…':'Analyzing timestamped gameplay frames and combining them with quiz evidence…')
+  :(fa?'در حال ساخت گزارش اولیه از پاسخ‌های آزمون…':'Building the quiz-only report…');
+ try{
+  const quiz={name:$('playerName').value.trim()||'Player',answers:getQuizEvidence(),matchup};
+  let response;
+  if(withVideo){
+   const fd=new FormData();fd.append('quiz',JSON.stringify(quiz));fd.append('language',language);fd.append('video',videoFile,videoFile.name);
+   response=await fetch(API_BASE+'/api/predict',{method:'POST',body:fd});
+  }else{
+   response=await fetch(API_BASE+'/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(quiz)});
+  }
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('Server returned HTTP '+response.status));
+  if(data.videoAnalysis){
+   videoAnalysisResult.textContent=data.videoAnalysis;
+   videoAnalysisResult.style.whiteSpace='pre-wrap';
+   videoAnalysisResult.classList.remove('hidden');
+  }
+  renderWarForecast(data.forecast||data);
+  $('warStatus').textContent=withVideo
+   ?(fa?'تحلیل ترکیبی آماده شد · ':'Combined analysis complete · ')+(data.framesAnalysed||0)+(fa?' فریم زمان‌دار بررسی شد.':' timestamped frames reviewed.')
+   :(fa?'گزارش پاسخ‌های آزمون آماده شد؛ این گزارش به‌تنهایی مهارت PvP را ثابت نمی‌کند.':'Quiz report ready; quiz answers alone do not measure PvP skill.');
+  return true;
+ }catch(err){
+  $('warStatus').textContent=(fa?'پیش‌بینی انجام نشد: ':'Forecast failed: ')+err.message;
+  return false;
+ }finally{buttons.forEach(b=>b.disabled=false);}
 }
+$('predictFromQuiz').addEventListener('click',()=>requestForecast(false));
+$('predictWithVideo').addEventListener('click',()=>requestForecast(true));
+
 function showResult(){clearTimeout(advanceTimer);if(chosen.some(v=>v<0)){current=chosen.findIndex(v=>v<0);renderQ();return}const traitCounts=Array(6).fill(0);chosen.forEach((v,qi)=>{const t=Number(Q[qi][3]?.[v]);if(Number.isInteger(t)&&t>=0&&t<6)traitCounts[t]++});const totalTraits=traitCounts.reduce((a,b)=>a+b,0)||1;const userVector=traitCounts.map(n=>n/totalTraits);const ranked=profiles.map((p,i)=>{const weights=p[5].map(Number),sum=weights.reduce((a,b)=>a+b,0)||1,profileVector=weights.map(n=>n/sum);const distance=userVector.reduce((acc,n,j)=>acc+Math.abs(n-profileVector[j]),0);const similarity=Math.max(0,Math.min(100,Math.round((1-distance)*100)));return {score:similarity,i}}).sort((a,b)=>b.score-a.score);lastTop=ranked.slice(0,3).map(x=>({...x,percent:x.score}));const player=$('playerName').value.trim(),copy=ui[language];$('resultTitle').textContent=player?player+' — '+copy.done:copy.done;$('resultIntro').textContent=copy.intro+'. '+(language==='fa'?'درصدها امتیاز نسبی مدل هواداری سایت هستند و رتبه‌بندی رسمی شخصیت‌ها نیستند.':language==='ja'?'一致度はファン制作モデルによる相対スコアで、公式評価ではありません。':language==='ko'?'일치도는 팬 제작 모델의 상대 점수이며 공식 평가가 아닙니다.':'Percentages are relative scores from this fan-made model, not official character ratings.');$('matches').innerHTML='';lastTop.forEach((x,n)=>{const p=profiles[x.i],el=document.createElement('div');el.className='match';const label=n===0?copy.primary:n===1?copy.second:copy.third;const head=document.createElement('div');head.className='match-heading';const portrait=document.createElement('img');portrait.src='https://mc-heads.net/body/'+encodeURIComponent(p[0])+'/100';portrait.alt=p[0]+' Minecraft skin';portrait.width=76;portrait.height=92;portrait.onerror=()=>{portrait.onerror=null;portrait.src='https://mc-heads.net/avatar/'+encodeURIComponent(p[0])+'/128'};const identity=document.createElement('div');const small=document.createElement('small');small.textContent=label+' · '+p[1];const name=document.createElement('h4');name.textContent=p[0];identity.append(small,name);head.append(portrait,identity);const viewerWrap=document.createElement('div');viewerWrap.className='match-3d-wrap';const viewerLabel=document.createElement('span');viewerLabel.textContent=language==='fa'?'مدل سه‌بعدی اسکین':'3D CHARACTER SKIN';const canvas=document.createElement('canvas');canvas.className='match-3d-canvas';canvas.width=180;canvas.height=225;canvas.dataset.skinUrl='https://mc-heads.net/skin/'+encodeURIComponent(p[0]);canvas.setAttribute('aria-label',p[0]+' interactive 3D Minecraft skin');viewerWrap.append(viewerLabel,canvas);const percent=document.createElement('div');percent.className='percent';percent.textContent=x.percent+'% '+copy.match;const desc=document.createElement('p');desc.textContent=p[3];const traits=document.createElement('p');traits.className='match-traits';traits.textContent=p[4];el.append(head,viewerWrap,percent,desc,traits);$('matches').appendChild(el);initSkinViewer(canvas)});$('result').classList.add('show');$('result').scrollIntoView({behavior:'smooth',block:'center'})}
 function renderAnswerAnalysis(){const box=$('answerAnalysis');const fa=language==='fa';const labels=fa?['استراتژی و تحلیل','اقدام و ابتکار','خلاقیت و سازگاری','رهبری و هماهنگی','وفاداری و حمایت','اکتشاف و کنجکاوی']:['Strategy & analysis','Action & initiative','Creativity & adaptation','Leadership & coordination','Loyalty & support','Exploration & curiosity'];const counts=Array(6).fill(0);const examples=Array.from({length:6},()=>[]);chosen.forEach((v,i)=>{const t=Number(Q[i][3]?.[v]);if(t>=0&&t<6){counts[t]++;if(examples[t].length<2)examples[t].push(qText(Q[i])[v+1]||Q[i][1][v])}});const ranked=counts.map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n);const top=ranked.slice(0,2),low=ranked.slice(-2).reverse();const roles=fa?['برنامه‌ریز و تحلیل‌گر','فرد عمل‌گرا و پیش‌برنده','حل‌کننده خلاق مسئله','هماهنگ‌کننده یا رهبر تیم','هم‌تیمی پشتیبان و قابل اتکا','اکتشاف‌گر و جمع‌آورنده اطلاعات']:['Planner and analyst','Action-oriented contributor','Creative problem solver','Team coordinator or leader','Reliable support teammate','Explorer and information gatherer'];const role=roles[top[0].i];const title=fa?'گزارش تحلیلی پاسخ‌های تو':'Your 45-answer analysis';const lead=fa?'این گزارش از الگوی انتخاب‌ها ساخته شده؛ تشخیص قطعی شخصیت یا اندازه‌گیری مهارت واقعی نیست.':'This report describes patterns in your choices; it is not a definitive personality or skill assessment.';const strengths=top.map(x=>labels[x.i]+' ('+x.n+'/45)');const less=low.map(x=>labels[x.i]+' ('+x.n+'/45)');const evidence=top.flatMap(x=>examples[x.i].slice(0,1));const htmlSafe=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));box.innerHTML='<div class="war-topline"><strong>'+title+'</strong><span class="war-pill">45 / 45</span></div><p class="range-note">'+lead+'</p><h4>'+ (fa?'الگوهای پررنگ‌تر':'Most visible tendencies')+'</h4><ul class="war-evidence">'+strengths.map(x=>'<li>'+htmlSafe(x)+'</li>').join('')+'</ul><h4>'+ (fa?'نقش احتمالی در تیم':'Likely team contribution')+'</h4><p class="range-note">'+(fa?'بر اساس دو بُعد غالب، نقش پیشنهادی: ':'Based on your two strongest dimensions: ')+role+'</p><h4>'+ (fa?'ابعادی که کمتر در پاسخ‌ها دیده شدند':'Less represented dimensions')+'</h4><ul class="war-evidence">'+less.map(x=>'<li>'+htmlSafe(x)+'</li>').join('')+'</ul><h4>'+ (fa?'نمونه‌ای از انتخاب‌های تو':'Examples from your choices')+'</h4><ul class="war-evidence">'+evidence.map(x=>'<li>'+htmlSafe(x)+'</li>').join('')+'</ul><p class="notice">'+(fa?'نکته برای رشد: در موقعیت‌هایی که کمتر به آن‌ها گرایش نشان دادی، عمداً نقش متفاوتی را در یک پروژه گروهی امتحان کن. این پیشنهاد بر اساس توزیع پاسخ‌هاست، نه ضعف قطعی تو.':'Growth idea: deliberately try a less-used role in a group project. A lower score here means fewer choices in that category, not a personal weakness.')+'</p>';} $('analyzeAnswers').addEventListener('click',()=>{renderAnswerAnalysis();$('answerAnalysis').classList.remove('hidden');$('answerAnalysis').scrollIntoView({behavior:'smooth',block:'center'})});
 function restartQuiz(){current=0;chosen=Array(Q.length).fill(-1);lastTop=[];clearTimeout(advanceTimer);$('result').classList.remove('show');renderQ();$('quiz').scrollIntoView({behavior:'smooth'})}
