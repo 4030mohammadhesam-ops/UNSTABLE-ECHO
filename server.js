@@ -258,8 +258,8 @@ app.post('/api/chat', async (req, res) => {
     if (!OPENAI_API_KEY) {
       return res.json({
         reply: echoLocalAnswer(message, language) + (language === 'fa'
-          ? '\\n\\nنکته: اتصال OpenAI هنوز روی سرور فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
-          : '\\n\\nNote: OpenAI is not configured on the server yet; this answer uses the built-in project guide.'),
+          ? '\n\nنکته: اتصال OpenAI هنوز روی سرور فعال نشده؛ این پاسخ از راهنمای داخلی پروژه است.'
+          : '\n\nNote: OpenAI is not configured on the server yet; this answer uses the built-in project guide.'),
         mode: 'local-knowledge',
         aiReady: false
       });
@@ -270,7 +270,7 @@ app.post('/api/chat', async (req, res) => {
       return res.json({ reply, mode: 'openai', model: OPENAI_MODEL, provider: 'OpenAI', aiReady: true });
     } catch (error) {
       console.error('OpenAI chat error:', error.message);
-      return res.status(502).json({ error: 'مدل هوش مصنوعی پاسخ نداد. تنظیم کلید، دسترسی مدل و گزارش‌های Render باید بررسی شود.' });
+      return res.status(502).json({ error: language === 'fa' ? 'OpenAI پاسخ نداد. تنظیم کلید، دسترسی مدل و گزارش‌های Render باید بررسی شود.' : 'OpenAI did not return a response. Check the API key, model access and Render logs.' });
     }
   } catch (error) {
     console.error('ECHO local chat error:', error);
