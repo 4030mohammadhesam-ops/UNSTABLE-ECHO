@@ -529,11 +529,12 @@ body.echo-gated{overflow:hidden}
    pendingBestScore=Math.max(pendingBestScore,Math.floor(value));
    if(scoreSyncInFlight||!visitorId)return;
    scoreSyncInFlight=true;
+   const scoreToSync=pendingBestScore;
    try{
-    const response=await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore:pendingBestScore})});
+    const response=await fetch(API+'/api/visitor/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,bestScore:scoreToSync})});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||'Score sync failed ('+response.status+').');
-    syncedBestScore=Math.max(syncedBestScore,pendingBestScore);
+    syncedBestScore=Math.max(syncedBestScore,scoreToSync);
     retryCount=0;
    }catch(error){retryCount++;console.warn('Could not sync arcade score:',error.message)}
    finally{
