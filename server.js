@@ -13,7 +13,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 const MAX_FRAMES = 8;
 const ANALYSIS_TIMEOUT_MS = 8 * 60 * 1000;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.7-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const MAX_BYTES = 150 * 1024 * 1024;
 const upload = multer({
   dest: os.tmpdir(),
@@ -233,16 +233,14 @@ app.post('/api/chat', async (req, res) => {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 700) : '';
     if (!message) return res.status(400).json({ error: 'Write a message first.' });
     const language = req.body?.language === 'en' ? 'en' : 'fa';
-    let reply = '';
-    let mode = 'local-knowledge';
-    if (GEMINI_API_KEY) {
-      try {
-        reply = await callGemini([{ text: `You are ECHO, the helpful assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Distinguish project facts from uncertainty and never invent character facts. Keep responses concise and age-appropriate. User message: ${message}` }], 45000);
-        mode = 'gemini';
-      } catch (error) { console.error('Gemini chat fallback:', error.message); }
+    if (!GEMINI_API_KEY) return res.status(503).json({ error: 'ECHO AI is not connected yet. The server administrator must add GEMINI_API_KEY in Render Environment Variables.' });
+    try {
+      const reply = await callGemini([{ text: `You are ECHO, the intelligent assistant for the fan-made UNSTABLE // ECHO website by HM_KING. Reply in ${language === 'fa' ? 'Persian' : 'English'}. Use the supplied project context when relevant, distinguish verified facts from uncertainty, never invent character facts, and give useful step-by-step explanations. Keep responses concise, clear and age-appropriate. User message: ${message}` }], 45000);
+      return res.json({ reply, mode: 'gemini', model: GEMINI_MODEL });
+    } catch (error) {
+      console.error('Gemini chat error:', error.message);
+      return res.status(502).json({ error: error.message || 'Gemini AI could not answer. Check the Render logs and API configuration.' });
     }
-    if (!reply) reply = echoLocalAnswer(message, language);
-    return res.json({ reply, mode, free: false });
   } catch (error) {
     console.error('ECHO local chat error:', error);
     return res.status(500).json({ error: 'ECHO could not process this message.' });
