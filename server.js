@@ -53,7 +53,7 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.resolve(__dirname)));
 
 const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/data/unstable-echo-data.json' : path.join(__dirname, 'data', 'unstable-echo-data.json'));
@@ -277,7 +277,9 @@ app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
   const incoming = backup?.siteData;
   if (!backup || backup.version !== 1 || !incoming || typeof incoming !== 'object' ||
       !incoming.visitors || typeof incoming.visitors !== 'object' ||
-      !Array.isArray(incoming.comments) || !Array.isArray(incoming.audit) || !Array.isArray(incoming.reports)) {
+      (incoming.comments !== undefined && !Array.isArray(incoming.comments)) ||
+      (incoming.audit !== undefined && !Array.isArray(incoming.audit)) ||
+      (incoming.reports !== undefined && !Array.isArray(incoming.reports))) {
     return res.status(400).json({ error: 'Invalid ECHO backup file.' });
   }
   if (Object.keys(incoming.visitors).length > 100_000 || incoming.comments.length > 2_000 ||
@@ -286,9 +288,9 @@ app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
   }
   siteData = {
     visitors: incoming.visitors,
-    comments: incoming.comments.slice(-2000),
-    audit: incoming.audit.slice(-500),
-    reports: incoming.reports.slice(-180)
+    comments: (Array.isArray(incoming.comments) ? incoming.comments : []).slice(-2000),
+    audit: (Array.isArray(incoming.audit) ? incoming.audit : []).slice(-500),
+    reports: (Array.isArray(incoming.reports) ? incoming.reports : []).slice(-180)
   };
   presenceSessions.clear();
   saveSiteData();
