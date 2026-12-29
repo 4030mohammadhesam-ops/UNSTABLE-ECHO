@@ -92,7 +92,7 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
       : (Array.isArray(input) && input[0]?.content ? input[0].content : input);
     const parts = (sourceParts || []).map(part => {
       if (part.type === 'input_image') {
-        const match = String(part.image_url || '').match(/^data:image\\/([a-zA-Z0-9.+-]+);base64,(.+)$/);
+        const match = String(part.image_url || '').match(/^data:image\/([a-zA-Z0-9.+-]+);base64,(.+)$/);
         if (!match) throw new Error('Invalid image data supplied to Gemini.');
         return { inlineData: { mimeType: 'image/' + match[1], data: match[2] } };
       }
