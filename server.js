@@ -54,6 +54,117 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.resolve(__dirname)));
+
+const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/data/unstable-echo-data.json' : path.join(__dirname, 'data', 'unstable-echo-data.json'));
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const adminSessions = new Map();
+let siteData = { visitors: {}, audit: [] };
+
+function loadSiteData() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    if (parsed && typeof parsed === 'object') siteData = {
+      visitors: parsed.visitors && typeof parsed.visitors === 'object' ? parsed.visitors : {},
+      audit: Array.isArray(parsed.audit) ? parsed.audit.slice(-500) : []
+    };
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error('Could not read admin data store:', error.message);
+  }
+}
+function saveSiteData() {
+  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+  const temp = DATA_FILE + '.tmp';
+  fs.writeFileSync(temp, JSON.stringify(siteData, null, 2), { mode: 0o600 });
+  fs.renameSync(temp, DATA_FILE);
+}
+function adminAuth(req, res, next) {
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  const session = adminSessions.get(token);
+  if (!session || session.expiresAt < Date.now()) {
+    if (token) adminSessions.delete(token);
+    return res.status(401).json({ error: 'Admin session expired. Sign in again.' });
+  }
+  next();
+}
+function safeVisitor(visitor) {
+  return {
+    id: visitor.id, name: visitor.name, createdAt: visitor.createdAt, lastSeen: visitor.lastSeen,
+    visits: visitor.visits, banned: Boolean(visitor.banned), score: Number(visitor.score || 0),
+    skin: visitor.skin || '', tests: Array.isArray(visitor.tests) ? visitor.tests.slice(-10) : []
+  };
+}
+loadSiteData();
+
+app.post('/api/visitor/register', (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 24) : '';
+  if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id) || !name) return res.status(400).json({ error: 'A valid visitor ID and name are required.' });
+  const now = new Date().toISOString();
+  let visitor = siteData.visitors[id];
+  if (visitor?.banned) return res.status(403).json({ banned: true, error: 'Access to this site has been restricted by the administrator.' });
+  if (!visitor) visitor = siteData.visitors[id] = { id, name, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [] };
+  visitor.name = name;
+  visitor.lastSeen = now;
+  visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
+  saveSiteData();
+  return res.json({ ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } });
+});
+
+app.post('/api/visitor/test', (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const visitor = siteData.visitors[id];
+  if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
+  if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  const matches = Array.isArray(req.body?.matches) ? req.body.matches.slice(0, 3).map(item => ({
+    name: String(item?.name || '').slice(0, 60), percent: Math.max(0, Math.min(100, Number(item?.percent) || 0))
+  })) : [];
+  visitor.tests = Array.isArray(visitor.tests) ? visitor.tests : [];
+  visitor.tests.push({ at: new Date().toISOString(), matches, answered: 45 });
+  visitor.tests = visitor.tests.slice(-10);
+  visitor.lastSeen = new Date().toISOString();
+  saveSiteData();
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/login', (req, res) => {
+  if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin login is not configured. Set ADMIN_PASSWORD in the Render environment.' });
+  const supplied = Buffer.from(String(req.body?.password || ''));
+  const expected = Buffer.from(ADMIN_PASSWORD);
+  if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+    return res.status(401).json({ error: 'Incorrect admin password.' });
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, { expiresAt: Date.now() + 12 * 60 * 60 * 1000 });
+  res.json({ ok: true, token, expiresIn: 43200 });
+});
+app.get('/api/admin/visitors', adminAuth, (_req, res) => {
+  const visitors = Object.values(siteData.visitors).map(safeVisitor).sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)));
+  res.json({ visitors, total: visitors.length, banned: visitors.filter(v => v.banned).length });
+});
+app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
+  const id = String(req.params.id || '').slice(0, 80);
+  const visitor = siteData.visitors[id];
+  if (!visitor) return res.status(404).json({ error: 'Visitor not found.' });
+  const action = String(req.body?.action || '');
+  if (action === 'ban') visitor.banned = true;
+  else if (action === 'unban') visitor.banned = false;
+  else if (action === 'score') {
+    const delta = Number(req.body?.amount);
+    if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000) return res.status(400).json({ error: 'Score change must be between -1,000,000 and 1,000,000.' });
+    visitor.score = Math.max(0, Math.min(1_000_000_000, Number(visitor.score || 0) + Math.trunc(delta)));
+  } else if (action === 'skin') {
+    const skin = typeof req.body?.skin === 'string' ? req.body.skin.trim().slice(0, 60) : '';
+    if (!skin) return res.status(400).json({ error: 'Enter a skin name or identifier.' });
+    visitor.skin = skin;
+  } else if (action === 'reset-skin') visitor.skin = '';
+  else return res.status(400).json({ error: 'Unknown admin action.' });
+  visitor.lastAdminAction = { action, at: new Date().toISOString() };
+  siteData.audit.push({ visitorId: id, name: visitor.name, action, at: visitor.lastAdminAction.at });
+  siteData.audit = siteData.audit.slice(-500);
+  saveSiteData();
+  res.json({ ok: true, visitor: safeVisitor(visitor) });
+});
+
 app.get('/api/health', async (_req, res) => {
   res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
