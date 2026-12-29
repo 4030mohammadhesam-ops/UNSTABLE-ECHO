@@ -76,9 +76,9 @@ function renderCatalog(){
   const bottom=document.createElement('div');bottom.className='item-bottom';
   const price=document.createElement('span');price.className='price';price.textContent=fmt(item.price)+' PTS';
   const button=document.createElement('button');button.className='buy';button.type='button';
-  const isOwned=owned.has(item.id),enough=Number(wallet?.walletPoints||0)>=item.price;
-  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):enough?(language==='fa'?'خرید آیتم':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
-  button.disabled=isOwned||!enough||!visitorId||!accessToken;
+  const isOwned=owned.has(item.id),enough=Number(wallet?.walletPoints||0)>=item.price,storageReady=wallet?.walletReady===true;
+  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):!storageReady?(language==='fa'?'بازار غیرفعال':'MARKET PAUSED'):enough?(language==='fa'?'خرید آیتم':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
+  button.disabled=isOwned||!storageReady||!enough||!visitorId||!accessToken;
   if(isOwned)button.classList.add('owned-btn');
   button.addEventListener('click',()=>purchase(item,button));
   const controls=document.createElement('div');controls.className='item-controls';controls.append(button);
@@ -95,7 +95,7 @@ async function load(){
  if(!visitorId||!accessToken){$('catalog').innerHTML='';const note=document.createElement('div');note.className='notice';note.textContent=language==='fa'?'ابتدا با نام خود در سایت اصلی ثبت‌نام کن؛ سپس بازار را دوباره باز کن.':'Register your player name on the main site first, then open the market again.';$('catalog').append(note);status(language==='fa'?'اطلاعات ورود پیدا نشد.':'Visitor credentials were not found.','error');return}
  try{
   const [catalogData,walletData]=await Promise.all([request('/api/shop/catalog'),request('/api/visitor/wallet/'+encodeURIComponent(visitorId))]);
-  catalog=catalogData.items||[];wallet=walletData;renderWallet();renderCatalog();renderTransactions();status(language==='fa'?'کیف پول و بازار با موفقیت بارگذاری شدند.':'Wallet and market loaded successfully.','success');
+  catalog=catalogData.items||[];wallet=walletData;renderWallet();renderCatalog();renderTransactions();if(walletData.walletReady!==true){status(language==='fa'?'خریدها موقتاً غیرفعال‌اند؛ ابتدا باید ذخیره‌سازی دائمی سرور فعال شود.':'Purchases are paused until durable server storage is configured.','error')}else{status(language==='fa'?'کیف پول و بازار با موفقیت بارگذاری شدند.':'Wallet and market loaded successfully.','success')}
  }catch(error){status(error.message,'error');$('catalog').innerHTML='';const note=document.createElement('div');note.className='notice';note.textContent=error.message;$('catalog').append(note)}
 }
 async function purchase(item,button){
