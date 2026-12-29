@@ -33,15 +33,21 @@ async function loadLeaderboard(){
  try{const data=await request('/api/community/leaderboard');renderLeaderboard(data.players||[]);setStatus('echoLeaderboardStatus',(data.players?.length||0)+' players · updated '+new Date(data.updatedAt||Date.now()).toLocaleTimeString());}
  catch(error){setStatus('echoLeaderboardStatus','Leaderboard unavailable: '+error.message)}
 }
+function renderRankLadder(score,currentId){
+ const target=$('echoRankLadder');if(!target)return;target.replaceChildren();
+ const tiers=[['Iron',17000],['Bronze',35000],['Silver',60000],['Gold',100000],['Platinum',160000],['Diamond',230000],['Champion',320000],['Premium',400000]];
+ for(const [name,minimum] of tiers){const chip=document.createElement('span');chip.className='echo-rank-step'+(score>=minimum?' earned':'')+(currentId===name.toLowerCase()?' current':'');chip.textContent=name+' · '+number(minimum);target.append(chip)}
+}
 function renderProfile(){
  if(!profile)return;
  const rank=profile.rank||{name:'Unranked',min:0,nextMin:17000,premium:false},score=Number(profile.score)||0;
- const emblem=$('echoMyRank');emblem.replaceChildren();
+ const emblem=$('echoMyRank');emblem.classList.toggle('premium',Boolean(rank.premium));emblem.replaceChildren();
  const icon=document.createElement('span');icon.className='echo-rank-emblem';icon.textContent=rank.name==='Premium'?'✦':rank.name.slice(0,1).toUpperCase();
  const details=document.createElement('div');const title=document.createElement('strong');title.textContent=rank.name;const sub=document.createElement('small');sub.textContent=number(score)+' points · '+formatTime(profile.playtimeSeconds)+' playtime';details.append(title,sub);emblem.append(icon,details);
  const progress=$('echoRankProgress'),label=$('echoRankProgressLabel');
  if(rank.nextMin){const pct=Math.min(100,Math.max(0,(score-rank.min)/(rank.nextMin-rank.min)*100));progress.style.width=pct.toFixed(1)+'%';label.textContent=number(score)+' / '+number(rank.nextMin)+' points to '+nextRankName(rank.name);}
  else{progress.style.width='100%';label.textContent='Highest earned tier reached. Premium profile styling is unlocked.'}
+ renderRankLadder(score,rank.id);
  const custom=$('echoCustomColor'),hint=$('echoPremiumHint'),access=$('echoThemeAccess');
  custom.disabled=!rank.premium;hint.textContent=rank.premium?'Premium unlocked: choose a custom accent colour.':'Unlock custom accent colours at 400,000 points.';access.textContent=rank.premium?'Premium unlocked':'Preset colours for all players';
  const saved=readTheme();if(rank.premium&&saved?.customColor)applyAccent(saved.customColor);
@@ -116,7 +122,7 @@ $('echoCommentForm')?.addEventListener('submit',async event=>{
  catch(error){setStatus('echoCommentStatus',error.message)}
  finally{button.disabled=false}
 });
-window.addEventListener('echo:registered',()=>{initialized=false;start()});
+window.addEventListener('echo:registered',()=>{if(initialized)loadProfile();else start()});
 const language=$('languageSelect');language?.addEventListener('change',()=>{loadLeaderboard();loadComments()});
 const readyPoll=setInterval(()=>{const gate=$('echoNameGate');const ready=Boolean((window.echoVisitorId||localStorage.getItem('unstableEchoVisitorId'))&&localStorage.getItem('unstableEchoVisitorName')&&(!gate||gate.hidden));if(ready){clearInterval(readyPoll);start()}},1500);
 setTimeout(()=>clearInterval(readyPoll),90000);
