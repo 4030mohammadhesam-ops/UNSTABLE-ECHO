@@ -281,7 +281,7 @@ function renderQ(){
 $('backBtn').onclick=()=>{clearTimeout(advanceTimer);if(current>0){current--;renderQ()}};$('nextBtn').onclick=()=>{clearTimeout(advanceTimer);if(chosen[current]===-1)return;if(current<Q.length-1){current++;renderQ()}else{if(chosen.length!==Q.length||chosen.some(v=>v<0)){const first=chosen.findIndex(v=>v<0);current=first<0?0:first;renderQ();$('hint').textContent=language==='fa'?'هنوز همه سؤال‌ها پاسخ داده نشده‌اند.':'Some questions are still unanswered.';return;}try{showResult()}catch(err){console.error('Result rendering failed:',err);$('hint').textContent=language==='fa'?'خطا در ساخت نتیجه؛ صفحه را دوباره بارگذاری کن.':'Could not render the result. Reload the page.';}}};
 function getQuizEvidence(){return Q.map((q,i)=>({question:qText(q)[0],answer:chosen[i]>=0?(qText(q)[chosen[i]+1]||q[1][chosen[i]]):null,trait:chosen[i]>=0?Number(q[3]?.[chosen[i]]??-1):-1,battleTag:chosen[i]>=0?(q[6]?.[chosen[i]]||null):null})).filter(x=>x.answer)}
 function getMatchup(){const [side,sideCount]=$('warSide').value.split('|');const [opponent,opponentCount]=$('warOpponent').value.split('|');return {side,sideCount:Number(sideCount),opponent,opponentCount:Number(opponentCount)}}
-function renderWarForecast(data){const box=$('warResult');box.classList.remove('hidden');const range=data.win_range||'insufficient_data';const faRange={'35-40':'۳۵ تا ۴۰٪','40-45':'۴۰ تا ۴۵٪','45-55':'۴۵ تا ۵۵٪','55-60':'۵۵ تا ۶۰٪','60-65':'۶۰ تا ۶۵٪','over-65':'بیش از ۶۵٪','insufficient_data':'شواهد کافی نیست'};const label=language==='fa'?(faRange[range]||faRange.insufficient_data):range==='insufficient_data'?'Not enough evidence':range==='over-65'?'Above 65%':range.replace('-', '–')+'%';const conf=data.confidence||'low';const confFa={low:'پایین',medium:'متوسط',high:'بالا'};const confText=language==='fa'?(confFa[conf]||'پایین'):conf.toUpperCase();const title=language==='fa'?'برآورد شانس پیروزی':'WIN CHANCE ESTIMATE';const side=data.side||getMatchup().side,op=data.opponent||getMatchup().opponent;const evidence=(data.evidence||[]).slice(0,4);box.innerHTML=`<div class="war-topline"><strong>${title}</strong><span class="war-pill">${language==='fa'?'اطمینان: ':'CONFIDENCE: '}${confText}</span></div><div style="font-size:13px;color:#b8c5d8;margin-top:12px">${side} <span style="color:#7d8aa2">VS</span> ${op}</div><div class="range">${label}</div><div class="range-note">${data.summary||''}</div>${range!=='insufficient_data'?'<div class="war-track"><span style="width:'+Math.max(35,Math.min(65,Number(range.split('-')[0])||50))+'%"></span></div>':''}<ul class="war-evidence">${evidence.map(x=>'<li>'+String(x).replace(/[<>]/g,'')+'</li>').join('')}</ul><p class="notice" style="margin-top:12px">${data.limitations||''}</p>`}
+function renderWarForecast(data){const box=$('warResult');box.classList.remove('hidden');const range=data.win_range||'insufficient_data';const faRange={'35-40':'۳۵ تا ۴۰٪','40-45':'۴۰ تا ۴۵٪','45-55':'۴۵ تا ۵۵٪','55-60':'۵۵ تا ۶۰٪','60-65':'۶۰ تا ۶۵٪','over-65':'بیش از ۶۵٪','insufficient_data':'شواهد کافی نیست'};const label=language==='fa'?(faRange[range]||faRange.insufficient_data):range==='insufficient_data'?'Not enough evidence':range==='over-65'?'Above 65%':range.replace('-', '–')+'%';const conf=data.confidence||'low';const confFa={low:'پایین',medium:'متوسط',high:'بالا'};const confText=language==='fa'?(confFa[conf]||'پایین'):conf.toUpperCase();const title=language==='fa'?'بررسی کفایت شواهد':'EVIDENCE REVIEW';const side=data.side||getMatchup().side,op=data.opponent||getMatchup().opponent;const evidence=(data.evidence||[]).slice(0,4);box.innerHTML=`<div class="war-topline"><strong>${title}</strong><span class="war-pill">${language==='fa'?'اطمینان: ':'CONFIDENCE: '}${confText}</span></div><div style="font-size:13px;color:#b8c5d8;margin-top:12px">${side} <span style="color:#7d8aa2">VS</span> ${op}</div><div class="range">${label}</div><div class="range-note">${data.summary||''}</div>${range!=='insufficient_data'?'<div class="war-track"><span style="width:'+Math.max(35,Math.min(65,Number(range.split('-')[0])||50))+'%"></span></div>':''}<ul class="war-evidence">${evidence.map(x=>'<li>'+String(x).replace(/[<>]/g,'')+'</li>').join('')}</ul><p class="notice" style="margin-top:12px">${data.limitations||''}</p>`}
 function buildClientForecast(answers,matchup){
  const tags={awareness:'درک وضعیت کلی مسابقه',composure:'آرامش در شرایط پرفشار',observation:'دقت در مشاهده تغییرات',communication:'ارتباط و هماهنگی تیمی'};
  const scores={awareness:0,composure:0,observation:0,communication:0};
@@ -296,55 +296,35 @@ function buildClientForecast(answers,matchup){
   'اطلاعات عملکرد سایر اعضا، ترکیب کامل دو گروه و شرایط مسابقه در دسترس نیست.'
  ],limitations:'نتیجه آزمون یک پروفایل کیفی از پاسخ‌های یک بازیکن است، نه پیش‌بینی آماری نتیجه نبرد. برای تحلیل ویدئو، بک‌اند ECHO و اتصال مدل هوش مصنوعی لازم است.'};
 }
-async function requestForecast(withVideo){
+async function requestForecast(openVideoLab){
  const fa=language==='fa';
- if(withVideo){
-  $('warStatus').textContent=fa?'Video Lab فقط کیفیت فنی ضبط، وضوح تصویر و خوانایی رابط را بررسی می‌کند؛ برای این کار به بخش تحلیل ویدئو برو.':'Video Lab reviews recording quality, image clarity and interface readability only. Open the Video Lab section.';
+ if(openVideoLab){
+  $('warStatus').textContent=fa?'Video Lab فقط کیفیت فنی ضبط، وضوح تصویر و خوانایی رابط را بررسی می‌کند.':'Video Lab reviews recording quality, image clarity and interface readability only.';
   document.querySelector('#video').scrollIntoView({behavior:'smooth'});
   return false;
  }
  if(chosen.some(v=>v<0)){
   const first=chosen.findIndex(v=>v<0);current=first;renderQ();
-  $('warStatus').textContent=fa?'برای پیش‌بینی، ابتدا هر ۴۵ سؤال را تکمیل کن.':'Complete all 45 quiz questions first.';
+  $('warStatus').textContent=fa?'برای ساخت پروفایل، ابتدا هر ۴۵ سؤال را تکمیل کن.':'Complete all 45 questions before building your profile.';
   document.querySelector('#quiz').scrollIntoView({behavior:'smooth'});return false;
  }
  const matchup=getMatchup();
  if(matchup.side===matchup.opponent){$('warStatus').textContent=fa?'دو طرف متفاوت انتخاب کن.':'Choose two different sides.';return false;}
- if(withVideo&&!videoFile){
-  $('warStatus').textContent=fa?'اول یک ویدئوی فایت در بخش تحلیل ویدئو انتخاب کن.':'Choose a gameplay fight video in Video Lab first.';
-  document.querySelector('#video').scrollIntoView({behavior:'smooth'});return false;
- }
- const buttons=[$('predictFromQuiz'),$('predictWithVideo')];
- buttons.forEach(b=>b.disabled=true);
+ $('predictFromQuiz').disabled=true;
  $('warResult').classList.add('hidden');
- $('warStatus').textContent=withVideo
-  ?(fa?'در حال بررسی فریم‌های زمان‌دار و ترکیب آن‌ها با پاسخ‌های آزمون…':'Analyzing timestamped gameplay frames and combining them with quiz evidence…')
-  :(fa?'در حال ساخت گزارش اولیه از پاسخ‌های آزمون…':'Building the quiz-only report…');
+ $('warStatus').textContent=fa?'در حال ساخت خلاصه‌ای از پاسخ‌های آزمون؛ درصد برد محاسبه نمی‌شود…':'Building a summary of your quiz answers; no win probability will be calculated…';
  try{
   const quiz={name:$('playerName').value.trim()||'Player',answers:getQuizEvidence(),matchup};
-  let response;
-  if(withVideo){
-   const fd=new FormData();fd.append('quiz',JSON.stringify(quiz));fd.append('language',language);fd.append('video',videoFile,videoFile.name);
-   response=await fetch(API_BASE+'/api/predict',{method:'POST',body:fd});
-  }else{
-   response=await fetch(API_BASE+'/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(quiz)});
-  }
+  const response=await fetch(API_BASE+'/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(quiz)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||('Server returned HTTP '+response.status));
-  if(data.videoAnalysis){
-   videoAnalysisResult.textContent=data.videoAnalysis;
-   videoAnalysisResult.style.whiteSpace='pre-wrap';
-   videoAnalysisResult.classList.remove('hidden');
-  }
   renderWarForecast(data.forecast||data);
-  $('warStatus').textContent=withVideo
-   ?(fa?'تحلیل ترکیبی آماده شد · ':'Combined analysis complete · ')+(data.framesAnalysed||0)+(fa?' فریم زمان‌دار بررسی شد.':' timestamped frames reviewed.')
-   :(fa?'گزارش پاسخ‌های آزمون آماده شد؛ این گزارش به‌تنهایی مهارت PvP را ثابت نمی‌کند.':'Quiz report ready; quiz answers alone do not measure PvP skill.');
+  $('warStatus').textContent=fa?'پروفایل پاسخ‌ها آماده شد؛ برای نتیجه مسابقه شواهد مستقل کافی وجود ندارد.':'Quiz profile ready; there is not enough independent evidence to estimate a match result.';
   return true;
  }catch(err){
-  $('warStatus').textContent=(fa?'پیش‌بینی انجام نشد: ':'Forecast failed: ')+err.message;
+  $('warStatus').textContent=(fa?'ساخت پروفایل انجام نشد: ':'Profile could not be built: ')+err.message;
   return false;
- }finally{buttons.forEach(b=>b.disabled=false);}
+ }finally{$('predictFromQuiz').disabled=false;}
 }
 $('predictFromQuiz').addEventListener('click',()=>requestForecast(false));
 $('predictWithVideo').addEventListener('click',()=>requestForecast(true));
