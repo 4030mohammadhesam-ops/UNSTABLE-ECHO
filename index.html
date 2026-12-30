@@ -686,6 +686,13 @@ $('clearVideo').onclick=()=>{if(videoReviewBusy)return;if(videoUrl)URL.revokeObj
 #echoNameGate .gate-error{min-height:22px;color:#ff7188;font-size:12px;margin-top:8px}
 body.echo-gated{overflow:hidden}
 .echo-sidebar-score{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:12px;border:1px solid color-mix(in srgb,var(--echo-accent,#a98bff),transparent 55%);border-radius:11px;background:color-mix(in srgb,var(--echo-accent,#a98bff),transparent 94%)}.echo-sidebar-score span{font:9px 'DM Mono';letter-spacing:.1em;color:var(--muted)}.echo-sidebar-score strong{font:700 14px 'DM Mono';color:var(--echo-accent,#a98bff)}.echo-panel{box-shadow:var(--echo-glow,0 12px 35px #0003)}#echoNeonStrength{width:100%;accent-color:var(--echo-accent,#a98bff)}body.rtl .echo-sidebar-score{direction:rtl}@media(max-width:760px){.echo-sidebar-score strong{font-size:12px}}
+/* CUSTOM DISPLAY CONTROLS: persisted locally per browser */
+:root{--echo-icon-size:20px;--echo-neon-strength:.45}
+.echo-icon,.echo-nav-icon,.echo-panel-icon,.feature-icon,.nav-icon,.echo-blueprint-icon{width:var(--echo-icon-size);height:var(--echo-icon-size);font-size:var(--echo-icon-size)}
+.echo-swatch{position:relative;min-width:34px;min-height:34px;border:2px solid #ffffff24;border-radius:10px;cursor:pointer}
+.echo-swatch[aria-pressed="true"]{outline:2px solid var(--echo-accent,#a98bff);outline-offset:3px;box-shadow:0 0 14px color-mix(in srgb,var(--echo-accent,#a98bff),transparent 35%)}
+.echo-premium-color input[type="color"]{width:48px;height:36px;padding:3px;border:1px solid #ffffff30;border-radius:8px;background:#111827;cursor:pointer}
+.echo-settings-reset{margin-top:10px;padding:8px 11px;border:1px solid #ffffff25;border-radius:9px;background:#ffffff0a;color:var(--text);font:inherit;font-size:11px;cursor:pointer}
 </style>
 <section class="section echo-community-section" id="community">
  <div class="section-head"><div><div class="eyebrow">07 / GLOBAL COMMUNITY</div><h2 data-en="Your place in the signal." data-fa="جایگاه تو در سیگنال." data-es="Tu lugar en la señal." data-fr="Ta place dans le signal." data-de="Dein Platz im Signal.">Your place in the signal.</h2></div><p data-en="Compare arcade records, build your rank and share ideas. Public profiles never expose private connection details." data-fa="رکوردها را مقایسه کن، رتبه بگیر و دیدگاهت را به اشتراک بگذار. اطلاعات خصوصی اتصال نمایش داده نمی‌شود." data-es="Compara récords, sube de rango y comparte ideas. Los perfiles públicos no muestran datos privados." data-fr="Compare les records, monte en rang et partage tes idées. Les profils publics n’exposent aucune donnée privée." data-de="Vergleiche Rekorde, steige im Rang auf und teile Ideen. Öffentliche Profile zeigen keine privaten Verbindungsdaten.">Compare arcade records, build your rank and share ideas. Public profiles never expose private connection details.</p></div>
@@ -726,6 +733,7 @@ body.echo-gated{overflow:hidden}
    <div class="echo-palette"><button type="button" class="echo-swatch" data-color="#c8ff55" aria-label="Signal lime"></button><button type="button" class="echo-swatch" data-color="#5de4f2" aria-label="Signal cyan"></button><button type="button" class="echo-swatch" data-color="#ff5d9e" aria-label="Signal pink"></button><button type="button" class="echo-swatch" data-color="#a98bff" aria-label="Signal violet"></button></div>
    <div class="echo-premium-color"><label for="echoCustomColor" data-en="Custom neon colour" data-fa="رنگ نئون دلخواه" data-es="Color neón personalizado" data-fr="Couleur néon personnalisée" data-de="Eigene Neonfarbe">Custom neon colour</label><input id="echoCustomColor" type="color" value="#c8ff55"><small id="echoPremiumHint">Custom colour is available to everyone.</small></div>
    <div class="echo-setting-row"><label for="echoNeonStrength" data-en="Neon intensity" data-fa="شدت نور نئون" data-es="Intensidad neón" data-fr="Intensité néon" data-de="Neonintensität">Neon intensity</label><output id="echoNeonStrengthValue">45%</output></div><input id="echoNeonStrength" type="range" min="0" max="100" step="1" value="45">
+   <button id="echoSettingsReset" class="echo-settings-reset" type="button" data-en="Reset display settings" data-fa="بازنشانی تنظیمات نمایش" data-es="Restablecer ajustes" data-fr="Réinitialiser les réglages" data-de="Anzeige zurücksetzen">Reset display settings</button>
   </aside>
  </div>
  <article class="echo-panel echo-comments-panel">
@@ -762,6 +770,52 @@ body.echo-gated{overflow:hidden}
   <div class="gate-error" id="echoGateError" aria-live="polite"></div>
  </div>
 </div>
+<script>
+(()=> {
+ const root=document.documentElement;
+ const iconInput=document.getElementById('echoIconSize');
+ const colorInput=document.getElementById('echoCustomColor');
+ const strengthInput=document.getElementById('echoNeonStrength');
+ const iconOutput=document.getElementById('echoIconSizeValue');
+ const strengthOutput=document.getElementById('echoNeonStrengthValue');
+ const resetButton=document.getElementById('echoSettingsReset');
+ const swatches=[...document.querySelectorAll('.echo-swatch[data-color]')];
+ if(!iconInput||!colorInput||!strengthInput)return;
+ const key='unstableEchoDisplaySettingsV1';
+ const defaults={iconSize:20,color:'#a98bff',strength:45};
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ const validColor=value=>/^#[0-9a-f]{6}$/i.test(String(value||''));
+ const read=()=>{
+  try{const parsed=JSON.parse(localStorage.getItem(key)||'{}');return{
+   iconSize:clamp(Number(parsed.iconSize)||defaults.iconSize,14,30),
+   color:validColor(parsed.color)?parsed.color:defaults.color,
+   strength:clamp(Number.isFinite(Number(parsed.strength))?Number(parsed.strength):defaults.strength,0,100)
+  }}catch{return {...defaults}}
+ };
+ let settings=read();
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(settings))}catch(error){console.warn('Display settings could not be saved:',error)}};
+ const apply=()=>{
+  const strength=settings.strength/100;
+  const transparency=Math.round(100-strength*72);
+  root.style.setProperty('--echo-icon-size',settings.iconSize+'px');
+  root.style.setProperty('--echo-accent',settings.color);
+  root.style.setProperty('--accent',settings.color);
+  root.style.setProperty('--echo-neon-strength',String(strength));
+  root.style.setProperty('--echo-glow','0 12px 35px color-mix(in srgb, '+settings.color+', transparent '+transparency+'%)');
+  root.style.setProperty('--glow','0 18px 60px color-mix(in srgb, '+settings.color+', transparent '+transparency+'%)');
+  iconInput.value=String(settings.iconSize);colorInput.value=settings.color;strengthInput.value=String(settings.strength);
+  if(iconOutput)iconOutput.textContent=settings.iconSize+' px';
+  if(strengthOutput)strengthOutput.textContent=settings.strength+'%';
+  swatches.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color.toLowerCase()===settings.color.toLowerCase())));
+ };
+ iconInput.addEventListener('input',()=>{settings.iconSize=clamp(Number(iconInput.value)||20,14,30);apply();save()});
+ colorInput.addEventListener('input',()=>{if(!validColor(colorInput.value))return;settings.color=colorInput.value.toLowerCase();apply();save()});
+ strengthInput.addEventListener('input',()=>{settings.strength=clamp(Number(strengthInput.value)||0,0,100);apply();save()});
+ swatches.forEach(button=>button.addEventListener('click',()=>{const color=button.dataset.color;if(!validColor(color))return;settings.color=color.toLowerCase();apply();save()}));
+ resetButton?.addEventListener('click',()=>{settings={...defaults};apply();save()});
+ apply();
+})();
+</script>
 <script>
 (()=>{
  const API=typeof API_BASE==='string'?API_BASE:'https://unstable-echo-api.onrender.com';
