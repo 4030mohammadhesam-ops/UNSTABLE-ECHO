@@ -6,7 +6,7 @@ const number=value=>new Intl.NumberFormat().format(Math.max(0,Math.floor(Number(
 let visitorId='',profile=null,presenceTimer=null,initialized=false;
 const palette=['#c8ff55','#5de4f2','#ff5d9e','#a98bff'];
 function request(path,options={}){
- return fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}})
+ return fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(window.echoAccessToken?{Authorization:'Bearer '+window.echoAccessToken}:{}),...(options.headers||{})}})
   .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed.');return data});
 }
 function formatTime(seconds){

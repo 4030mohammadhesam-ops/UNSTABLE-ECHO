@@ -63,6 +63,8 @@ assert.ok(
     assert.equal(registered.response.status, 200);
     assert.ok(typeof registered.data.accessToken === 'string' && registered.data.accessToken.length >= 32);
     const visitorAuth = { Authorization: 'Bearer ' + registered.data.accessToken };
+    const initialProfile = await call('/api/community/profile/' + visitorId);
+    assert.equal(initialProfile.data.score, 0, 'registration must not accept a client-reported initial score');
     const catalog = await call('/api/shop/catalog');
     assert.equal(catalog.response.status, 200);
     assert.equal(catalog.data.items.length, 12);
@@ -101,28 +103,42 @@ assert.ok(
         body: JSON.stringify({ visitorId: item.id, name: item.expected + ' Test', bestScore: item.score })
       });
       assert.equal(result.response.status, 200);
+      const rankAuth = { Authorization: 'Bearer ' + result.data.accessToken };
+      const scoreUpdate = await call('/api/visitor/score', { method: 'POST', headers: rankAuth, body: JSON.stringify({ visitorId: item.id, bestScore: item.score }) });
+      assert.equal(scoreUpdate.response.status, 200);
       const publicProfile = await call('/api/community/profile/' + item.id);
       assert.equal(publicProfile.data.rank.name, item.expected);
     }
 
-    await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
+    const presenceUnauthorized = await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
+    assert.equal(presenceUnauthorized.response.status, 401);
+    await call('/api/visitor/presence', { method: 'POST', headers: visitorAuth, body: JSON.stringify({ visitorId }) });
     await delay(1100);
-    const heartbeat = await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
+    const heartbeat = await call('/api/visitor/presence', { method: 'POST', headers: visitorAuth, body: JSON.stringify({ visitorId }) });
     assert.equal(heartbeat.response.status, 200);
     assert.ok(heartbeat.data.playtimeSeconds >= 1);
 
+    const commentUnauthorized = await call('/api/community/comments', {
+      method: 'POST', body: JSON.stringify({ visitorId, text: 'A forged comment attempt.' })
+    });
+    assert.equal(commentUnauthorized.response.status, 401);
     const sent = await call('/api/community/comments', {
-      method: 'POST',
+      method: 'POST', headers: visitorAuth,
       body: JSON.stringify({ visitorId, text: 'A helpful community note.' })
     });
     assert.equal(sent.response.status, 201);
     const publicBeforeReview = await call('/api/community/comments');
     assert.equal(publicBeforeReview.data.comments.length, 0);
     const limited = await call('/api/community/comments', {
-      method: 'POST',
+      method: 'POST', headers: visitorAuth,
       body: JSON.stringify({ visitorId, text: 'A second note too soon.' })
     });
     assert.equal(limited.response.status, 429);
+
+    const testUnauthorized = await call('/api/visitor/test', { method: 'POST', body: JSON.stringify({ visitorId, matches: [] }) });
+    assert.equal(testUnauthorized.response.status, 401);
+    const testSaved = await call('/api/visitor/test', { method: 'POST', headers: visitorAuth, body: JSON.stringify({ visitorId, matches: [{ name: 'Test Character', percent: 88 }] }) });
+    assert.equal(testSaved.response.status, 200);
 
     const login = await call('/api/admin/login', {
       method: 'POST',

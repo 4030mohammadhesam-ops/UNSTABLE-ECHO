@@ -597,7 +597,7 @@ body.echo-gated{overflow:hidden}
   };
   window.echoSaveTest=async()=>{
   if(!visitorId||!Array.isArray(lastTop))return;
-  try{await fetch(API+'/api/visitor/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId,matches:lastTop.map(x=>({name:profiles[x.i]?.[0]||'',percent:x.percent||x.score||0}))})})}
+  try{await fetch(API+'/api/visitor/test',{method:'POST',headers:{'Content-Type':'application/json',...(visitorAccessToken?{Authorization:'Bearer '+visitorAccessToken}:{})},body:JSON.stringify({visitorId,matches:lastTop.map(x=>({name:profiles[x.i]?.[0]||'',percent:x.percent||x.score||0}))})})}
   catch(error){console.warn('Could not save quiz result:',error.message)}
  };
  if(savedName){
@@ -606,7 +606,7 @@ body.echo-gated{overflow:hidden}
  }else{document.body.classList.add('echo-gated');gate.hidden=false;setTimeout(()=>gateInput.focus(),0)}
 })();
 </script>
-<script src="community.js?v=1.0.2" defer></script>
+<script src="community.js?v=1.0.3" defer></script>
 </body></html>
 
 <style>
