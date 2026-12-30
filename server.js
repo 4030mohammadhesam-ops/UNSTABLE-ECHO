@@ -191,7 +191,7 @@ function bearerToken(req) {
 function safeVisitor(visitor) {
   return {
     id: visitor.id, name: visitor.name, createdAt: visitor.createdAt, lastSeen: visitor.lastSeen,
-    visits: visitor.visits, ip: visitor.ip || '', banned: Boolean(visitor.banned), score: Number(visitor.score || 0),
+    visits: visitor.visits, ip: visitor.ip || '', banned: Boolean(visitor.banned), nameChangesUsed: Math.max(0, Math.min(2, Math.floor(Number(visitor.nameChangesUsed) || 0))), nameChangesRemaining: Math.max(0, 2 - Math.max(0, Math.min(2, Math.floor(Number(visitor.nameChangesUsed) || 0)))), score: Number(visitor.score || 0),
     skin: visitor.skin || '', tests: Array.isArray(visitor.tests) ? visitor.tests.slice(-10) : [],
     playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
     walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)),
@@ -210,7 +210,12 @@ app.post('/api/visitor/register', async (req, res) => {
   const now = new Date().toISOString();
   let visitor = siteData.visitors[id];
   if (visitor?.banned) return res.status(403).json({ banned: true, error: 'Access to this site has been restricted by the administrator.' });
-  if (!visitor) visitor = siteData.visitors[id] = { id, name, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [], walletPoints: 0, ownedShopItems: [], walletTransactions: [] };
+  if (!visitor) visitor = siteData.visitors[id] = { id, name, nameChangesUsed: 0, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [], walletPoints: 0, ownedShopItems: [], walletTransactions: [] };
+  visitor.nameChangesUsed = Math.max(0, Math.min(2, Math.floor(Number(visitor.nameChangesUsed) || 0)));
+  if (visitor.name && visitor.name !== name) {
+    if (visitor.nameChangesUsed >= 2) return res.status(409).json({ error: 'You have used both allowed name changes. Your name can no longer be changed.', nameChangesUsed: 2, nameChangesRemaining: 0 });
+    visitor.nameChangesUsed += 1;
+  }
   let issuedAccessToken = '';
   if (visitor.accessTokenHash) {
     if (!verifyVisitorToken(visitor, req.body?.accessToken)) return res.status(401).json({ error: 'This visitor profile requires its saved access token. Restore the original browser data or contact the site administrator.' });
@@ -227,7 +232,7 @@ app.post('/api/visitor/register', async (req, res) => {
   visitor.lastSeen = now;
   visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
   if (!await saveSiteData(res)) return;
-  const payload = { ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } };
+  const payload = { ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin, nameChangesUsed: visitor.nameChangesUsed, nameChangesRemaining: Math.max(0, 2 - visitor.nameChangesUsed) } };
   if (issuedAccessToken) payload.accessToken = issuedAccessToken;
   return res.json(payload);
 });
