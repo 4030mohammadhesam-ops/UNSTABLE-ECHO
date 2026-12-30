@@ -76,6 +76,10 @@ assert.ok(
     assert.equal('apiKey' in aiStatus.data, false);
     const missingVideo = await call('/api/analyze', { method: 'POST' });
     assert.equal(missingVideo.response.status, 400);
+    const matchupVideo = new FormData();
+    matchupVideo.append('video', new Blob(['test clip'], { type: 'video/mp4' }), 'sample.mp4');
+    const blockedMatchupVideo = await fetch(base + '/api/predict', { method: 'POST', body: matchupVideo });
+    assert.equal(blockedMatchupVideo.status, 410);
     const registered = await call('/api/visitor/register', {
       method: 'POST',
       body: JSON.stringify({ visitorId, name: 'ECHO Test', bestScore: 450000 })
