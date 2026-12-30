@@ -344,10 +344,13 @@ app.post('/api/visitor/presence', async (req, res) => {
 });
 
 app.get('/api/community/leaderboard', (_req, res) => {
+  const rankOrder = new Map(RANKS.map((rank, index) => [rank.id, index]));
   const players = Object.values(siteData.visitors)
-    .filter(visitor => !visitor.banned && (Number(visitor.score) > 0 || Number(visitor.playtimeSeconds) > 0))
-    .sort((a, b) => Number(b.score || 0) - Number(a.score || 0) || Number(b.playtimeSeconds || 0) - Number(a.playtimeSeconds || 0))
-    .slice(0, 100)
+    .filter(visitor => !visitor.banned)
+    .sort((a, b) => {
+      const rankDifference = (rankOrder.get(rankForVisitor(b).id) ?? 0) - (rankOrder.get(rankForVisitor(a).id) ?? 0);
+      return rankDifference || Number(b.score || 0) - Number(a.score || 0) || Number(b.playtimeSeconds || 0) - Number(a.playtimeSeconds || 0);
+    })
     .map((visitor, index) => ({
       position: index + 1,
       name: String(visitor.name || 'Player').slice(0, 24),
@@ -509,7 +512,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, async (req, res) => {
   else if (action === 'unban') visitor.banned = false;
   else if (action === 'score') {
     const delta = Number(req.body?.amount);
-    if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000) return res.status(400).json({ error: 'Score change must be between -1,000,000 and 1,000,000.' });
+    if (!Number.isFinite(delta) || Math.abs(delta) > 1_000_000_000) return res.status(400).json({ error: 'Score change must be between -1,000,000,000 and 1,000,000,000.' });
     visitor.score = Math.max(0, Math.min(1_000_000_000, Number(visitor.score || 0) + Math.trunc(delta)));
   } else if (action === 'wallet') {
     if (!WALLET_STORAGE_READY) return res.status(503).json({ error: 'Wallet adjustments are paused until durable storage is configured.', code: 'WALLET_STORAGE_NOT_DURABLE' });
