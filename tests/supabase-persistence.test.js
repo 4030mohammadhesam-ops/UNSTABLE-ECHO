@@ -11,7 +11,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const raw = Buffer.concat(chunks).toString();
-    if (req.headers.apikey !== secret || req.headers.authorization !== 'Bearer ' + secret) {
+    if (req.headers.apikey !== secret || req.headers.authorization) {
       res.writeHead(401).end('unauthorized');
       return;
     }
