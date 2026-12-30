@@ -82,6 +82,13 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
     });
     assert.equal(registered.response.status, 200);
     assert.ok(registered.data.accessToken);
+    assert.equal(stored.payload.visitors.supabase_test_user_0001.score, 0, 'registration must not trust a client-reported score');
+    const visitorAuth = { Authorization: 'Bearer ' + registered.data.accessToken };
+    const scoreSaved = await first.call('/api/visitor/score', {
+      method: 'POST', headers: visitorAuth,
+      body: JSON.stringify({ visitorId: 'supabase_test_user_0001', bestScore: 456789 })
+    });
+    assert.equal(scoreSaved.response.status, 200);
     assert.equal(stored.payload.visitors.supabase_test_user_0001.score, 456789);
     first.child.kill('SIGTERM');
     await delay(250);
