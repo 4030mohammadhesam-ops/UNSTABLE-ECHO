@@ -48,6 +48,10 @@ The ECHO Market catalog now includes 20 Sponge v2 schematic builds in total. The
 
 All 15 expansion payloads are Sponge v2 NBT schematics marked with Minecraft Java 1.21.11 DataVersion 4671. The block palette uses identifiers available in the 1.21 series. Check the target server's WorldEdit block mappings before pasting. Keep a backup of the world before placing large builds.
 
+## Updated community schematic names
+
+Two event-focused builds use non-combat themes: **Nether Transit Hub** is a portal sanctuary, and **Echo Community Event Plaza** is a public gathering space. Their downloads are still Sponge v2 `.schem` files.
+
 ## Vanilla function files (.mcfunction)
 
 These are small starter scripts, not schematic files:
