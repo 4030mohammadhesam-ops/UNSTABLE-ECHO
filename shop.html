@@ -26,6 +26,33 @@ body[dir="rtl"]{font-family:Vazirmatn,Inter,sans-serif}body[dir="rtl"] .wallet-b
 /* ECHO Market 3D skin viewer and downloadable PNG textures */
 .skin-modal{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:18px;background:#05070bdc;backdrop-filter:blur(10px)}.skin-modal.open{display:grid}.skin-modal-panel{width:min(760px,100%);max-height:min(90vh,760px);overflow:auto;border:2px solid #6c5231;background:linear-gradient(180deg,#486b32 0 12px,#30271e 12px 100%);box-shadow:0 12px 0 #16130e,0 28px 80px #000b;padding:18px}.skin-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#f0f5e8}.skin-modal-head h2{margin:0;font-size:19px}.skin-modal-close{border:1px solid #9a805d;background:#211e19;color:#fff;padding:8px 12px;cursor:pointer}.skin-modal-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);gap:16px;margin-top:14px}.skin-view-stage{min-height:420px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#42653b,#182218 68%);border:2px solid #806342}.skin-view-stage canvas{max-width:100%;touch-action:pan-y}.skin-modal-info{align-self:center;color:#e8dfcd}.skin-modal-info p{color:#c6b99f;font-size:12px;line-height:1.8}.skin-modal-info a,.skin-preview-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #a1c875;background:#263d22;color:#eaffd8;padding:9px 11px;font:800 9px 'DM Mono';letter-spacing:.07em;cursor:pointer}.skin-preview-btn{margin-top:8px}.skin-modal-info a{margin-top:8px}.skin-png-note{font-size:9px!important;color:#b8c5a5!important}.skin-preview-btn:focus-visible,.skin-modal-close:focus-visible{outline:2px solid #d5ef9a;outline-offset:3px}.schematic-symbol{background:linear-gradient(135deg,#28482a,#473626 52%,#202e1c)}.schematic-symbol strong{color:#d7f0a3}.item:has(.schematic-symbol){border-color:#594a35}.item:has(.schematic-symbol) .product-symbol{min-height:165px}.item:has(.schematic-symbol) .product-symbol:before{content:"";position:absolute;inset:18px;border:1px solid #a5c77a55;background:linear-gradient(90deg,transparent 49%,#b4d58c33 50%,transparent 51%),linear-gradient(transparent 49%,#b4d58c33 50%,transparent 51%);background-size:18px 18px;transform:perspective(220px) rotateX(12deg)}.item:has(.schematic-symbol) .product-symbol strong{position:relative;z-index:1;text-shadow:2px 2px #1a2514,0 0 20px #c8ff5555}.item:has(.schematic-symbol) .item-format{border-color:#718d4a;color:#c7e4a5}
 @media(max-width:620px){.skin-modal-content{grid-template-columns:1fr}.skin-view-stage{min-height:340px}.skin-modal-panel{padding:12px}.skin-modal-head h2{font-size:16px}}
+
+.rank-emblem-sprite{display:block;width:100%;height:100%;background-image:url("assets/rank-emblems.svg");background-repeat:no-repeat;background-size:400% 200%;background-position:0 0}
+.rank-art-iron{background-position:0 0}.rank-art-bronze{background-position:33.333% 0}.rank-art-silver{background-position:66.666% 0}.rank-art-gold{background-position:100% 0}
+.rank-art-platinum{background-position:0 100%}.rank-art-diamond{background-position:33.333% 100%}.rank-art-champion{background-position:66.666% 100%}.rank-art-premium{background-position:100% 100%}
+.rank-product-visual{height:148px;margin:13px 0;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #ffffff16;border-radius:11px;background:radial-gradient(circle at center,#35415b,#101827 72%)}
+.rank-product-visual:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff14;border-radius:9px;pointer-events:none}
+.rank-product-art{width:132px;height:132px;filter:drop-shadow(0 8px 14px #0009)}
+.rank-product-visual small{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;color:#b9c8dc;font:8px 'DM Mono';letter-spacing:.12em;z-index:2}
+.rank-perks{display:grid;gap:6px;list-style:none;padding:0;margin:10px 0 0;color:#b5c3d8;font-size:10px;line-height:1.6}
+.rank-perks li{position:relative;padding-left:14px}
+.rank-perks li:before{content:"✦";position:absolute;left:0;color:var(--lime);font-size:9px}
+body[dir="rtl"] .rank-perks li{padding-left:0;padding-right:14px}
+body[dir="rtl"] .rank-perks li:before{left:auto;right:0}
+.rank-perks-dashboard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin:0 0 34px;padding:18px 20px;border:1px solid #7462a455;border-radius:16px;background:radial-gradient(circle at 88% 0,#a98bff14,transparent 45%),linear-gradient(115deg,#171d31,#111725)}
+.rank-perks-dashboard h2{margin:5px 0;font-size:22px}
+.rank-perks-dashboard p{margin:0;color:var(--muted);font-size:11px;line-height:1.75}
+.rank-active-identity{display:flex;align-items:center;gap:14px;min-width:0}
+.rank-active-identity .rank-emblem-sprite{width:92px;height:92px;flex:0 0 92px;filter:drop-shadow(0 7px 16px #0009)}
+.rank-active-features{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.rank-active-features span{padding:6px 9px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff07;color:#d6dfed;font-size:10px}
+.rank-daily-claim{display:flex;align-items:center;gap:13px;padding-left:18px;border-left:1px solid #ffffff18}
+.rank-daily-claim b{display:block;color:var(--lime);font:800 22px 'DM Mono'}
+.rank-daily-claim small{display:block;color:var(--muted);font:8px 'DM Mono';letter-spacing:.1em;margin-top:3px}
+.rank-daily-claim .buy{min-width:142px}
+.rank-daily-claim .buy:disabled{opacity:.7}
+@media(max-width:650px){.rank-perks-dashboard{grid-template-columns:1fr;gap:13px;padding:15px}.rank-active-identity .rank-emblem-sprite{width:72px;height:72px;flex-basis:72px}.rank-daily-claim{border-left:0;border-top:1px solid #ffffff18;padding:12px 0 0;justify-content:space-between}.rank-daily-claim .buy{min-width:0}}
+
 </style>
 </head>
 <body>
@@ -41,6 +68,19 @@ body[dir="rtl"]{font-family:Vazirmatn,Inter,sans-serif}body[dir="rtl"] .wallet-b
 <section class="wallet" aria-live="polite">
   <div><div class="wallet-label" data-en="SIGNED-IN PLAYER" data-fa="بازیکن واردشده">SIGNED-IN PLAYER</div><div class="wallet-name" id="playerName">Loading profile…</div></div>
   <div class="wallet-balance"><b id="balance">—</b><small>ECHO POINTS</small></div>
+</section>
+<section class="rank-perks-dashboard" id="rankPerksDashboard" aria-live="polite">
+  <div>
+    <div class="rank-active-identity">
+      <span id="activeRankArtwork" class="rank-emblem-sprite rank-art-iron" aria-hidden="true"></span>
+      <div><div class="eyebrow" data-en="YOUR ACTIVE ECHO RANK" data-fa="رنک فعال اکو">YOUR ACTIVE ECHO RANK</div><h2 id="activeRankName">Loading rank…</h2><p id="activeRankSummary">Your rank unlocks profile styling and daily ECHO POINTS.</p></div>
+    </div>
+    <div class="rank-active-features" id="activeRankFeatures"></div>
+  </div>
+  <div class="rank-daily-claim">
+    <div><b id="dailyBonusAmount">—</b><small id="dailyBonusLabel">DAILY ECHO POINTS</small></div>
+    <button type="button" class="buy" id="claimDailyBonus">CLAIM DAILY BONUS</button>
+  </div>
 </section>
 <section>
   <div class="section-head"><div><div class="eyebrow" data-en="THE ECHO CATALOG" data-fa="کاتالوگ اِکو">THE ECHO CATALOG</div><h2 data-en="Skins, ranks & builds" data-fa="اسکین، رنک و سازه‌ها">Skins, ranks & builds</h2></div><p data-en="Every price is validated by the server. Your arcade record, rank and spendable ECHO POINTS remain separate. Owned downloads stay available in your account." data-fa="قیمت‌ها در سرور بررسی می‌شوند. رکورد بازی، رنک و امتیاز قابل‌خرج ECHO از هم جدا هستند. فایل آیتم‌های خریداری‌شده در حساب تو باقی می‌ماند.">Every price is validated by the server. Your arcade record, rank and spendable ECHO POINTS remain separate. Owned downloads stay available in your account.</p></div>
@@ -83,7 +123,58 @@ const fmt=value=>Math.max(0,Math.floor(Number(value)||0)).toLocaleString(languag
 function status(message,kind=''){ $('status').textContent=message;$('status').className='status '+kind; }
 function request(path,options={}){return fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(accessToken?{Authorization:'Bearer '+accessToken}:{}),...(options.headers||{})}}).then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed ('+response.status+').');return data;});}
 function translate(lang){language=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';$('languageToggle').textContent=lang==='fa'?'English':'فارسی';document.querySelectorAll('[data-en][data-fa]').forEach(node=>{node.innerHTML=node.dataset[lang]});renderCatalog();renderWallet();renderTransactions();}
-function renderWallet(){ $('playerName').textContent=savedName|| (language==='fa'?'بازیکن مهمان':'Guest player'); $('balance').textContent=wallet?fmt(wallet.walletPoints):'—'; }
+function renderWallet(){
+ $('playerName').textContent=savedName|| (language==='fa'?'بازیکن مهمان':'Guest player');
+ $('balance').textContent=wallet?fmt(wallet.walletPoints):'—';
+ renderActiveRank();
+}
+function renderActiveRank(){
+ const rank=wallet?.rank||null,rankId=rank?.id||'unranked',fa=language==='fa';
+ const art=$('activeRankArtwork'),name=$('activeRankName'),summary=$('activeRankSummary');
+ const features=$('activeRankFeatures'),amount=$('dailyBonusAmount'),dailyLabel=$('dailyBonusLabel'),button=$('claimDailyBonus');
+ if(!rank){
+  name.textContent=fa?'برای مشاهده رنک وارد شو':'Sign in to view your rank';
+  summary.textContent=fa?'بعد از ورود، امکانات و پاداش روزانه رنک تو نمایش داده می‌شود.':'Your unlocked rank perks and daily reward will appear here after sign-in.';
+  art.hidden=true;amount.textContent='—';features.replaceChildren();button.disabled=true;button.textContent=fa?'ابتدا وارد شو':'SIGN IN FIRST';return;
+ }
+ art.hidden=rankId==='unranked';
+ art.className='rank-emblem-sprite rank-art-'+(/^(iron|bronze|silver|gold|platinum|diamond|champion|premium)$/.test(rankId)?rankId:'iron');
+ name.textContent=rank.name;
+ summary.textContent=fa?(rank.titleFa||'رنک فعال حساب تو'):(rank.title||'Your active ECHO rank');
+ const daily=wallet?.dailyBonus||{amount:0,claimedToday:false,rankName:''};
+ const dailyAmount=Math.max(0,Number(daily.amount)||0);
+ amount.textContent=dailyAmount?fmt(dailyAmount):'0';
+ dailyLabel.textContent=dailyAmount?(fa?'پاداش روزانه · '+daily.rankName:'DAILY BONUS · '+String(daily.rankName||'RANK').toUpperCase()):(fa?'خرید رنک برای پاداش روزانه':'BUY A RANK TO UNLOCK DAILY BONUS');
+ features.replaceChildren();
+ let lines=rankId==='unranked'
+  ?(fa?['برای فعال شدن امکانات، یک رنک از فروشگاه بخر.','رنک رکورد و رنک خریداری‌شده جداگانه مدیریت می‌شوند.']:['Purchase a rank upgrade to activate its perks.','Your score rank and purchased rank entitlement are tracked separately.'])
+  :(fa?(rank.featuresFa||[]):(rank.features||[]));
+ if(!dailyAmount){
+  lines=lines.filter(line=>!/daily|روزانه|۱۰۰|۱۵۰|۲۵۰|۴۰۰|۶۵۰|۹۰۰|۱٬۳۰۰|۱٬۸۰۰/i.test(line));
+  lines.push(fa?'پاداش روزانه پس از خرید یک ارتقای رنک فعال می‌شود.':'Daily ECHO POINTS unlock after purchasing a rank upgrade.');
+ } else {
+  lines=lines.filter(line=>!/daily|روزانه|۱۰۰|۱۵۰|۲۵۰|۴۰۰|۶۵۰|۹۰۰|۱٬۳۰۰|۱٬۸۰۰/i.test(line));
+  lines.push(fa?'پاداش روزانه بر اساس رنک خریداری‌شده: '+daily.rankName:'Daily reward tier: '+daily.rankName);
+ }
+ for(const line of lines){const chip=document.createElement('span');chip.textContent=line;features.append(chip);}
+ button.disabled=!visitorId||!accessToken||!wallet.walletReady||dailyAmount<=0||Boolean(daily.claimedToday);
+ button.classList.toggle('owned-btn',Boolean(daily.claimedToday));
+ button.textContent=!visitorId||!accessToken?(fa?'ابتدا وارد شو':'SIGN IN FIRST'):!wallet.walletReady?(fa?'ذخیره‌سازی غیرفعال':'STORAGE PAUSED'):dailyAmount<=0?(fa?'با خرید رنک فعال می‌شود':'BUY A RANK TO UNLOCK'):daily.claimedToday?(fa?'امروز دریافت شد':'CLAIMED TODAY'):(fa?'دریافت +'+fmt(dailyAmount):'CLAIM +'+fmt(dailyAmount));
+}
+async function claimDailyBonus(){
+ const button=$('claimDailyBonus');
+ if(!visitorId||!accessToken||button.disabled)return;
+ const old=button.textContent;button.disabled=true;button.textContent=language==='fa'?'در حال دریافت…':'CLAIMING…';
+ try{
+  await request('/api/shop/daily-bonus',{method:'POST',body:JSON.stringify({visitorId})});
+  wallet=await request('/api/visitor/wallet/'+encodeURIComponent(visitorId));
+  renderWallet();renderCatalog();renderTransactions();
+  status(language==='fa'?'پاداش روزانه با موفقیت به کیف پول اضافه شد.':'Daily rank reward added to your ECHO wallet.','success');
+ }catch(error){
+  try{wallet=await request('/api/visitor/wallet/'+encodeURIComponent(visitorId));renderWallet();renderCatalog();renderTransactions();}catch{}
+  status(error.message,'error');button.disabled=false;button.textContent=old;
+ }
+}
 function setCategory(category){activeCategory=category;document.querySelectorAll('.shop-filter').forEach(button=>button.classList.toggle('active',button.dataset.category===category));renderCatalog();}
 function skinTextureUrl(item){return 'https://mc-heads.net/skin/'+encodeURIComponent(item.skinUsername||item.name);}
 let activeSkinViewer=null,activeSkinItem=null;
@@ -120,9 +211,15 @@ function createProductVisual(item){
  if(type==='skin'){
   const wrap=document.createElement('div');wrap.className='portrait';const image=document.createElement('img');image.loading='lazy';image.alt=item.name+' Minecraft skin preview';image.src='https://mc-heads.net/avatar/'+encodeURIComponent(item.skinUsername||item.name)+'/112';image.onerror=()=>{image.alt='Skin preview unavailable'};wrap.append(image);return wrap;
  }
- const visual=document.createElement('div');visual.className='product-symbol '+(type==='rank'?'rank-symbol':'schematic-symbol');
- const icon=document.createElement('strong');icon.textContent=type==='rank'?'✦':'▦';
- const label=document.createElement('small');label.textContent=type==='rank'?(language==='fa'?'ارتقای دائمی رنک':'PERMANENT RANK UPGRADE'):(item.dimensions||'BUILD BLUEPRINT');
+ if(type==='rank'){
+  const visual=document.createElement('div');visual.className='rank-product-visual';
+  const art=document.createElement('span');art.className='rank-emblem-sprite rank-product-art rank-art-'+item.rankId;
+  const label=document.createElement('small');label.textContent=language==='fa'?'نشان اختصاصی رنک':'EXCLUSIVE RANK EMBLEM';
+  visual.append(art,label);return visual;
+ }
+ const visual=document.createElement('div');visual.className='product-symbol schematic-symbol';
+ const icon=document.createElement('strong');icon.textContent='▦';
+ const label=document.createElement('small');label.textContent=item.dimensions||'BUILD BLUEPRINT';
  visual.append(icon,label);return visual;
 }
 async function downloadSchematic(item,link){
@@ -145,9 +242,11 @@ function renderCatalog(){
  if(!visible.length){const empty=document.createElement('div');empty.className='notice market-empty';empty.textContent=language==='fa'?'در این دسته هنوز آیتمی وجود ندارد.':'No items are available in this category yet.';root.append(empty);return}
  const owned=new Set((wallet?.ownedItems||[]).map(item=>item.id));
  const currentRankLevel=Number(wallet?.rank?.level||0);
+ const purchasedRankLevel=Number(catalog.find(entry=>entry.type==='rank'&&entry.rankId===wallet?.purchasedRank)?.rankLevel||0);
  for(const item of visible){
   const type=item.type||'skin',isOwned=owned.has(item.id),storageReady=wallet?.walletReady===true;
-  const rankAlreadyReached=type==='rank'&&currentRankLevel>=Number(item.rankLevel||99);
+  const entitlementLevel=wallet?.rank?.manual?currentRankLevel:purchasedRankLevel;
+  const rankAlreadyReached=type==='rank'&&entitlementLevel>=Number(item.rankLevel||99);
   const enough=Number(wallet?.walletPoints||0)>=Number(item.price||0);
   const card=document.createElement('article');card.className='item'+(isOwned?' owned':'');
   const top=document.createElement('div');top.className='item-top';
@@ -173,6 +272,12 @@ function renderCatalog(){
   if(isOwned&&type==='rank'&&wallet?.rank?.id===item.rankId){const active=document.createElement('span');active.className='owned-tag';active.textContent=language==='fa'?'رنک فعال':'ACTIVE RANK';controls.append(active)}
   bottom.append(price,controls);
   card.append(top,visual,name,medal,description);
+  if(type==='rank'){
+   const perks=document.createElement('ul');perks.className='rank-perks';
+   const lines=language==='fa'?(item.featuresFa||[]):(item.features||[]);
+   for(const line of lines){const li=document.createElement('li');li.textContent=line;perks.append(li);}
+   card.append(perks);
+  }
   if(item.format||item.dimensions){const format=document.createElement('div');format.className='item-format';format.textContent=[item.format,item.dimensions].filter(Boolean).join(' · ');card.append(format)}
   card.append(bottom);root.append(card);
  }
@@ -210,6 +315,7 @@ async function purchase(item,button){
 }
 document.querySelectorAll('.shop-filter').forEach(button=>button.addEventListener('click',()=>setCategory(button.dataset.category)));
 $('skinPreviewClose').addEventListener('click',closeSkinPreview);
+$('claimDailyBonus').addEventListener('click',claimDailyBonus);
 $('skinPngDownload').addEventListener('click',event=>{event.preventDefault();if(activeSkinItem)downloadSkinPng(activeSkinItem,$('skinPngDownload'))});
 $('skinPreviewModal').addEventListener('click',event=>{if(event.target===$('skinPreviewModal'))closeSkinPreview()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSkinPreview()});
