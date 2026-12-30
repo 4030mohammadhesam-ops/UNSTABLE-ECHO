@@ -205,7 +205,6 @@ function safeVisitor(visitor) {
 app.post('/api/visitor/register', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 24) : '';
-  const reportedScore = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(req.body?.bestScore) || 0)));
   const ip = String(req.ip || req.socket.remoteAddress || 'unknown').slice(0, 64);
   if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id) || !name) return res.status(400).json({ error: 'A valid visitor ID and name are required.' });
   const now = new Date().toISOString();
@@ -223,7 +222,7 @@ app.post('/api/visitor/register', async (req, res) => {
   visitor.ownedShopItems = Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : [];
   visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions.slice(-100) : [];
   visitor.name = name;
-  visitor.score = Math.max(Number(visitor.score || 0), reportedScore);
+  visitor.score = Math.max(0, Math.floor(Number(visitor.score) || 0));
   visitor.ip = ip;
   visitor.lastSeen = now;
   visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
@@ -298,6 +297,7 @@ app.post('/api/visitor/test', async (req, res) => {
   const visitor = siteData.visitors[id];
   if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
   if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const matches = Array.isArray(req.body?.matches) ? req.body.matches.slice(0, 3).map(item => ({
     name: String(item?.name || '').slice(0, 60), percent: Math.max(0, Math.min(100, Number(item?.percent) || 0))
   })) : [];
@@ -315,6 +315,7 @@ app.post('/api/visitor/presence', async (req, res) => {
   const visitor = siteData.visitors[id];
   if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id) || !visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
   if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const now = Date.now();
   const previous = presenceSessions.get(id);
   if (previous && now > previous && now - previous <= 90_000) {
@@ -370,6 +371,7 @@ app.post('/api/community/comments', async (req, res) => {
   const visitor = siteData.visitors[id];
   const bodyText = typeof req.body?.text === 'string' ? req.body.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 600) : '';
   if (!visitor || visitor.banned) return res.status(403).json({ error: 'Register an active visitor account before commenting.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   if (bodyText.length < 3) return res.status(400).json({ error: 'Comment must contain at least 3 characters.' });
   const now = Date.now();
   if (visitor.lastCommentAt && now - Date.parse(visitor.lastCommentAt) < 60_000) {
@@ -423,8 +425,10 @@ app.post('/api/admin/backup/restore', adminAuth, async (req, res) => {
       (incoming.reports !== undefined && !Array.isArray(incoming.reports))) {
     return res.status(400).json({ error: 'Invalid ECHO backup file.' });
   }
-  if (Object.keys(incoming.visitors).length > 100_000 || incoming.comments.length > 2_000 ||
-      incoming.audit.length > 500 || incoming.reports.length > 180) {
+  if (Object.keys(incoming.visitors).length > 100_000 ||
+      (Array.isArray(incoming.comments) && incoming.comments.length > 2_000) ||
+      (Array.isArray(incoming.audit) && incoming.audit.length > 500) ||
+      (Array.isArray(incoming.reports) && incoming.reports.length > 180)) {
     return res.status(413).json({ error: 'Backup exceeds the supported data limits.' });
   }
   siteData = {
