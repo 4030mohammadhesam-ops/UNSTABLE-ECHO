@@ -46,7 +46,7 @@ The ECHO Market catalog now includes 20 Sponge v2 schematic builds in total. The
 | Unstable Frontier Outpost | 31 × 15 × 31 | Frontier base |
 | Echo Ancient Archive | 33 × 20 × 31 | Ancient knowledge |
 
-All 15 expansion payloads are Sponge v2 NBT schematics using Java 1.21-era block identifiers. Check the target server's WorldEdit block mappings before pasting. Keep a backup of the world before placing large builds.
+All 15 expansion payloads are Sponge v2 NBT schematics marked with Minecraft Java 1.21.11 DataVersion 4671. The block palette uses identifiers available in the 1.21 series. Check the target server's WorldEdit block mappings before pasting. Keep a backup of the world before placing large builds.
 
 ## Vanilla function files (.mcfunction)
 
