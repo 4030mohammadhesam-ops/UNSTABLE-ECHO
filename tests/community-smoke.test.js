@@ -9,6 +9,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frontendPath = path.join(__dirname, '..', 'index.html');
 const frontendSource = require('node:fs').readFileSync(frontendPath, 'utf8');
 const shopSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'shop.html'), 'utf8');
+const blueprintPack = JSON.parse(require('node:fs').readFileSync(path.join(__dirname, '..', 'blueprints', 'unstable-expansion-pack.json'), 'utf8'));
+const zlib = require('node:zlib');
 const adminSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const communitySource = require('node:fs').readFileSync(path.join(__dirname, '..', 'community.js'), 'utf8');
 const serverSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
@@ -22,10 +24,10 @@ assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSourc
 assert.ok(frontendSource.includes('href="index.html?view=arcade"') && frontendSource.includes('id="arcadeScorePanel"'), 'Echo Run must have a focused page with its own score and wallet panel');
 const mainNavigation = frontendSource.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
 assert.ok(frontendSource.includes('html:not(.echo-arcade-mode) #game{display:none!important}') && frontendSource.includes('data-en="ECHO HUB"'), 'the arcade must be hidden from the main page and promoted as a dedicated ECHO HUB');
-assert.ok(!mainNavigation.includes('href="shop.html"') && shopSource.includes('href="index.html?view=arcade"'), 'the market must be reached through the dedicated ECHO HUB rather than duplicated in main navigation');
+assert.ok(mainNavigation.includes('href="shop.html"') && shopSource.includes('href="index.html?view=arcade"'), 'the market must be directly reachable from the main navigation and ECHO HUB');
 assert.ok(communityCssSource.includes('.echo-leaderboard{grid-column:2;grid-row:1}') && communityCssSource.includes('.echo-profile-panel{grid-column:1;grid-row:1}'), 'desktop leaderboard must be placed in the right column');
 assert.ok(communityCssSource.includes('.echo-community-grid .echo-leaderboard,.echo-community-grid .echo-profile-panel{grid-column:1;grid-row:auto}'), 'community panels must stack on narrow screens');
-assert.ok(shopSource.includes('data-category="rank"') && shopSource.includes('data-category="schematic"') && shopSource.includes('DOWNLOAD .SCHEM'), 'market must offer ranks and downloadable schematics');
+assert.ok(shopSource.includes('data-category="rank"') && shopSource.includes('data-category="schematic"') && shopSource.includes('DOWNLOAD .SCHEM') && shopSource.includes('3D PREVIEW') && shopSource.includes('DOWNLOAD SKIN PNG'), 'market must offer ranks, downloadable schematics, 3D skins and PNG textures');
 
 assert.ok(frontendSource.includes('id="echoCustomColor"') && frontendSource.includes('id="echoNeonStrength"') && frontendSource.includes('id="echoSettingsReset"'), 'custom neon settings must expose colour, intensity and reset controls');
 assert.ok(frontendSource.includes('unstableEchoDisplaySettingsV1') && frontendSource.includes("addEventListener('input'") && frontendSource.includes("setProperty('--echo-accent'"), 'custom display settings must persist and apply to the page');
@@ -43,7 +45,17 @@ assert.ok(aiSource.includes('/api/ai/status') && aiSource.includes('function add
 assert.ok(frontendSource.includes('id="videoProgress"') && frontendSource.includes('uploadVideoForReview') && frontendSource.includes('video-progress-track'), 'Video Lab must expose accessible upload and processing progress');
 assert.ok(frontendSource.includes('id="echoGlobalLoader"') && frontendSource.includes('renderVideoReview(data)') && frontendSource.includes('video-report-meta'), 'site-wide network activity and the structured video report must have visible loading/result UI');
 assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
-assert.ok(shopSource.includes('mc-heads.net/download/'), 'owned skins must expose their download link');
+assert.ok(shopSource.includes('mc-heads.net/skin/') && shopSource.includes('skinview3d.SkinViewer'), 'skin previews must expose PNG textures and interactive 3D models');
+assert.equal(Object.keys(blueprintPack).length, 15, 'the expansion pack must contain fifteen additional schematic files');
+for (const [filename, encoded] of Object.entries(blueprintPack)) {
+  assert.ok(filename.endsWith('.schem'), 'schematic pack entries must use the .schem extension');
+  const schematicBytes = zlib.gunzipSync(Buffer.from(encoded, 'base64'));
+  assert.equal(schematicBytes.readUInt8(0), 10, 'schematic payload must be a gzip-compressed NBT compound');
+  const dataVersionOffset = schematicBytes.indexOf(Buffer.from('DataVersion'));
+  assert.ok(dataVersionOffset > 0 && schematicBytes.readInt32BE(dataVersionOffset + Buffer.byteLength('DataVersion')) === 4671, 'expansion schematics must target Minecraft Java 1.21.11 DataVersion 4671');
+}
+
+assert.ok(serverSource.includes("id: 'schem-echo-grand-citadel'") && serverSource.includes("id: 'schem-echo-ancient-archive'"), 'market must include the expanded Unstable schematic collection');
 assert.ok(
   frontendSource.includes('localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);'),
   'HMKING45 reward must sync its best score to the server'
@@ -111,9 +123,12 @@ assert.ok(
     assert.equal(initialProfile.data.score, 0, 'registration must not accept a client-reported initial score');
     const catalog = await call('/api/shop/catalog');
     assert.equal(catalog.response.status, 200);
-    assert.equal(catalog.data.items.length, 25);
+    assert.equal(catalog.data.items.length, 50);
     assert.equal(catalog.data.items.filter(item => item.type === 'rank').length, 8);
-    assert.equal(catalog.data.items.filter(item => item.type === 'schematic').length, 5);
+    assert.equal(catalog.data.items.filter(item => item.type === 'schematic').length, 20);
+    assert.equal(catalog.data.items.filter(item => (item.type || 'skin') === 'skin').length, 22);
+    assert.ok(catalog.data.items.some(item => item.id === 'schem-echo-grand-citadel' && item.packKey === 'echo-grand-citadel.schem' && item.dimensions === '39 × 22 × 39'));
+    assert.ok(catalog.data.items.filter(item => item.type === 'schematic' && item.packKey).every(item => blueprintPack[item.packKey]), 'every expansion schematic in the API catalog must exist in the downloadable pack');
     assert.ok(catalog.data.items.some(item => item.id === 'schem-unstable-nexus' && item.downloadUrl.endsWith('/blueprints/unstable-nexus.schem')));
     assert.ok(catalog.data.items.some(item => item.id === 'rank-premium' && item.rankId === 'premium'));
     assert.equal(catalog.data.walletReady, true);
