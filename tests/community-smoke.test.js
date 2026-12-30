@@ -61,6 +61,7 @@ for (const [filename, encoded] of Object.entries(blueprintPack)) {
 }
 
 assert.ok(serverSource.includes("id: 'schem-echo-grand-citadel'") && serverSource.includes("id: 'schem-echo-ancient-archive'"), 'market must include the expanded Unstable schematic collection');
+assert.ok(serverSource.includes("name: 'Nether Transit Hub'") && serverSource.includes("name: 'Echo Community Event Plaza'"), 'event-focused schematic names must describe non-combat community builds');
 assert.ok(
   frontendSource.includes('localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);'),
   'HMKING45 reward must sync its best score to the server'

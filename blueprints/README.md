@@ -33,7 +33,7 @@ The ECHO Market catalog now includes 20 Sponge v2 schematic builds in total. The
 | Echo Grand Citadel | 39 × 22 × 39 | Unstable flagship |
 | Unstable Portal Sanctum | 31 × 18 × 31 | Portal complex |
 | Echo Royal Library | 35 × 19 × 29 | Archive |
-| Nether Forge Complex | 33 × 17 × 33 | Nether |
+| Nether Transit Hub | 33 × 17 × 33 | Nether portal sanctuary |
 | End Crystal Observatory | 35 × 24 × 35 | The End |
 | Unstable Vault of Echoes | 29 × 16 × 29 | Treasury |
 | Faction Capital Market | 41 × 18 × 33 | Economy district |
@@ -42,11 +42,15 @@ The ECHO Market catalog now includes 20 Sponge v2 schematic builds in total. The
 | Overworld Emerald Garden | 35 × 15 × 35 | Overworld landmark |
 | Nether Obsidian Citadel | 39 × 22 × 35 | Nether mega-build |
 | End Voidwatch Tower | 29 × 28 × 29 | End watchtower |
-| Echo Community Arena | 37 × 18 × 37 | Community events |
+| Echo Community Event Plaza | 37 × 18 × 37 | Community gathering space |
 | Unstable Frontier Outpost | 31 × 15 × 31 | Frontier base |
 | Echo Ancient Archive | 33 × 20 × 31 | Ancient knowledge |
 
 All 15 expansion payloads are Sponge v2 NBT schematics marked with Minecraft Java 1.21.11 DataVersion 4671. The block palette uses identifiers available in the 1.21 series. Check the target server's WorldEdit block mappings before pasting. Keep a backup of the world before placing large builds.
+
+## Updated community schematic names
+
+Two event-focused builds use non-combat themes: **Nether Transit Hub** is a portal sanctuary, and **Echo Community Event Plaza** is a public gathering space. Their downloads are still Sponge v2 `.schem` files.
 
 ## Vanilla function files (.mcfunction)
 
