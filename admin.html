@@ -460,9 +460,9 @@ function editNews(item){
  $('newsTitle').value=item.title||'';
  $('newsSummary').value=item.summary||'';
  $('newsContent').value=item.content||'';
- $('newsAdded').value=Array.isArray(item.added)?item.added.join('\\n'):'';
- $('newsImproved').value=Array.isArray(item.improved)?item.improved.join('\\n'):'';
- $('newsFixed').value=Array.isArray(item.fixed)?item.fixed.join('\\n'):'';
+ $('newsAdded').value=Array.isArray(item.added)?item.added.join('\n'):'';
+ $('newsImproved').value=Array.isArray(item.improved)?item.improved.join('\n'):'';
+ $('newsFixed').value=Array.isArray(item.fixed)?item.fixed.join('\n'):'';
  $('newsCategory').value=item.category||'UPDATE';
  $('newsStatus').value=item.status||'draft';
  $('newsImage').value=item.imageUrl||'';
@@ -489,7 +489,7 @@ $('newsForm').addEventListener('submit',async event=>{
  if(status==='scheduled'&&!publishAt){$('newsFormStatus').textContent=t('newsDateInvalid');return}
  const imageUrl=$('newsImage').value.trim();
  if(imageUrl){try{const url=new URL(imageUrl);if(!['http:','https:'].includes(url.protocol))throw new Error()}catch{$('newsFormStatus').textContent=t('newsImageInvalid');return}}
- const lines=id=>$ (id).value.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean).slice(0,20);
+ const lines=id=>$(id).value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).slice(0,20);
  const payload={title:$('newsTitle').value,summary:$('newsSummary').value,content:$('newsContent').value,added:lines('newsAdded'),improved:lines('newsImproved'),fixed:lines('newsFixed'),category:$('newsCategory').value,status,publishAt:publishAt?new Date(publishAt).toISOString():new Date().toISOString(),imageUrl,featured:$('newsFeatured').checked};
  const id=$('newsEditId').value,button=$('newsSubmit');button.disabled=true;$('newsFormStatus').textContent=t('newsSaving');
  try{
