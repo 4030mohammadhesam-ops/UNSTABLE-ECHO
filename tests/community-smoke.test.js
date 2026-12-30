@@ -287,9 +287,9 @@ assert.ok(
       method: 'POST', headers: auth, body: JSON.stringify({ backup: backup.data })
     });
     assert.equal(restored.response.status, 200);
-    assert.equal(restored.data.visitors, rankCases.length + 1);
+    assert.equal(restored.data.visitors, rankCases.length + 2);
 
-    for (const id of [visitorId, ...rankCases.map(item => item.id)]) {
+    for (const id of [visitorId, zeroScoreId, ...rankCases.map(item => item.id)]) {
       const banned = await call('/api/admin/visitor/' + id + '/action', {
         method: 'POST', headers: auth, body: JSON.stringify({ action: 'ban' })
       });
