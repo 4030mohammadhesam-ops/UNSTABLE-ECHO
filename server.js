@@ -486,14 +486,14 @@ app.post('/api/admin/login', async (req, res) => {
   const loginKey = req.ip || req.socket.remoteAddress || 'unknown';
   const now = Date.now();
   const attempts = (adminLoginAttempts.get(loginKey) || []).filter(t => now - t < 15 * 60 * 1000);
-  if (attempts.length >= 10) return res.status(429).json({ error: 'Too many login attempts. Wait 15 minutes and try again.' });
+  if (attempts.length >= 10) return res.status(429).json({ error: 'Too many login attempts. Wait 15 minutes and try again.', code: 'ADMIN_LOGIN_RATE_LIMITED' });
   attempts.push(now);
   adminLoginAttempts.set(loginKey, attempts);
-  if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin login is not configured. Set ADMIN_PASSWORD in the Render environment.' });
+  if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin login is not configured. Set ADMIN_PASSWORD in the Render environment.', code: 'ADMIN_LOGIN_NOT_CONFIGURED' });
   const supplied = Buffer.from(String(req.body?.password || ''));
   const expected = Buffer.from(ADMIN_PASSWORD);
   if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
-    return res.status(401).json({ error: 'Incorrect admin password.' });
+    return res.status(401).json({ error: 'Incorrect admin password.', code: 'ADMIN_INVALID_PASSWORD' });
   }
   const token = crypto.randomBytes(32).toString('hex');
   adminSessions.set(token, { expiresAt: Date.now() + 12 * 60 * 60 * 1000 });
@@ -555,26 +555,37 @@ app.get('/api/ai/status', async (req, res) => {
 });
 
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatConfigured: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoAIConfigured: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: SUPABASE_CONFIGURED ? 'supabase-postgres' : (DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem'), walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatConfigured: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoAIConfigured: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, adminLoginConfigured: Boolean(ADMIN_PASSWORD), storageMode: SUPABASE_CONFIGURED ? 'supabase-postgres' : (DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem'), walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
-function probeVideoDuration(input) {
+function probeVideoMetadata(input) {
   return new Promise(resolve => {
+    const fallback = { duration: null, width: null, height: null, codec: 'unverified', reportedFps: null };
     const child = spawn(ffmpegPath, ['-hide_banner', '-i', input], { stdio: ['ignore', 'ignore', 'pipe'] });
     let stderr = '';
     child.stderr.on('data', chunk => stderr += chunk.toString());
-    child.on('error', () => resolve(null));
+    child.on('error', () => resolve(fallback));
     child.on('close', () => {
-      const match = stderr.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
-      if (!match) return resolve(null);
-      resolve(Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]));
+      const durationMatch = stderr.match(/Duration:\\s*(\\d+):(\\d+):(\\d+(?:\\.\\d+)?)/);
+      const videoLine = stderr.split(/\\r?\\n/).find(line => /\\bVideo:/.test(line)) || '';
+      const dimensions = videoLine.match(/(\\d{2,5})x(\\d{2,5})/);
+      const codecMatch = videoLine.match(/\\bVideo:\\s*([^,\\s]+)/);
+      const fpsMatch = videoLine.match(/,\\s*(\\d+(?:\\.\\d+)?)\\s*fps\\b/i);
+      resolve({
+        duration: durationMatch ? Number(durationMatch[1]) * 3600 + Number(durationMatch[2]) * 60 + Number(durationMatch[3]) : null,
+        width: dimensions ? Number(dimensions[1]) : null,
+        height: dimensions ? Number(dimensions[2]) : null,
+        codec: codecMatch ? codecMatch[1] : 'unverified',
+        reportedFps: fpsMatch ? Number(fpsMatch[1]) : null
+      });
     });
   });
 }
 
 async function runFfmpeg(input, outDir) {
   if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg binary is unavailable. Reinstall dependencies with npm install inside backend.');
-  const duration = await probeVideoDuration(input);
+  const metadata = await probeVideoMetadata(input);
+  const duration = metadata.duration;
   const rate = duration && duration > 0 ? Math.min(VIDEO_SAMPLE_FPS, MAX_FRAMES / duration) : 1;
   return new Promise((resolve, reject) => {
     const args = ['-hide_banner', '-loglevel', 'error', '-i', input, '-vf', `fps=${rate.toFixed(6)},scale=768:768:force_original_aspect_ratio=decrease:force_divisible_by=2`, '-frames:v', String(MAX_FRAMES), '-q:v', '3', path.join(outDir, 'frame-%03d.jpg')];
@@ -582,7 +593,7 @@ async function runFfmpeg(input, outDir) {
     let error = '';
     child.stderr.on('data', chunk => error += chunk.toString());
     child.on('error', () => reject(new Error('Could not start FFmpeg. Reinstall backend dependencies with npm install.')));
-    child.on('close', code => code === 0 ? resolve({ rate, duration }) : reject(new Error(error || `FFmpeg exited with ${code}`)));
+    child.on('close', code => code === 0 ? resolve({ rate, ...metadata }) : reject(new Error(error || `FFmpeg exited with ${code}`)));
   });
 }
 
@@ -749,23 +760,31 @@ app.post('/api/predict', (req, res) => {
   }
 });
 
-async function analyzeRecordingQualityFrames(frames, language = 'en') {
-  const timeline = frames.map((frame, i) => `Frame ${i + 1} — video time ${frame.timestamp.toFixed(2)} seconds`).join('\n');
+async function analyzeRecordingQualityFrames(frames, language = 'en', media = {}) {
+  const timeline = frames.map((frame, i) => 'Frame ' + (i + 1) + ' — video time ' + frame.timestamp.toFixed(2) + ' seconds').join('\\n');
+  const resolution = media.width && media.height ? media.width + 'x' + media.height : 'not verified';
+  const metadata = [
+    'Duration: ' + (Number.isFinite(media.duration) ? media.duration.toFixed(2) + ' seconds' : 'not verified'),
+    'Source resolution: ' + resolution,
+    'Container/codec label: ' + String(media.codec || 'not verified'),
+    'Source-reported frame rate: ' + (Number.isFinite(media.reportedFps) ? media.reportedFps + ' fps' : 'not verified'),
+    'Sampled frames: ' + frames.length,
+    'Sampling rate: ' + (Number.isFinite(media.rate) ? media.rate.toFixed(3) + ' frames per second' : 'not verified')
+  ].join('\\n');
   const prompt = language === 'fa'
-    ? `تو کارشناس کیفیت فنی ویدئو هستی، نه تحلیل‌گر رفتار بازیکنان. فریم‌های نمونه به ترتیب زمانی از یک ویدئوی Minecraft گرفته شده‌اند:\n${timeline}\n\nفقط کیفیت خودِ ضبط و تصویر را بررسی کن و گزارش را به فارسی روان بنویس. موارد مجاز: وضوح و خوانایی تصویر، تاری حرکت، فشرده‌سازی و پیکسل‌شدن، قابل‌خواندن بودن نوشته‌ها و HUD، پوشیده‌شدن بخشی از تصویر با overlay، نسبت تصویر و ثبات ظاهری فریم‌های نمونه. اگر نسخه بازی یا برچسبی در خود تصویر واضح نوشته شده، عین همان نشانه را نقل کن؛ در غیر این صورت نسخه را تأییدنشده اعلام کن. برای هر ایراد، زمان تقریبی فریم را بنویس. از فریم‌های نمونه نمی‌توان FPS واقعی، لگ شبکه یا اتفاقات بین فریم‌ها را اثبات کرد؛ این موارد را حدس نزن. درباره مهارت بازیکن، درگیری، سلاح، حمله، آسیب، حریف یا نتیجه بازی هیچ ارزیابی نکن. در پایان یک جمع‌بندی کوتاه از کیفیت فایل و محدودیت‌های بررسی بده.`
-    : `You are a technical video-recording quality reviewer, not a player-behavior analyst. These sampled frames are taken in chronological order from a Minecraft video:\n${timeline}\n\nReview only the recording and image quality. Allowed topics: image clarity and readability, motion blur, compression/pixelation, legibility of text and HUD, obstructing overlays, aspect ratio, and visual consistency across sampled frames. If the game version or a label is clearly printed in the image, quote only that visible evidence; otherwise say the version is unverified. Timestamp visible recording-quality issues approximately. Sampled stills cannot prove true FPS, network latency, or events between frames; do not guess. Do not evaluate player skill, fights, weapons, attacks, damage, opponents, or match outcomes. End with a concise file-quality summary and limitations.`;
+    ? 'تو یک بازبین حرفه‌ای و دقیق ویدئوهای Minecraft هستی. این مأموریت فقط بررسی محتوای غیررزمی و کیفیت فنی فایل است. اطلاعات فنی استخراج‌شده از فایل:\\n' + metadata + '\\n\\nفریم‌های نمونه به ترتیب زمانی:\\n' + timeline + '\\n\\nگزارش را فقط به فارسی روان و با همین بخش‌ها بنویس: ۱) خلاصه اجرایی و نوع صحنه‌های واضح و غیررزمی، مثل محیط، ساخت‌وساز، اکتشاف یا منو؛ ۲) جدول امتیاز کیفیت ضبط از ۰ تا ۱۰۰ با دلیل قابل مشاهده؛ ۳) ارزیابی جداگانه وضوح، فشرده‌سازی، تاری، نور، پایداری دوربین و خوانایی HUD از ۱ تا ۵؛ ۴) جدول زمان‌محور فقط برای تغییر صحنه‌های غیررزمی و عناصر محیطی/ساختمانی که واقعاً دیده می‌شوند؛ ۵) نسخه Minecraft فقط اگر نوشته نسخه به‌وضوح در تصویر خواناست، وگرنه «تأیید نشد»؛ ۶) سه ایراد اصلی فایل و پیشنهادهای مشخص برای بهتر شدن ضبط؛ ۷) میزان اطمینان و محدودیت‌ها. امتیازها فقط درباره کیفیت فایل و تصویر هستند، هرگز درباره بازیکن نیستند. اگر فریم‌هایی محتوای مبارزه یا درگیری دارند، آن بخش را کاملاً نادیده بگیر و هیچ حرکت، ابزار، روش، نتیجه یا مهارتی را توصیف یا تحلیل نکن. از روی شکل ظاهری بازی نسخه 1.21.11 را حدس نزن. نرخ فریم اعلام‌شده از متادیتا را از FPS واقعیِ قابل مشاهده جدا کن. رویدادهای بین فریم‌های نمونه، تأخیر شبکه و FPS واقعی را حدس نزن. هرجا شواهد کافی نیست صریحاً بنویس «قابل تشخیص نیست». از تعریف‌های کلی و تکراری پرهیز کن؛ هر نتیجه باید به شواهد تصویر یا متادیتای فایل وصل باشد.'
+    : 'You are a precise professional reviewer of Minecraft video files. This task is limited to non-combat content and technical recording quality. Extracted file metadata:\\n' + metadata + '\\n\\nChronological sampled frames:\\n' + timeline + '\\n\\nWrite a useful report using these sections: 1) Executive summary and clearly visible non-combat scene type, such as environment, building, exploration or menus; 2) a 0–100 recording-quality score with visible evidence; 3) separate 1–5 ratings for sharpness, compression, motion blur, lighting, camera stability and HUD readability; 4) a timestamped table only for non-combat scene changes and environment/build elements that are genuinely visible; 5) Minecraft version only if a version label is clearly legible in-frame, otherwise say unverified; 6) the three most important recording problems and specific recording-quality improvements; 7) confidence and limitations. Scores evaluate the file and image only, never the player. If sampled frames contain fighting or combat, ignore those portions entirely and do not describe or analyze actions, tools, techniques, outcomes or player skill. Never guess Minecraft 1.21.11 from visual style. Distinguish source-reported frame rate metadata from an actual measured FPS. Do not infer events between sampled frames, network latency or true real-time FPS. Write “not identifiable” wherever evidence is insufficient. Avoid generic filler; ground each finding in visible frames or extracted file metadata.';
   const content = [{ type: 'input_text', text: prompt }];
   for (const frame of frames) content.push({
     type: 'input_image',
-    image_url: `data:image/jpeg;base64,${frame.base64}`,
+    image_url: 'data:image/jpeg;base64,' + frame.base64,
     detail: 'high'
   });
   const instructions = language === 'fa'
-    ? 'فقط کیفیت فنی فایل تصویری را بررسی کن. درباره مبارزه، سلاح، حمله، آسیب، مهارت یا نتیجه بازی توضیح نده. متن گزارش فقط فارسی باشد. اطلاعاتی را که از فریم‌ها قابل مشاهده نیست جعل نکن.'
-    : 'Review only the technical quality of the recording. Do not discuss fights, weapons, attacks, damage, player skill, or match outcomes. Write only in clear English. Never invent details that are not visible in the sampled frames.';
-  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, instructions);
+    ? 'فقط محتوای غیررزمی و کیفیت فنی ویدئو را گزارش کن. بخش‌های درگیری را نادیده بگیر. هیچ تحلیل مهارت، مبارزه، ابزار یا نتیجه‌ای ارائه نکن. گزارش فقط فارسی، ساختاریافته، دقیق و مبتنی بر شواهد باشد؛ اطلاعات ناموجود را جعل نکن.'
+    : 'Report only non-combat content and technical recording quality. Ignore combat portions. Do not analyze skill, fighting, tools or outcomes. Keep the report structured, specific, evidence-based and in English; never invent missing information.';
+  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, instructions, 2200);
 }
-
 app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
   let workDir = null;
@@ -778,8 +797,8 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
     const frames = readTimedFrames(workDir, media.rate);
     if (!frames.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
-    const analysis = await analyzeRecordingQualityFrames(frames, language);
-    res.json({ ok: true, analysis, reviewType: 'recording_quality', framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', versionEvidence: 'Only reported when a version label is clearly visible in the sampled frames.' });
+    const analysis = await analyzeRecordingQualityFrames(frames, language, { ...media, rate: media.rate });
+    res.json({ ok: true, analysis, reviewType: 'recording_quality', framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, videoInfo: { width: media.width, height: media.height, resolution: media.width && media.height ? media.width + 'x' + media.height : null, codec: media.codec, reportedFps: media.reportedFps }, model: GEMINI_MODEL, provider: 'Google Gemini', versionEvidence: 'Only reported when a version label is clearly visible in the sampled frames.' });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
