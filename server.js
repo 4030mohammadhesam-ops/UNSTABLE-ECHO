@@ -96,23 +96,40 @@ const SHOP_CATALOG = [
   { id: 'skin-clownpierce', name: 'ClownPierce', price: 135000, tier: 'NETHER SOVEREIGN', medal: 'NETHER SOVEREIGN MEDAL' },
   { id: 'skin-spoke', name: 'Spoke', price: 155000, tier: 'NULL COMMANDER', medal: 'NULL COMMANDER MEDAL' },
   { id: 'skin-flamefrags', name: 'FlameFrags', price: 175000, tier: 'IMMORTAL DEMON', medal: 'IMMORTAL DEMON MEDAL' },
-  { id: 'skin-wemmbu', name: 'Wemmbu', price: 200000, tier: 'INVISIBLE KNIGHT', medal: 'INVISIBLE KNIGHT MEDAL' }
+  { id: 'skin-wemmbu', name: 'Wemmbu', price: 200000, tier: 'INVISIBLE KNIGHT', medal: 'INVISIBLE KNIGHT MEDAL' },
+  { id: 'rank-iron', type: 'rank', name: 'Iron Rank', price: 15000, tier: 'RANK UPGRADE / IRON', medal: 'PERMANENT RANK ACCESS', rankId: 'iron', rankLevel: 1, description: 'Permanent Iron rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-bronze', type: 'rank', name: 'Bronze Rank', price: 30000, tier: 'RANK UPGRADE / BRONZE', medal: 'PERMANENT RANK ACCESS', rankId: 'bronze', rankLevel: 2, description: 'Permanent Bronze rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-silver', type: 'rank', name: 'Silver Rank', price: 50000, tier: 'RANK UPGRADE / SILVER', medal: 'PERMANENT RANK ACCESS', rankId: 'silver', rankLevel: 3, description: 'Permanent Silver rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-gold', type: 'rank', name: 'Gold Rank', price: 80000, tier: 'RANK UPGRADE / GOLD', medal: 'PERMANENT RANK ACCESS', rankId: 'gold', rankLevel: 4, description: 'Permanent Gold rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-platinum', type: 'rank', name: 'Platinum Rank', price: 130000, tier: 'RANK UPGRADE / PLATINUM', medal: 'PERMANENT RANK ACCESS', rankId: 'platinum', rankLevel: 5, description: 'Permanent Platinum rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-diamond', type: 'rank', name: 'Diamond Rank', price: 190000, tier: 'RANK UPGRADE / DIAMOND', medal: 'PERMANENT RANK ACCESS', rankId: 'diamond', rankLevel: 6, description: 'Permanent Diamond rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-champion', type: 'rank', name: 'Champion Rank', price: 260000, tier: 'RANK UPGRADE / CHAMPION', medal: 'PERMANENT RANK ACCESS', rankId: 'champion', rankLevel: 7, description: 'Permanent Champion rank access, unless an administrator sets a manual rank.' },
+  { id: 'rank-premium', type: 'rank', name: 'Premium Rank', price: 350000, tier: 'RANK UPGRADE / PREMIUM', medal: 'PERMANENT RANK ACCESS', rankId: 'premium', rankLevel: 8, description: 'Permanent Premium rank access, unless an administrator sets a manual rank.' },
+  { id: 'schem-unstable-nexus', type: 'schematic', name: 'Unstable Nexus', price: 120000, tier: 'UNSTABLE / FLAGSHIP BUILD', medal: 'CENTRAL FACTION HUB', format: 'Sponge .schem · WorldEdit', description: 'A large multi-faction meeting hub with deepslate, crying obsidian and an amethyst core.', downloadUrl: 'https://raw.githubusercontent.com/4030mohammadhesam-ops/UNSTABLE-ECHO/main/blueprints/unstable-nexus.schem', dimensions: '17 × 10 × 17' },
+  { id: 'schem-faction-hall', type: 'schematic', name: 'Unstable Faction Hall', price: 85000, tier: 'UNSTABLE / FACTION BUILD', medal: 'FACTION MEETING HALL', format: 'Sponge .schem · WorldEdit', description: 'A central hall with four coloured faction markers and a shared meeting platform.', downloadUrl: 'https://raw.githubusercontent.com/4030mohammadhesam-ops/UNSTABLE-ECHO/main/blueprints/faction-hall.schem', dimensions: '15 × 8 × 15' },
+  { id: 'schem-nether-bastion', type: 'schematic', name: 'Nether Bastion', price: 62000, tier: 'NETHER / DEFENSIVE ARCHITECTURE', medal: 'BLACKSTONE FACTION HUB', format: 'Sponge .schem · WorldEdit', description: 'A compact blackstone faction bastion with corner towers and a central hall.', downloadUrl: 'https://raw.githubusercontent.com/4030mohammadhesam-ops/UNSTABLE-ECHO/main/blueprints/nether-bastion.schem', dimensions: '15 × 8 × 15' },
+  { id: 'schem-end-observatory', type: 'schematic', name: 'End Observatory', price: 52000, tier: 'END / EXPLORATION BUILD', medal: 'PURPUR OBSERVATORY', format: 'Sponge .schem · WorldEdit', description: 'An End-themed observatory with purpur framing and an amethyst core.', downloadUrl: 'https://raw.githubusercontent.com/4030mohammadhesam-ops/UNSTABLE-ECHO/main/blueprints/end-observatory.schem', dimensions: '13 × 10 × 13' },
+  { id: 'schem-overworld-outpost', type: 'schematic', name: 'Overworld Outpost', price: 38000, tier: 'OVERWORLD / STARTER BASE', medal: 'OAK AND STONE OUTPOST', format: 'Sponge .schem · WorldEdit', description: 'A starter base combining oak, stone brick, storage and a compact porch.', downloadUrl: 'https://raw.githubusercontent.com/4030mohammadhesam-ops/UNSTABLE-ECHO/main/blueprints/overworld-outpost.schem', dimensions: '13 × 7 × 13' }
 ];
 const SHOP_ITEMS = new Map(SHOP_CATALOG.map(item => [item.id, item]));
+function rankDetails(rank, level, manual = false, purchased = false) {
+  const next = RANKS[level + 1] || null;
+  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, level, premium: rank.id === 'premium', manual, purchased };
+}
 function rankForScore(value) {
   const score = Math.max(0, Math.floor(Number(value) || 0));
-  let rank = RANKS[0];
-  for (const tier of RANKS) if (score >= tier.min) rank = tier;
-  const next = RANKS[RANKS.indexOf(rank) + 1] || null;
-  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium', manual: false };
+  let level = 0;
+  for (let i = 0; i < RANKS.length; i++) if (score >= RANKS[i].min) level = i;
+  return rankDetails(RANKS[level], level, false, false);
 }
 function rankForVisitor(visitor) {
   const overrideId = typeof visitor?.rankOverride === 'string' ? visitor.rankOverride : '';
-  const index = RANKS.findIndex(rank => rank.id === overrideId);
-  if (index < 0) return rankForScore(visitor?.score);
-  const rank = RANKS[index];
-  const next = RANKS[index + 1] || null;
-  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium', manual: true };
+  const overrideLevel = RANKS.findIndex(rank => rank.id === overrideId);
+  if (overrideLevel >= 0) return rankDetails(RANKS[overrideLevel], overrideLevel, true, false);
+  const earned = rankForScore(visitor?.score);
+  const purchasedLevel = RANKS.findIndex(rank => rank.id === visitor?.purchasedRank);
+  if (purchasedLevel > earned.level) return rankDetails(RANKS[purchasedLevel], purchasedLevel, false, true);
+  return earned;
 }
 
 function normalizeSiteData(parsed) {
@@ -208,7 +225,7 @@ function safeVisitor(visitor) {
     walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)),
     ownedShopItems: Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems.slice(0, 100) : [],
     walletTransactions: Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions.slice(-10) : [],
-    rank: rankForVisitor(visitor), rankOverride: RANKS.some(rank => rank.id === visitor.rankOverride) ? visitor.rankOverride : ''
+    rank: rankForVisitor(visitor), rankOverride: RANKS.some(rank => rank.id === visitor.rankOverride) ? visitor.rankOverride : '', purchasedRank: RANKS.some(rank => rank.id === visitor.purchasedRank) ? visitor.purchasedRank : ''
   };
 }
 // Storage is loaded before the HTTP server accepts requests.
@@ -221,7 +238,7 @@ app.post('/api/visitor/register', async (req, res) => {
   const now = new Date().toISOString();
   let visitor = siteData.visitors[id];
   if (visitor?.banned) return res.status(403).json({ banned: true, error: 'Access to this site has been restricted by the administrator.' });
-  if (!visitor) visitor = siteData.visitors[id] = { id, name, nameChangesUsed: 0, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [], walletPoints: 0, ownedShopItems: [], walletTransactions: [] };
+  if (!visitor) visitor = siteData.visitors[id] = { id, name, nameChangesUsed: 0, createdAt: now, lastSeen: now, visits: 0, banned: false, score: 0, skin: '', tests: [], walletPoints: 0, ownedShopItems: [], walletTransactions: [], purchasedRank: '' };
   visitor.nameChangesUsed = Math.max(0, Math.min(2, Math.floor(Number(visitor.nameChangesUsed) || 0)));
   if (visitor.name && visitor.name !== name) {
     if (visitor.nameChangesUsed >= 2) return res.status(409).json({ error: 'You have used both allowed name changes. Your name can no longer be changed.', nameChangesUsed: 2, nameChangesRemaining: 0 });
@@ -237,6 +254,7 @@ app.post('/api/visitor/register', async (req, res) => {
   visitor.walletPoints = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(visitor.walletPoints) || 0)));
   visitor.ownedShopItems = Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : [];
   visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions.slice(-100) : [];
+  if (!RANKS.some(rank => rank.id === visitor.purchasedRank)) visitor.purchasedRank = '';
   visitor.name = name;
   visitor.score = Math.max(0, Math.floor(Number(visitor.score) || 0));
   visitor.ip = ip;
@@ -275,7 +293,7 @@ app.get('/api/visitor/wallet/:id', (req, res) => {
   if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const ownedItems = (Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : []).map(itemId => SHOP_ITEMS.get(itemId)).filter(Boolean);
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ walletReady: WALLET_STORAGE_READY, walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
+  res.json({ walletReady: WALLET_STORAGE_READY, walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), rank: rankForVisitor(visitor), purchasedRank: RANKS.some(rank => rank.id === visitor.purchasedRank) ? visitor.purchasedRank : '', ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
 });
 
 app.post('/api/shop/purchase', async (req, res) => {
@@ -296,10 +314,19 @@ app.post('/api/shop/purchase', async (req, res) => {
   const previous = visitor.walletTransactions.find(tx => tx.requestId === requestId);
   if (previous) return res.json({ ok: true, duplicate: true, walletPoints: visitor.walletPoints, transaction: previous });
   if (visitor.ownedShopItems.includes(item.id)) return res.status(409).json({ error: 'You already own this item.' });
+  if ((item.type || 'skin') === 'rank') {
+    const targetLevel = RANKS.findIndex(rank => rank.id === item.rankId);
+    const currentLevel = rankForVisitor(visitor).level;
+    if (targetLevel < 1) return res.status(400).json({ error: 'This rank item is not configured correctly.' });
+    if (currentLevel >= targetLevel) {
+      return res.status(409).json({ error: 'Your current rank is already this tier or higher.' });
+    }
+  }
   if (visitor.walletPoints < item.price) return res.status(402).json({ error: 'Not enough ECHO POINTS.', required: item.price, balance: visitor.walletPoints });
   const now = new Date().toISOString();
   visitor.walletPoints -= item.price;
   visitor.ownedShopItems.push(item.id);
+  if ((item.type || 'skin') === 'rank') visitor.purchasedRank = item.rankId;
   const transaction = { id: crypto.randomUUID(), requestId, type: 'purchase', itemId: item.id, itemName: item.name, amount: -item.price, balanceAfter: visitor.walletPoints, at: now };
   visitor.walletTransactions.push(transaction);
   visitor.walletTransactions = visitor.walletTransactions.slice(-100);

@@ -12,12 +12,18 @@ const shopSource = require('node:fs').readFileSync(path.join(__dirname, '..', 's
 const adminSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const communitySource = require('node:fs').readFileSync(path.join(__dirname, '..', 'community.js'), 'utf8');
 const serverSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+const communityCssSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'community.css'), 'utf8');
 const aiSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'echo-ai.html'), 'utf8');
 assert.ok(shopSource.includes("request('/api/shop/purchase'") && shopSource.includes("fetch(API+path"), 'market must submit purchases to the server');
 assert.ok(adminSource.includes('id="panelLanguage"') && adminSource.includes('id="panelTheme"') && adminSource.includes('id="panelDensity"') && adminSource.includes('id="panelTextSize"'), 'admin panel must expose language and appearance preferences');
 assert.ok(adminSource.includes('id="loginServerStatus"') && adminSource.includes('adminNotConfigured') && adminSource.includes("await request('/api/admin/visitors')"), 'admin login must diagnose missing configuration and validate sessions before opening the dashboard');
 assert.ok(adminSource.includes("action(v,'rank'") && adminSource.includes("action(v,'auto-rank')"), 'admin panel must support manual and automatic rank controls');
 assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSource.includes('id="echoLeaderboardRankFilter"') && frontendSource.includes('id="echoLeaderboardSort"'), 'public leaderboard must expose search, rank filter and sort controls');
+assert.ok(frontendSource.includes('href="index.html?view=arcade"') && frontendSource.includes('id="arcadeScorePanel"'), 'Echo Run must have a focused page with its own score and wallet panel');
+assert.ok(communityCssSource.includes('.echo-leaderboard{grid-column:2;grid-row:1}') && communityCssSource.includes('.echo-profile-panel{grid-column:1;grid-row:1}'), 'desktop leaderboard must be placed in the right column');
+assert.ok(communityCssSource.includes('.echo-community-grid .echo-leaderboard,.echo-community-grid .echo-profile-panel{grid-column:1;grid-row:auto}'), 'community panels must stack on narrow screens');
+assert.ok(shopSource.includes('data-category="rank"') && shopSource.includes('data-category="schematic"') && shopSource.includes('DOWNLOAD .SCHEM'), 'market must offer ranks and downloadable schematics');
+
 assert.ok(frontendSource.includes('id="echoCustomColor"') && frontendSource.includes('id="echoNeonStrength"') && frontendSource.includes('id="echoSettingsReset"'), 'custom neon settings must expose colour, intensity and reset controls');
 assert.ok(frontendSource.includes('unstableEchoDisplaySettingsV1') && frontendSource.includes("addEventListener('input'") && frontendSource.includes("setProperty('--echo-accent'"), 'custom display settings must persist and apply to the page');
 assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
@@ -102,7 +108,11 @@ assert.ok(
     assert.equal(initialProfile.data.score, 0, 'registration must not accept a client-reported initial score');
     const catalog = await call('/api/shop/catalog');
     assert.equal(catalog.response.status, 200);
-    assert.equal(catalog.data.items.length, 12);
+    assert.equal(catalog.data.items.length, 25);
+    assert.equal(catalog.data.items.filter(item => item.type === 'rank').length, 8);
+    assert.equal(catalog.data.items.filter(item => item.type === 'schematic').length, 5);
+    assert.ok(catalog.data.items.some(item => item.id === 'schem-unstable-nexus' && item.downloadUrl.endsWith('/blueprints/unstable-nexus.schem')));
+    assert.ok(catalog.data.items.some(item => item.id === 'rank-premium' && item.rankId === 'premium'));
     assert.equal(catalog.data.walletReady, true);
     const walletUnauthorized = await call('/api/visitor/wallet/' + visitorId);
     assert.equal(walletUnauthorized.response.status, 401);
@@ -231,6 +241,49 @@ assert.ok(
     });
     assert.equal(walletGrant.response.status, 200);
     assert.equal(walletGrant.data.visitor.walletPoints, 25000);
+    const rankBuyerId = 'rank_buyer_000000001';
+    const rankBuyerRegistration = await call('/api/visitor/register', {
+      method: 'POST', body: JSON.stringify({ visitorId: rankBuyerId, name: 'Rank Buyer' })
+    });
+    assert.equal(rankBuyerRegistration.response.status, 200);
+    const rankBuyerAuth = { Authorization: 'Bearer ' + rankBuyerRegistration.data.accessToken };
+    const rankBuyerWalletGrant = await call('/api/admin/visitor/' + rankBuyerId + '/action', {
+      method: 'POST', headers: auth, body: JSON.stringify({ action: 'wallet', amount: 140000 })
+    });
+    assert.equal(rankBuyerWalletGrant.response.status, 200);
+    const purchasedRank = await call('/api/shop/purchase', {
+      method: 'POST', headers: rankBuyerAuth,
+      body: JSON.stringify({ visitorId: rankBuyerId, itemId: 'rank-iron', requestId: 'rank_purchase_001' })
+    });
+    assert.equal(purchasedRank.response.status, 201);
+    assert.equal(purchasedRank.data.item.type, 'rank');
+    assert.equal(purchasedRank.data.walletPoints, 125000);
+    const rankBuyerProfile = await call('/api/community/profile/' + rankBuyerId);
+    assert.equal(rankBuyerProfile.data.rank.name, 'Iron');
+    assert.equal(rankBuyerProfile.data.rank.purchased, true);
+    const schematicPurchase = await call('/api/shop/purchase', {
+      method: 'POST', headers: rankBuyerAuth,
+      body: JSON.stringify({ visitorId: rankBuyerId, itemId: 'schem-unstable-nexus', requestId: 'schem_purchase_001' })
+    });
+    assert.equal(schematicPurchase.response.status, 201);
+    assert.equal(schematicPurchase.data.item.type, 'schematic');
+    assert.equal(schematicPurchase.data.item.downloadUrl.endsWith('/blueprints/unstable-nexus.schem'), true);
+    const walletAfterNewItems = await call('/api/visitor/wallet/' + rankBuyerId, { headers: rankBuyerAuth });
+    assert.equal(walletAfterNewItems.data.walletPoints, 5000);
+    assert.equal(walletAfterNewItems.data.ownedItems.length, 2);
+    assert.equal(walletAfterNewItems.data.rank.name, 'Iron');
+    const manualOverridesPurchased = await call('/api/admin/visitor/' + rankBuyerId + '/action', {
+      method: 'POST', headers: auth, body: JSON.stringify({ action: 'rank', rankId: 'diamond' })
+    });
+    assert.equal(manualOverridesPurchased.response.status, 200);
+    assert.equal(manualOverridesPurchased.data.visitor.rank.name, 'Diamond');
+    assert.equal(manualOverridesPurchased.data.visitor.rank.manual, true);
+    const resetPurchasedRank = await call('/api/admin/visitor/' + rankBuyerId + '/action', {
+      method: 'POST', headers: auth, body: JSON.stringify({ action: 'auto-rank' })
+    });
+    assert.equal(resetPurchasedRank.response.status, 200);
+    assert.equal(resetPurchasedRank.data.visitor.rank.name, 'Iron');
+    assert.equal(resetPurchasedRank.data.visitor.rank.purchased, true);
     const unauthPurchase = await call('/api/shop/purchase', {
       method: 'POST', body: JSON.stringify({ visitorId, itemId: 'skin-notskrilley', requestId: 'unauth_try_0001' })
     });
@@ -293,9 +346,9 @@ assert.ok(
       method: 'POST', headers: auth, body: JSON.stringify({ backup: backup.data })
     });
     assert.equal(restored.response.status, 200);
-    assert.equal(restored.data.visitors, rankCases.length + 2);
+    assert.equal(restored.data.visitors, rankCases.length + 3);
 
-    for (const id of [visitorId, zeroScoreId, ...rankCases.map(item => item.id)]) {
+    for (const id of [visitorId, rankBuyerId, zeroScoreId, ...rankCases.map(item => item.id)]) {
       const banned = await call('/api/admin/visitor/' + id + '/action', {
         method: 'POST', headers: auth, body: JSON.stringify({ action: 'ban' })
       });

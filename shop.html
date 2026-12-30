@@ -19,6 +19,9 @@ a{color:inherit;text-decoration:none}.shell{width:min(1160px,calc(100% - 32px));
 body[dir="rtl"]{font-family:Vazirmatn,Inter,sans-serif}body[dir="rtl"] .wallet-balance{text-align:left}body[dir="rtl"] .top,body[dir="rtl"] .section-head{direction:rtl}
 @media(max-width:850px){.hero{grid-template-columns:1fr .45fr}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.shell{width:min(100% - 24px,1160px)}.top{align-items:flex-start}.brand{font-size:13px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-link,.lang-btn{font-size:8px;padding:8px}.hero{grid-template-columns:1fr;padding-top:40px}.hero-mark{min-height:105px}.hero-mark strong{font-size:38px}.hero-mark:before{width:160px;height:160px}.hero-mark:after{width:110px;height:110px}.wallet{align-items:flex-start;padding:15px}.wallet-balance b{font-size:21px}.section-head{align-items:flex-start;flex-direction:column}.catalog{grid-template-columns:1fr}.item{display:grid;grid-template-columns:92px 1fr;column-gap:12px;align-items:center}.item-top{grid-column:1/-1}.portrait{grid-column:1;grid-row:2/5;height:115px;margin:8px 0}.portrait img{width:90px;height:90px}.item h3,.medal,.item-bottom{grid-column:2}.item h3{align-self:end}.medal{align-self:start}.item-bottom{align-self:end;margin-top:8px;padding-top:8px}.buy{padding:9px}.tx{align-items:flex-start}.tx b{font-size:10px}}
+
+.shop-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.shop-filter{border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#111a2a;color:#aebbd0;font:10px 'DM Mono';letter-spacing:.08em;cursor:pointer}.shop-filter:hover,.shop-filter.active{border-color:var(--lime);background:#c8ff5514;color:var(--lime)}.market-guide{margin:0 0 16px;padding:11px 13px;border-left:2px solid var(--cyan);border-radius:0 8px 8px 0;background:#5de4f20a;color:#9eadc4;font-size:11px;line-height:1.8}.product-symbol{height:148px;margin:13px 0;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #ffffff16;border-radius:11px;background:radial-gradient(ellipse at center,#2e4564,#101827 72%)}.product-symbol strong{font:800 44px 'DM Mono';color:var(--lime);text-shadow:0 0 28px #c8ff5544}.product-symbol small{position:absolute;bottom:10px;left:10px;right:10px;text-align:center;color:#9fb2ce;font:9px 'DM Mono';letter-spacing:.12em}.rank-symbol{background:radial-gradient(circle,#463e2e,#171c2b 65%)}.rank-symbol strong{color:#f2d58b}.schematic-symbol{background:linear-gradient(135deg,#172a3c,#202039 55%,#152923)}.schematic-symbol strong{color:#74e2dc}.item-description{color:#a6b4ca;font-size:11px;line-height:1.7;min-height:42px;margin:7px 0 0}.item-format{display:inline-block;margin-top:7px;padding:4px 7px;border:1px solid #ffffff20;border-radius:6px;color:#91a4c1;font:8px 'DM Mono';letter-spacing:.06em}.item-controls{max-width:100%}.item-controls .buy{white-space:nowrap}.item .download{white-space:nowrap}.item-bottom{align-items:flex-start}.item.owned .item-tier{color:var(--lime)}.market-empty{grid-column:1/-1}
+@media(max-width:560px){.shop-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.shop-filter{width:100%;padding:11px 6px}.product-symbol{grid-column:1;grid-row:2/5;height:115px;margin:8px 0}.item-description{min-height:0}.item-format{grid-column:2}.item-bottom{flex-wrap:wrap}.item-controls{width:100%;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -36,7 +39,14 @@ body[dir="rtl"]{font-family:Vazirmatn,Inter,sans-serif}body[dir="rtl"] .wallet-b
   <div class="wallet-balance"><b id="balance">—</b><small>ECHO POINTS</small></div>
 </section>
 <section>
-  <div class="section-head"><div><div class="eyebrow" data-en="AVAILABLE ITEMS" data-fa="آیتم‌های موجود">AVAILABLE ITEMS</div><h2 data-en="Character skins" data-fa="اسکین شخصیت‌ها">Character skins</h2></div><p data-en="Prices are fixed by the server. Owned items cannot be purchased twice. Wallet balance changes only after a successful server response." data-fa="قیمت‌ها توسط سرور تعیین می‌شوند. آیتم خریداری‌شده دوباره قابل خرید نیست. موجودی فقط پس از تأیید موفق سرور تغییر می‌کند.">Prices are fixed by the server. Owned items cannot be purchased twice. Wallet balance changes only after a successful server response.</p></div>
+  <div class="section-head"><div><div class="eyebrow" data-en="THE ECHO CATALOG" data-fa="کاتالوگ اِکو">THE ECHO CATALOG</div><h2 data-en="Skins, ranks & builds" data-fa="اسکین، رنک و سازه‌ها">Skins, ranks & builds</h2></div><p data-en="Every price is validated by the server. Your arcade record, rank and spendable ECHO POINTS remain separate. Owned downloads stay available in your account." data-fa="قیمت‌ها در سرور بررسی می‌شوند. رکورد بازی، رنک و امتیاز قابل‌خرج ECHO از هم جدا هستند. فایل آیتم‌های خریداری‌شده در حساب تو باقی می‌ماند.">Every price is validated by the server. Your arcade record, rank and spendable ECHO POINTS remain separate. Owned downloads stay available in your account.</p></div>
+  <div class="shop-filters" role="group" aria-label="Market categories">
+    <button type="button" class="shop-filter active" data-category="all" data-en="ALL ITEMS" data-fa="همه آیتم‌ها">ALL ITEMS</button>
+    <button type="button" class="shop-filter" data-category="skin" data-en="SKINS" data-fa="اسکین‌ها">SKINS</button>
+    <button type="button" class="shop-filter" data-category="rank" data-en="RANK UPGRADES" data-fa="ارتقای رنک">RANK UPGRADES</button>
+    <button type="button" class="shop-filter" data-category="schematic" data-en="SCHEMATICS" data-fa="شماتیک‌ها">SCHEMATICS</button>
+  </div>
+  <p class="market-guide" data-en="Rank purchases are permanent wallet unlocks; administrator-assigned ranks always take priority. Schematics are real Sponge .schem files for WorldEdit, not Litematica .litematic files. A download appears only after purchase." data-fa="رنک‌های خریداری‌شده با کیف پول دائمی هستند؛ رنک تعیین‌شده توسط مدیر همیشه اولویت دارد. شماتیک‌ها فایل واقعی Sponge با پسوند .schem برای WorldEdit هستند، نه فایل Litematica با پسوند .litematic. لینک دریافت پس از خرید نمایش داده می‌شود.">Rank purchases are permanent wallet unlocks; administrator-assigned ranks always take priority. Schematics are real Sponge .schem files for WorldEdit, not Litematica .litematic files. A download appears only after purchase.</p>
   <div id="catalog" class="catalog"><div class="notice">Loading ECHO market…</div></div>
   <div id="status" class="status" role="status" aria-live="polite"></div>
 </section>
@@ -51,39 +61,60 @@ body[dir="rtl"]{font-family:Vazirmatn,Inter,sans-serif}body[dir="rtl"] .wallet-b
 const API='https://unstable-echo-api.onrender.com';
 const visitorId=(()=>{try{return localStorage.getItem('unstableEchoVisitorId')||''}catch{return''}})();
 const accessToken=(()=>{try{return localStorage.getItem('unstableEchoAccessToken')||''}catch{return''}})();
-const savedName=(()=>{try{return localStorage.getItem('unstableEchoVisitorName')||'Player'}catch{return'Player'}})();
+const savedName=(()=>{try{return localStorage.getItem('unstableEchoVisitorName')||''}catch{return''}})();
 const $=id=>document.getElementById(id);
-let catalog=[],wallet=null,language='en';
+let catalog=[],wallet=null,language='en',activeCategory='all';
 const fmt=value=>Math.max(0,Math.floor(Number(value)||0)).toLocaleString(language==='fa'?'fa-IR':'en-US');
 function status(message,kind=''){ $('status').textContent=message;$('status').className='status '+kind; }
 function request(path,options={}){return fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(accessToken?{Authorization:'Bearer '+accessToken}:{}),...(options.headers||{})}}).then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Request failed ('+response.status+').');return data;});}
-function translate(lang){language=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';$('languageToggle').textContent=lang==='fa'?'English':'فارسی';document.querySelectorAll('[data-en][data-fa]').forEach(node=>{node.innerHTML=node.dataset[lang]});renderCatalog();renderWallet();}
-function renderWallet(){ $('playerName').textContent=savedName; $('balance').textContent=wallet?fmt(wallet.walletPoints):'—'; }
+function translate(lang){language=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';$('languageToggle').textContent=lang==='fa'?'English':'فارسی';document.querySelectorAll('[data-en][data-fa]').forEach(node=>{node.innerHTML=node.dataset[lang]});renderCatalog();renderWallet();renderTransactions();}
+function renderWallet(){ $('playerName').textContent=savedName|| (language==='fa'?'بازیکن مهمان':'Guest player'); $('balance').textContent=wallet?fmt(wallet.walletPoints):'—'; }
+function setCategory(category){activeCategory=category;document.querySelectorAll('.shop-filter').forEach(button=>button.classList.toggle('active',button.dataset.category===category));renderCatalog();}
+function createProductVisual(item){
+ const type=item.type||'skin';
+ if(type==='skin'){
+  const wrap=document.createElement('div');wrap.className='portrait';const image=document.createElement('img');image.loading='lazy';image.alt=item.name+' Minecraft skin preview';image.src='https://mc-heads.net/avatar/'+encodeURIComponent(item.name.replace(/ Rank$/,''))+'/112';image.onerror=()=>{image.alt='Skin preview unavailable'};wrap.append(image);return wrap;
+ }
+ const visual=document.createElement('div');visual.className='product-symbol '+(type==='rank'?'rank-symbol':'schematic-symbol');
+ const icon=document.createElement('strong');icon.textContent=type==='rank'?'✦':'▦';
+ const label=document.createElement('small');label.textContent=type==='rank'?(language==='fa'?'ارتقای دائمی رنک':'PERMANENT RANK UPGRADE'):(item.dimensions||'BUILD BLUEPRINT');
+ visual.append(icon,label);return visual;
+}
 function renderCatalog(){
  const root=$('catalog');root.replaceChildren();
- if(!catalog.length){const empty=document.createElement('div');empty.className='notice';empty.textContent='The market is currently unavailable.';root.append(empty);return}
+ const visible=catalog.filter(item=>activeCategory==='all'||(item.type||'skin')===activeCategory);
+ if(!visible.length){const empty=document.createElement('div');empty.className='notice market-empty';empty.textContent=language==='fa'?'در این دسته هنوز آیتمی وجود ندارد.':'No items are available in this category yet.';root.append(empty);return}
  const owned=new Set((wallet?.ownedItems||[]).map(item=>item.id));
- for(const item of catalog){
-  const card=document.createElement('article');card.className='item'+(owned.has(item.id)?' owned':'');
+ const currentRankLevel=Number(wallet?.rank?.level||0);
+ for(const item of visible){
+  const type=item.type||'skin',isOwned=owned.has(item.id),storageReady=wallet?.walletReady===true;
+  const rankAlreadyReached=type==='rank'&&currentRankLevel>=Number(item.rankLevel||99);
+  const enough=Number(wallet?.walletPoints||0)>=Number(item.price||0);
+  const card=document.createElement('article');card.className='item'+(isOwned?' owned':'');
   const top=document.createElement('div');top.className='item-top';
-  const tier=document.createElement('span');tier.className='item-tier';tier.textContent=item.tier;
-  const tag=document.createElement('span');tag.className='owned-tag';tag.textContent=owned.has(item.id)?(language==='fa'?'خریداری‌شده':'OWNED'):'';
+  const tier=document.createElement('span');tier.className='item-tier';tier.textContent=item.tier||type.toUpperCase();
+  const tag=document.createElement('span');tag.className='owned-tag';tag.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):rankAlreadyReached?(language==='fa'?'رنک فعلی یا بالاتر':'CURRENT TIER OR ABOVE'):'';
   top.append(tier,tag);
-  const portrait=document.createElement('div');portrait.className='portrait';
-  const image=document.createElement('img');image.loading='lazy';image.alt=item.name+' Minecraft skin preview';image.src='https://mc-heads.net/avatar/'+encodeURIComponent(item.name)+'/112';image.onerror=()=>{image.alt='Skin preview unavailable'};portrait.append(image);
+  const visual=createProductVisual(item);
   const name=document.createElement('h3');name.textContent=item.name;
-  const medal=document.createElement('div');medal.className='medal';medal.textContent=item.medal;
+  const medal=document.createElement('div');medal.className='medal';medal.textContent=item.medal||'';
+  const description=document.createElement('p');description.className='item-description';description.textContent=item.description||'';
   const bottom=document.createElement('div');bottom.className='item-bottom';
   const price=document.createElement('span');price.className='price';price.textContent=fmt(item.price)+' PTS';
   const button=document.createElement('button');button.className='buy';button.type='button';
-  const isOwned=owned.has(item.id),enough=Number(wallet?.walletPoints||0)>=item.price,storageReady=wallet?.walletReady===true;
-  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):!storageReady?(language==='fa'?'بازار غیرفعال':'MARKET PAUSED'):enough?(language==='fa'?'خرید آیتم':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
-  button.disabled=isOwned||!storageReady||!enough||!visitorId||!accessToken;
+  const signedIn=Boolean(visitorId&&accessToken);
+  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):rankAlreadyReached?(language==='fa'?'رنک فعال است':'RANK ALREADY ACTIVE'):!signedIn?(language==='fa'?'ابتدا ثبت‌نام کن':'SIGN IN TO BUY'):!storageReady?(language==='fa'?'بازار غیرفعال':'MARKET PAUSED'):enough?(language==='fa'?'خرید':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
+  button.disabled=isOwned||rankAlreadyReached||!signedIn||!storageReady||!enough;
   if(isOwned)button.classList.add('owned-btn');
   button.addEventListener('click',()=>purchase(item,button));
   const controls=document.createElement('div');controls.className='item-controls';controls.append(button);
-  if(isOwned){const download=document.createElement('a');download.className='download';download.href='https://mc-heads.net/download/'+encodeURIComponent(item.name);download.target='_blank';download.rel='noopener';download.textContent=language==='fa'?'دریافت اسکین':'GET SKIN';controls.append(download)}
-  bottom.append(price,controls);card.append(top,portrait,name,medal,bottom);root.append(card);
+  if(isOwned&&type==='skin'){const download=document.createElement('a');download.className='download';download.href='https://mc-heads.net/download/'+encodeURIComponent(item.name);download.target='_blank';download.rel='noopener';download.textContent=language==='fa'?'دریافت اسکین':'GET SKIN';controls.append(download)}
+  if(isOwned&&type==='schematic'&&item.downloadUrl){const download=document.createElement('a');download.className='download';download.href=item.downloadUrl;download.setAttribute('download',item.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.schem');download.target='_blank';download.rel='noopener';download.textContent=language==='fa'?'دریافت شماتیک':'DOWNLOAD .SCHEM';controls.append(download)}
+  if(isOwned&&type==='rank'&&wallet?.rank?.id===item.rankId){const active=document.createElement('span');active.className='owned-tag';active.textContent=language==='fa'?'رنک فعال':'ACTIVE RANK';controls.append(active)}
+  bottom.append(price,controls);
+  card.append(top,visual,name,medal,description);
+  if(item.format||item.dimensions){const format=document.createElement('div');format.className='item-format';format.textContent=[item.format,item.dimensions].filter(Boolean).join(' · ');card.append(format)}
+  card.append(bottom);root.append(card);
  }
 }
 function renderTransactions(){
@@ -92,22 +123,32 @@ function renderTransactions(){
  for(const tx of records){const row=document.createElement('div');row.className='tx';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=tx.itemName||tx.type;const date=document.createElement('small');date.textContent=tx.at?new Date(tx.at).toLocaleString(language==='fa'?'fa-IR':'en-US'):'—';info.append(title,date);const amount=document.createElement('b');amount.className=Number(tx.amount)>=0?'positive':'negative';amount.textContent=(Number(tx.amount)>0?'+':'')+fmt(Math.abs(Number(tx.amount)))+' PTS';row.append(info,amount);root.append(row)}
 }
 async function load(){
- if(!visitorId||!accessToken){$('catalog').innerHTML='';const note=document.createElement('div');note.className='notice';note.textContent=language==='fa'?'ابتدا با نام خود در سایت اصلی ثبت‌نام کن؛ سپس بازار را دوباره باز کن.':'Register your player name on the main site first, then open the market again.';$('catalog').append(note);status(language==='fa'?'اطلاعات ورود پیدا نشد.':'Visitor credentials were not found.','error');return}
  try{
-  const [catalogData,walletData]=await Promise.all([request('/api/shop/catalog'),request('/api/visitor/wallet/'+encodeURIComponent(visitorId))]);
-  catalog=catalogData.items||[];wallet=walletData;renderWallet();renderCatalog();renderTransactions();if(walletData.walletReady!==true){status(language==='fa'?'خریدها موقتاً غیرفعال‌اند؛ ابتدا باید ذخیره‌سازی دائمی سرور فعال شود.':'Purchases are paused until durable server storage is configured.','error')}else{status(language==='fa'?'کیف پول و بازار با موفقیت بارگذاری شدند.':'Wallet and market loaded successfully.','success')}
- }catch(error){status(error.message,'error');$('catalog').innerHTML='';const note=document.createElement('div');note.className='notice';note.textContent=error.message;$('catalog').append(note)}
+  const catalogData=await request('/api/shop/catalog');catalog=catalogData.items||[];
+  if(!visitorId||!accessToken){wallet=null;renderWallet();renderCatalog();renderTransactions();status(language==='fa'?'برای خرید ابتدا در سایت اصلی نام خود را ثبت کن. محصولات را می‌توانی قبل از ورود هم ببینی.':'Register your name on the main site to buy. You can browse the full catalog before signing in.','error');return}
+  wallet=await request('/api/visitor/wallet/'+encodeURIComponent(visitorId));
+  renderWallet();renderCatalog();renderTransactions();
+  if(wallet.walletReady!==true){status(language==='fa'?'خریدها موقتاً غیرفعال‌اند؛ ذخیره‌سازی دائمی سرور در دسترس نیست.':'Purchases are paused until durable server storage is available.','error')}
+  else{status(language==='fa'?'کیف پول و فروشگاه با موفقیت بارگذاری شدند.':'Wallet and market loaded successfully.','success')}
+ }catch(error){status(error.message,'error');if(!catalog.length){const note=document.createElement('div');note.className='notice';note.textContent=error.message;$('catalog').replaceChildren(note)}else{wallet=null;renderCatalog();renderWallet();}}
 }
+function requestId(){return 'shop_'+(globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2));}
 async function purchase(item,button){
  if(!visitorId||!accessToken)return;
- const promptText=language==='fa'?'خرید '+item.name+' با '+fmt(item.price)+' امتیاز؟':'Purchase '+item.name+' for '+fmt(item.price)+' ECHO POINTS?';
+ const promptText=language==='fa'?'خرید «'+item.name+'» با '+fmt(item.price)+' امتیاز؟':'Purchase “'+item.name+'” for '+fmt(item.price)+' ECHO POINTS?';
  if(!confirm(promptText))return;
- button.disabled=true;button.textContent=language==='fa'?'در حال خرید…':'PURCHASING…';status('');
+ const oldText=button.textContent;button.disabled=true;button.textContent=language==='fa'?'در حال خرید…':'PURCHASING…';status('');
  try{
-  await request('/api/shop/purchase',{method:'POST',body:JSON.stringify({visitorId,itemId:item.id,requestId:'shop_'+crypto.randomUUID()})});
-  await load();status(language==='fa'?'خرید با موفقیت ثبت شد.':'Purchase completed and recorded by the server.','success');
- }catch(error){status(error.message,'error');button.disabled=false;button.textContent=language==='fa'?'خرید آیتم':'PURCHASE'}
+  await request('/api/shop/purchase',{method:'POST',body:JSON.stringify({visitorId,itemId:item.id,requestId:requestId()})});
+  await load();status(language==='fa'?'خرید ثبت شد؛ آیتم به حساب تو اضافه شد.':'Purchase recorded. The item is now attached to your account.','success');
+ }catch(error){
+  await load();
+  const nowOwned=(wallet?.ownedItems||[]).some(owned=>owned.id===item.id);
+  if(nowOwned){status(language==='fa'?'خرید قبلاً ثبت شده بود؛ موجودی به‌روزرسانی شد.':'The purchase was already recorded. Your wallet has been refreshed.','success');}
+  else{status(error.message,'error');button.disabled=false;button.textContent=oldText;}
+ }
 }
+document.querySelectorAll('.shop-filter').forEach(button=>button.addEventListener('click',()=>setCategory(button.dataset.category)));
 $('languageToggle').addEventListener('click',()=>translate(language==='en'?'fa':'en'));
 translate('en');load();
 </script>

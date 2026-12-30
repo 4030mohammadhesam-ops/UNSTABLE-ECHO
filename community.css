@@ -2,7 +2,7 @@
 .nav-icon{font-size:var(--echo-icon-size)!important;width:1.55em;height:1.55em;display:inline-grid;place-items:center;flex:0 0 auto;border:1px solid color-mix(in srgb,var(--echo-accent) 48%,transparent);border-radius:8px;background:color-mix(in srgb,var(--echo-accent) 10%,transparent);line-height:1}
 .nav-item{gap:8px;align-items:center}
 .echo-community-section,.echo-archive-section{scroll-margin-top:36px}
-.echo-community-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;align-items:stretch}
+.echo-community-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.55fr);gap:18px;align-items:stretch;direction:ltr}.echo-leaderboard{grid-column:2;grid-row:1}.echo-profile-panel{grid-column:1;grid-row:1}.rtl .echo-panel{direction:rtl;text-align:right}
 .echo-panel{min-width:0;padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#141b2a,#0e1320);box-shadow:0 20px 55px #0002}
 .echo-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
 .echo-panel h3,.echo-blueprint-head h3{margin:5px 0 0;font-size:clamp(18px,2.4vw,25px)}
@@ -63,7 +63,7 @@
 .echo-blueprint-card a:hover{text-decoration:underline}
 .echo-loading{padding:15px;border:1px dashed #ffffff22;border-radius:10px;color:var(--muted);font-size:12px}
 .echo-community-section .section-head,.echo-archive-section .section-head{margin-bottom:20px}
-@media(max-width:900px){.echo-community-grid{grid-template-columns:1fr}.echo-blueprint-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.echo-community-grid{grid-template-columns:1fr;direction:ltr}.echo-community-grid .echo-leaderboard,.echo-community-grid .echo-profile-panel{grid-column:1;grid-row:auto}.echo-blueprint-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.echo-panel{padding:15px}.echo-lore-grid,.echo-blueprint-grid{grid-template-columns:1fr}.echo-panel-head{align-items:flex-start}.echo-review-pill{font-size:9px}.echo-form-foot{align-items:flex-start;flex-direction:column}.echo-form-foot .btn{width:100%}.echo-blueprint-head{align-items:flex-start;flex-direction:column}.echo-player-meta{gap:6px}}
 @media(prefers-reduced-motion:reduce){.echo-progress-track span,.echo-swatch{transition:none}}
 
