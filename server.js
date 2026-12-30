@@ -215,8 +215,10 @@ async function loadSiteData() {
 }
 async function saveSiteData(res) {
   if (SUPABASE_CONFIGURED) {
-    const snapshot = JSON.stringify(siteData);
     const write = saveQueue.catch(() => {}).then(async () => {
+      // Snapshot only when this write reaches the front of the queue. This prevents
+      // concurrent requests from persisting stale snapshots over newer changes.
+      const snapshot = JSON.stringify(siteData);
       await supabaseRequest(SUPABASE_URL + '/rest/v1/echo_state?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: 'main', payload: JSON.parse(snapshot) }) });
     });
     saveQueue = write;
@@ -469,7 +471,14 @@ app.post('/api/visitor/presence', async (req, res) => {
   }
   presenceSessions.set(id, now);
   visitor.lastSeen = new Date(now).toISOString();
-  if (!await saveSiteData(res)) return;
+
+  // Presence pings are frequent. Persist playtime at most once per minute instead
+  // of rewriting the entire Supabase state row on every heartbeat.
+  const lastPersisted = Number(visitor.lastPresencePersistAt || 0);
+  if (now - lastPersisted >= 60_000) {
+    visitor.lastPresencePersistAt = now;
+    if (!await saveSiteData(res)) return;
+  }
   res.json({ ok: true, playtimeSeconds: Number(visitor.playtimeSeconds || 0) });
 });
 
