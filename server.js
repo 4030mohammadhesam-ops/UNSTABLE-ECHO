@@ -728,6 +728,9 @@ function buildQuizOnlyForecast(quiz) {
 }
 
 app.post('/api/predict', (req, res) => {
+  if (req.is('multipart/form-data')) {
+    return res.status(410).json({ error: 'Video uploads for matchup comparison are unavailable. Use Video Lab for technical recording-quality review.' });
+  }
   try {
     const quiz = cleanQuiz(req.body);
     if (quiz.answers.length !== 45 || quiz.answers.some(answer => !answer.answer)) {
