@@ -372,3 +372,10 @@ assert.ok(
   console.error(error);
   process.exitCode = 1;
 });
+
+assert.ok(frontendSource.includes('id="videoFocus"') && frontendSource.includes('Elytra travel & flight'), 'Video Lab must offer Minecraft-specific gameplay review modes');
+assert.ok(frontendSource.includes('MINECRAFT GAMEPLAY RADAR') && frontendSource.includes('statusVisibility') && frontendSource.includes('worldNavigation'), 'Video Lab radar must describe Minecraft gameplay evidence rather than generic image quality');
+assert.ok(frontendSource.includes('.minecraft-video-card') && frontendSource.includes('.mc-hotbar'), 'Video Lab must use Minecraft-inspired block and HUD styling');
+assert.ok(serverSource.includes('ECHO_MINECRAFT_RADAR:') && serverSource.includes('ECHO_MINECRAFT_META:'), 'backend must return structured Minecraft gameplay indicators and version evidence');
+assert.ok(serverSource.includes('analyzeMinecraftGameplayFrames') && serverSource.includes('Requested review focus'), 'backend must analyze the selected Minecraft gameplay focus');
+assert.ok(!serverSource.includes('ECHO_VIDEO_RADAR: sharpness=') && !serverSource.includes('recording-quality report is ready'), 'legacy recording-quality radar must no longer drive the gameplay report');
