@@ -24,6 +24,8 @@ assert.ok(serverSource.includes('async function analyzeRecordingQualityFrames') 
 assert.ok(serverSource.includes('probeVideoMetadata') && serverSource.includes('Source resolution: ') && serverSource.includes('a 0–100 recording-quality score'), 'video review must use extracted media metadata and request evidence-based technical ratings');
 assert.ok(serverSource.includes('ECHO_VIDEO_RADAR:') && serverSource.includes('const qualityRadar = radarMatch ?'), 'video quality ratings must be returned as structured radar metrics');
 assert.ok(frontendSource.includes('function buildVideoQualityRadar') && frontendSource.includes('video-radar-value'), 'Video Lab must visualize the six recording-quality metrics in a radar chart');
+assert.ok(serverSource.includes('ECHO_VIDEO_EVIDENCE:') && serverSource.includes('const evidenceReport = null')===false && serverSource.includes('evidenceReport = {'), 'video review must return validated confidence and frame evidence');
+assert.ok(frontendSource.includes('function buildVideoEvidenceReport') && frontendSource.includes('video-evidence-item'), 'Video Lab must display confidence, frame references and limitations');
 assert.ok(serverSource.includes('adminLoginConfigured: Boolean(ADMIN_PASSWORD)') && serverSource.includes('ADMIN_LOGIN_NOT_CONFIGURED'), 'health diagnostics must expose whether admin login is configured without exposing its secret');
 assert.ok(!serverSource.includes('analyzeVideoFrames') && !serverSource.includes('buildCombinedForecast'), 'video frames must not be used for combat comparison');
 assert.ok(aiSource.includes('/api/ai/status') && aiSource.includes('function addTyping()') && aiSource.includes('retryStatus'), 'AI UI must show live service diagnostics and a typing state');
