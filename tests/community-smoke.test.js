@@ -49,10 +49,15 @@ assert.ok(shopSource.includes('mc-heads.net/skin/') && shopSource.includes('skin
 assert.equal(Object.keys(blueprintPack).length, 15, 'the expansion pack must contain fifteen additional schematic files');
 for (const [filename, encoded] of Object.entries(blueprintPack)) {
   assert.ok(filename.endsWith('.schem'), 'schematic pack entries must use the .schem extension');
-  const schematicBytes = zlib.gunzipSync(Buffer.from(encoded, 'base64'));
-  assert.equal(schematicBytes.readUInt8(0), 10, 'schematic payload must be a gzip-compressed NBT compound');
+  let schematicBytes;
+  try {
+    schematicBytes = zlib.gunzipSync(Buffer.from(encoded, 'base64'));
+  } catch (error) {
+    throw new Error('Invalid gzip/NBT schematic payload: ' + filename + ' — ' + error.message);
+  }
+  assert.equal(schematicBytes.readUInt8(0), 10, 'schematic payload must be a gzip-compressed NBT compound: ' + filename);
   const dataVersionOffset = schematicBytes.indexOf(Buffer.from('DataVersion'));
-  assert.ok(dataVersionOffset > 0 && schematicBytes.readInt32BE(dataVersionOffset + Buffer.byteLength('DataVersion')) === 4671, 'expansion schematics must target Minecraft Java 1.21.11 DataVersion 4671');
+  assert.ok(dataVersionOffset > 0 && schematicBytes.readInt32BE(dataVersionOffset + Buffer.byteLength('DataVersion')) === 4671, 'expansion schematics must target Minecraft Java 1.21.11 DataVersion 4671: ' + filename);
 }
 
 assert.ok(serverSource.includes("id: 'schem-echo-grand-citadel'") && serverSource.includes("id: 'schem-echo-ancient-archive'"), 'market must include the expanded Unstable schematic collection');
