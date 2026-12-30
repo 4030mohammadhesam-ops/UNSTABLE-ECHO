@@ -9,6 +9,8 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frontendPath = path.join(__dirname, '..', 'index.html');
 const frontendSource = require('node:fs').readFileSync(frontendPath, 'utf8');
 const shopSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'shop.html'), 'utf8');
+const blueprintPack = JSON.parse(require('node:fs').readFileSync(path.join(__dirname, '..', 'blueprints', 'unstable-expansion-pack.json'), 'utf8'));
+const zlib = require('node:zlib');
 const adminSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const communitySource = require('node:fs').readFileSync(path.join(__dirname, '..', 'community.js'), 'utf8');
 const serverSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
@@ -44,6 +46,13 @@ assert.ok(frontendSource.includes('id="videoProgress"') && frontendSource.includ
 assert.ok(frontendSource.includes('id="echoGlobalLoader"') && frontendSource.includes('renderVideoReview(data)') && frontendSource.includes('video-report-meta'), 'site-wide network activity and the structured video report must have visible loading/result UI');
 assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
 assert.ok(shopSource.includes('mc-heads.net/skin/') && shopSource.includes('skinview3d.SkinViewer'), 'skin previews must expose PNG textures and interactive 3D models');
+assert.equal(Object.keys(blueprintPack).length, 15, 'the expansion pack must contain fifteen additional schematic files');
+for (const [filename, encoded] of Object.entries(blueprintPack)) {
+  assert.ok(filename.endsWith('.schem'), 'schematic pack entries must use the .schem extension');
+  const schematicBytes = zlib.gunzipSync(Buffer.from(encoded, 'base64'));
+  assert.equal(schematicBytes.readUInt8(0), 10, 'schematic payload must be a gzip-compressed NBT compound');
+}
+
 assert.ok(serverSource.includes("id: 'schem-echo-grand-citadel'") && serverSource.includes("id: 'schem-echo-ancient-archive'"), 'market must include the expanded Unstable schematic collection');
 assert.ok(
   frontendSource.includes('localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);'),
@@ -116,6 +125,8 @@ assert.ok(
     assert.equal(catalog.data.items.filter(item => item.type === 'rank').length, 8);
     assert.equal(catalog.data.items.filter(item => item.type === 'schematic').length, 20);
     assert.equal(catalog.data.items.filter(item => (item.type || 'skin') === 'skin').length, 22);
+    assert.ok(catalog.data.items.some(item => item.id === 'schem-echo-grand-citadel' && item.packKey === 'echo-grand-citadel.schem' && item.dimensions === '39 × 22 × 39'));
+    assert.ok(catalog.data.items.filter(item => item.type === 'schematic' && item.packKey).every(item => blueprintPack[item.packKey]), 'every expansion schematic in the API catalog must exist in the downloadable pack');
     assert.ok(catalog.data.items.some(item => item.id === 'schem-unstable-nexus' && item.downloadUrl.endsWith('/blueprints/unstable-nexus.schem')));
     assert.ok(catalog.data.items.some(item => item.id === 'rank-premium' && item.rankId === 'premium'));
     assert.equal(catalog.data.walletReady, true);
