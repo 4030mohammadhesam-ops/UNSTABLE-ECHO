@@ -607,8 +607,10 @@ app.get('/api/news', (_req, res) => {
 });
 
 app.get('/api/admin/news', adminAuth, (_req, res) => {
+  const now = Date.now();
   const items = (Array.isArray(siteData.news) ? siteData.news : [])
-    .slice().sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt));
+    .map(item => item.status === 'scheduled' && Date.parse(item.publishAt || '') <= now ? { ...item, status: 'published' } : item)
+    .sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt));
   res.setHeader('Cache-Control', 'no-store');
   res.json({ items, total: items.length, published: items.filter(item => item.status === 'published').length, drafts: items.filter(item => item.status === 'draft').length, scheduled: items.filter(item => item.status === 'scheduled').length });
 });
