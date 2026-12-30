@@ -567,6 +567,13 @@ function buildNewsArticle(body, previous = null) {
   const title = cleanNewsText(body?.title, 120);
   const summary = cleanNewsText(body?.summary, 360);
   const content = cleanNewsText(body?.content, 12000);
+  const changeList = value => {
+    const entries = Array.isArray(value) ? value : String(value || '').split(/\r?\n/);
+    return entries.map(entry => cleanNewsText(entry, 180)).filter(Boolean).slice(0, 20);
+  };
+  const added = changeList(body?.added);
+  const improved = changeList(body?.improved);
+  const fixed = changeList(body?.fixed);
   if (!title || !content) return { error: 'A news title and article body are required.' };
   const allowedCategories = new Set(['UPDATE', 'PATCH NOTES', 'COMMUNITY', 'EVENT', 'NOTICE']);
   const categoryValue = cleanNewsText(body?.category, 24).toUpperCase();
@@ -584,6 +591,9 @@ function buildNewsArticle(body, previous = null) {
       title,
       summary: summary || content.slice(0, 240),
       content,
+      added,
+      improved,
+      fixed,
       category,
       imageUrl: safeNewsImage(body?.imageUrl),
       featured: body?.featured === true,
