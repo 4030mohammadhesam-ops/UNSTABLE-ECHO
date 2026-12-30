@@ -9,7 +9,13 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frontendPath = path.join(__dirname, '..', 'index.html');
 const frontendSource = require('node:fs').readFileSync(frontendPath, 'utf8');
 const shopSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'shop.html'), 'utf8');
+const adminSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+const communitySource = require('node:fs').readFileSync(path.join(__dirname, '..', 'community.js'), 'utf8');
 assert.ok(shopSource.includes("request('/api/shop/purchase'") && shopSource.includes("fetch(API+path"), 'market must submit purchases to the server');
+assert.ok(adminSource.includes('id="panelLanguage"') && adminSource.includes('id="panelTheme"') && adminSource.includes('id="panelDensity"') && adminSource.includes('id="panelTextSize"'), 'admin panel must expose language and appearance preferences');
+assert.ok(adminSource.includes("action(v,'rank'") && adminSource.includes("action(v,'auto-rank')"), 'admin panel must support manual and automatic rank controls');
+assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSource.includes('id="echoLeaderboardRankFilter"') && frontendSource.includes('id="echoLeaderboardSort"'), 'public leaderboard must expose search, rank filter and sort controls');
+assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
 assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
 assert.ok(shopSource.includes('mc-heads.net/download/'), 'owned skins must expose their download link');
 assert.ok(
