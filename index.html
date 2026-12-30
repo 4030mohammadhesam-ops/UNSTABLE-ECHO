@@ -1106,11 +1106,14 @@ body.echo-gated{overflow:hidden}
   const link=el('a','echo-news-feature');link.href='news.html?id='+encodeURIComponent(item.id);link.append(cover(item));
   const copy=el('div','echo-news-copy');copy.append(el('span','echo-news-category',item.category||'UPDATE'),el('h3','',item.title||'ECHO Update'),el('p','',item.summary||'')); 
   const meta=el('div','echo-news-meta');meta.append(el('time','',formatDate(item.publishAt||item.createdAt)),el('span','',tx('PUBLISHED BY HM_KING','منتشرشده توسط HM_KING')));
-  copy.append(meta,el('span','echo-news-read',tx('READ THE UPDATE ↗','مشاهده خبر ↗')));link.append(copy);return link;
+  const counts=[['+',(item.added||[]).length],['↑',(item.improved||[]).length],['✓',(item.fixed||[]).length]].filter(entry=>entry[1]);
+  if(counts.length){const badges=el('div','echo-news-meta');counts.forEach(([icon,count])=>badges.append(el('span','',icon+' '+count+' '+tx('CHANGES','تغییر'))));copy.append(meta,badges)}else copy.append(meta);
+  copy.append(el('span','echo-news-read',tx('READ THE UPDATE ↗','مشاهده خبر ↗')));link.append(copy);return link;
  }
  function makeMini(item){
   const link=el('a','echo-news-mini');link.href='news.html?id='+encodeURIComponent(item.id);
-  const copy=el('div','');copy.append(el('b','',item.title||'ECHO Update'),el('p','',item.summary||''),el('small','',formatDate(item.publishAt||item.createdAt)+' · '+(item.category||'UPDATE')));
+  const changeTotal=(item.added||[]).length+(item.improved||[]).length+(item.fixed||[]).length;
+  const copy=el('div','');copy.append(el('b','',item.title||'ECHO Update'),el('p','',item.summary||''),el('small','',formatDate(item.publishAt||item.createdAt)+' · '+(item.category||'UPDATE')+(changeTotal?' · '+changeTotal+' '+tx('CHANGES','تغییر'):'')));
   link.append(cover(item,true),copy);return link;
  }
  async function load(){
