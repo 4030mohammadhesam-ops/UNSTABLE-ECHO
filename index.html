@@ -625,7 +625,7 @@ $('playerName').addEventListener('input',()=>{if($('playerName').value.trim().to
  `;
  document.head.appendChild(style);
  const photoWall=document.createElement('div');photoWall.className='roham-photo-wall';photoWall.setAttribute('aria-hidden','true');
- ['roham-1.webp','roham-2.webp','roham-3.webp','roham-4.webp','roham-5.webp'].forEach((file,index)=>{const img=document.createElement('img');img.src='assets/roham/'+file;img.alt='';img.loading=index===0?'eager':'lazy';img.decoding='async';photoWall.append(img)});
+ ['1000084569.png','1000084578.png','1000074058.jpg','1000073501.jpg','1000074050.jpg'].forEach((file,index)=>{const img=document.createElement('img');img.src='assets/roham/'+file;img.alt='';img.loading=index===0?'eager':'lazy';img.decoding='async';photoWall.append(img)});
  document.body.prepend(photoWall);
  const overlay=document.createElement('div');overlay.className='roham-easter-message';overlay.hidden=true;overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.textContent='رهام نوب تو چیتری';document.body.appendChild(overlay);
  const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('en').replace(/[\u0640\u200c-\u200f\u202a-\u202e]/g,'').replace(/[\s._-]/g,'');
