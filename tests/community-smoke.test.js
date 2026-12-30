@@ -148,7 +148,8 @@ assert.ok(
     const leaderboard = await call('/api/community/leaderboard');
     assert.equal(leaderboard.response.status, 200);
     assert.ok(leaderboard.data.players.some(player => player.name === 'New Player' && player.score === 0), 'leaderboard must include registered players who have not earned points yet');
-    assert.equal(leaderboard.data.players[0].name, 'ECHO Test', 'leaderboard must order by rank tier and then score');
+    assert.equal(leaderboard.data.players[0].rank.id, 'premium', 'leaderboard must put the highest rank tier first');
+    assert.equal(leaderboard.data.players[0].score, 8000000, 'players within the same rank tier must be ordered by score');
 
     const presenceUnauthorized = await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
     assert.equal(presenceUnauthorized.response.status, 401);
