@@ -95,6 +95,9 @@ td{line-height:1.7}
 .news-field>span{display:block;margin:4px 0 6px;color:#e8cfd7;font-size:11px;font-weight:700}
 .news-field input,.news-field select,.news-field textarea{width:100%;margin:0;padding:11px 12px;border:1px solid var(--admin-border);border-radius:9px;background:#0d080e;color:white;font:inherit;font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s}
 .news-field textarea{min-height:105px;resize:vertical;line-height:1.8}
+.news-change-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.news-change-grid textarea{min-height:92px}
+@media(max-width:850px){.news-change-grid{grid-template-columns:1fr}}
 .news-field input:focus,.news-field select:focus,.news-field textarea:focus{border-color:var(--admin-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--admin-accent) 12%,transparent)}
 .news-check{display:flex;gap:8px;align-items:center;color:#e8cfd7;font-size:11px}
 .news-check input{width:16px;height:16px;accent-color:var(--admin-accent)}
@@ -164,6 +167,11 @@ td{line-height:1.7}
     <label class="news-field"><span data-i18n="newsCategoryLabel">دسته‌بندی</span><select id="newsCategory"><option value="UPDATE">UPDATE / بروزرسانی</option><option value="PATCH NOTES">PATCH NOTES / جزئیات تغییرات</option><option value="COMMUNITY">COMMUNITY / جامعه</option><option value="EVENT">EVENT / رویداد</option><option value="NOTICE">NOTICE / اطلاعیه</option></select></label>
     <label class="news-field"><span data-i18n="newsStatusLabel">وضعیت انتشار</span><select id="newsStatus"><option value="draft">پیش‌نویس</option><option value="published">انتشار فوری</option><option value="scheduled">زمان‌بندی‌شده</option></select></label>
     <label class="news-field full"><span data-i18n="newsBodyLabel">متن کامل خبر</span><textarea id="newsContent" maxlength="12000" required placeholder="توضیح کامل تغییرات، قابلیت‌های تازه، رفع باگ‌ها و موارد مهم..."></textarea></label>
+    <div class="news-change-grid">
+     <label class="news-field"><span data-i18n="newsAddedLabel">قابلیت‌های اضافه‌شده</span><textarea id="newsAdded" maxlength="3600" rows="4" placeholder="هر مورد را در یک خط بنویس"></textarea></label>
+     <label class="news-field"><span data-i18n="newsImprovedLabel">بهبودها و ارتقاها</span><textarea id="newsImproved" maxlength="3600" rows="4" placeholder="هر مورد را در یک خط بنویس"></textarea></label>
+     <label class="news-field"><span data-i18n="newsFixedLabel">رفع اشکال‌ها</span><textarea id="newsFixed" maxlength="3600" rows="4" placeholder="هر مورد را در یک خط بنویس"></textarea></label>
+    </div>
     <label class="news-field full"><span data-i18n="newsImageLabel">آدرس تصویر کاور (اختیاری)</span><input id="newsImage" type="url" maxlength="1000" placeholder="https://example.com/news-cover.jpg"></label>
     <label class="news-field"><span data-i18n="newsDateLabel">زمان انتشار</span><input id="newsSchedule" type="datetime-local"></label>
     <label class="news-check"><input id="newsFeatured" type="checkbox"><span data-i18n="newsFeaturedLabel">نمایش ویژه در صفحه اصلی</span></label>
@@ -207,7 +215,7 @@ const translations={
 Object.assign(translations.fa,{
  newsStudio:'استودیو خبر ECHO',newsStudioDesc:'خبر، پچ‌نوت، اطلاعیه و رویداد را مستقیم از پنل منتشر یا زمان‌بندی کن.',
  newsTitleLabel:'عنوان خبر',newsSummaryLabel:'خلاصه کوتاه',newsCategoryLabel:'دسته‌بندی',newsStatusLabel:'وضعیت انتشار',
- newsBodyLabel:'متن کامل خبر',newsImageLabel:'آدرس تصویر کاور (اختیاری)',newsDateLabel:'زمان انتشار',
+ newsBodyLabel:'متن کامل خبر',newsAddedLabel:'قابلیت‌های اضافه‌شده',newsImprovedLabel:'بهبودها و ارتقاها',newsFixedLabel:'رفع اشکال‌ها',newsImageLabel:'آدرس تصویر کاور (اختیاری)',newsDateLabel:'زمان انتشار',
  newsFeaturedLabel:'نمایش ویژه در صفحه اصلی',newsPublishButton:'ذخیره و انتشار خبر',newsCancelButton:'لغو ویرایش',
  newsTotal:'کل خبرها',newsPublished:'منتشرشده',newsScheduled:'زمان‌بندی‌شده',newsLoading:'در حال دریافت خبرها…',
  newsEmpty:'هنوز خبری ثبت نشده است.',newsSaved:'خبر ذخیره شد.',newsSaving:'در حال ذخیره خبر…',
@@ -219,7 +227,7 @@ Object.assign(translations.fa,{
 Object.assign(translations.en,{
  newsStudio:'ECHO News Studio',newsStudioDesc:'Create, publish or schedule updates, patch notes, announcements and events.',
  newsTitleLabel:'News title',newsSummaryLabel:'Short summary',newsCategoryLabel:'Category',newsStatusLabel:'Publishing status',
- newsBodyLabel:'Full article',newsImageLabel:'Cover image URL (optional)',newsDateLabel:'Publication date and time',
+ newsBodyLabel:'Full article',newsAddedLabel:'New features added',newsImprovedLabel:'Improvements and upgrades',newsFixedLabel:'Bug fixes',newsImageLabel:'Cover image URL (optional)',newsDateLabel:'Publication date and time',
  newsFeaturedLabel:'Feature on the homepage',newsPublishButton:'Save and publish news',newsCancelButton:'Cancel editing',
  newsTotal:'total',newsPublished:'published',newsScheduled:'scheduled',newsLoading:'Loading news…',
  newsEmpty:'No news articles yet.',newsSaved:'News article saved.',newsSaving:'Saving news article…',
@@ -452,6 +460,9 @@ function editNews(item){
  $('newsTitle').value=item.title||'';
  $('newsSummary').value=item.summary||'';
  $('newsContent').value=item.content||'';
+ $('newsAdded').value=Array.isArray(item.added)?item.added.join('\\n'):'';
+ $('newsImproved').value=Array.isArray(item.improved)?item.improved.join('\\n'):'';
+ $('newsFixed').value=Array.isArray(item.fixed)?item.fixed.join('\\n'):'';
  $('newsCategory').value=item.category||'UPDATE';
  $('newsStatus').value=item.status||'draft';
  $('newsImage').value=item.imageUrl||'';
@@ -478,7 +489,8 @@ $('newsForm').addEventListener('submit',async event=>{
  if(status==='scheduled'&&!publishAt){$('newsFormStatus').textContent=t('newsDateInvalid');return}
  const imageUrl=$('newsImage').value.trim();
  if(imageUrl){try{const url=new URL(imageUrl);if(!['http:','https:'].includes(url.protocol))throw new Error()}catch{$('newsFormStatus').textContent=t('newsImageInvalid');return}}
- const payload={title:$('newsTitle').value,summary:$('newsSummary').value,content:$('newsContent').value,category:$('newsCategory').value,status,publishAt:publishAt?new Date(publishAt).toISOString():new Date().toISOString(),imageUrl,featured:$('newsFeatured').checked};
+ const lines=id=>$ (id).value.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean).slice(0,20);
+ const payload={title:$('newsTitle').value,summary:$('newsSummary').value,content:$('newsContent').value,added:lines('newsAdded'),improved:lines('newsImproved'),fixed:lines('newsFixed'),category:$('newsCategory').value,status,publishAt:publishAt?new Date(publishAt).toISOString():new Date().toISOString(),imageUrl,featured:$('newsFeatured').checked};
  const id=$('newsEditId').value,button=$('newsSubmit');button.disabled=true;$('newsFormStatus').textContent=t('newsSaving');
  try{
   await request(id?'/api/admin/news/'+encodeURIComponent(id):'/api/admin/news',{method:'POST',body:JSON.stringify(payload)});
