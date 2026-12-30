@@ -28,19 +28,169 @@ body[data-density="compact"] .admin-item{padding:8px;margin:6px 0}
 html[dir="ltr"] th,html[dir="ltr"] td{text-align:left}
 @media(max-width:850px){.settings-grid{grid-template-columns:1fr 1fr}.panel-settings-title{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){.settings-grid{grid-template-columns:1fr}.panel-top-controls{width:100%;justify-content:flex-end}.toolbar .filters{width:100%}.toolbar .filters input,.toolbar .filters select{width:100%;max-width:none}.toolbar .filters select{min-width:0}.panel-settings{margin-top:14px}}
+
+/* ECHO CONTROL ROOM / polished responsive admin experience */
+body{background:
+ radial-gradient(ellipse at 82% -8%,color-mix(in srgb,var(--admin-accent) 23%,transparent),transparent 42%),
+ radial-gradient(ellipse at 7% 46%,#142b3a55,transparent 34%),
+ linear-gradient(180deg,#090a10,#0c0a11 60%,#090b10);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 80%)}
+.top{position:sticky;top:0;z-index:30;background:#0b080df0;backdrop-filter:blur(18px);padding:16px 18px;border:1px solid #ffffff12;border-top:0;border-radius:0 0 16px 16px;box-shadow:0 14px 42px #0005}
+.brand{font-size:20px;letter-spacing:.14em;text-shadow:0 0 24px color-mix(in srgb,var(--admin-accent) 25%,transparent)}
+.brand:before{content:"◈";display:inline-grid;place-items:center;width:31px;height:31px;margin-inline-end:9px;border:1px solid var(--admin-border);border-radius:9px;color:var(--admin-accent-bright);background:linear-gradient(145deg,var(--admin-panel-top),var(--admin-bg));vertical-align:middle}
+.wrap{width:min(1280px,calc(100% - 30px))}
+#dashboard{animation:dash-in .45s ease both}
+@keyframes dash-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.admin-welcome{position:relative;display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:center;min-height:220px;margin:20px 0;padding:27px 30px;border:1px solid var(--admin-border);border-radius:18px;overflow:hidden;background:linear-gradient(112deg,color-mix(in srgb,var(--admin-panel-top) 96%,var(--admin-accent) 4%),#0e0d15 74%);box-shadow:0 20px 65px #0005}
+.admin-welcome:after{content:"";position:absolute;width:350px;height:350px;border:1px solid color-mix(in srgb,var(--admin-accent) 18%,transparent);border-radius:50%;left:20%;top:-250px;box-shadow:0 0 0 25px #ffffff04,0 0 0 60px #ffffff03;pointer-events:none}
+.admin-kicker{font:10px Inter,sans-serif;letter-spacing:.2em;color:var(--admin-accent-bright);text-transform:uppercase}
+.admin-welcome h2{font-size:clamp(22px,3vw,34px);margin:12px 0 7px;letter-spacing:-.04em}
+.admin-welcome p{max-width:640px;margin:0;color:#b5a1ad;font-size:12px;line-height:1.9}
+.admin-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.admin-shortcuts a{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--admin-border);border-radius:9px;background:#ffffff07;color:#f8edf0;text-decoration:none;font-size:11px;transition:.2s}
+.admin-shortcuts a:hover{border-color:var(--admin-accent);transform:translateY(-2px);background:color-mix(in srgb,var(--admin-accent) 12%,transparent)}
+.admin-welcome-art{position:relative;min-height:160px;display:grid;place-items:center}
+.admin-orbit{width:142px;height:142px;position:relative;border-radius:50%;border:1px solid color-mix(in srgb,var(--admin-accent) 62%,transparent);display:grid;place-items:center;box-shadow:0 0 55px color-mix(in srgb,var(--admin-accent) 15%,transparent),inset 0 0 40px #ffffff07}
+.admin-orbit:before,.admin-orbit:after{content:"";position:absolute;inset:-15px;border:1px dashed color-mix(in srgb,var(--admin-accent) 35%,transparent);border-radius:50%;animation:admin-spin 28s linear infinite}
+.admin-orbit:after{inset:19px;border-style:solid;animation-direction:reverse;animation-duration:19s}
+.admin-orbit strong{font:800 37px Inter,sans-serif;letter-spacing:-.1em;color:var(--admin-accent-bright);text-shadow:0 0 24px var(--admin-accent)}
+.admin-orbit span{position:absolute;bottom:-23px;color:#b99eaa;font:9px Inter,sans-serif;letter-spacing:.18em}
+@keyframes admin-spin{to{transform:rotate(360deg)}}
+.admin-shortcuts a .shortcut-icon{font-size:15px;color:var(--admin-accent-bright)}
+.card{backdrop-filter:blur(10px);transition:border-color .22s,transform .22s,box-shadow .22s}
+.panel-settings{border-radius:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat{position:relative;overflow:hidden;border-radius:14px;min-height:92px;transition:transform .22s,border-color .22s}
+.stat:after{content:"";position:absolute;inset:auto -20px -48px auto;width:100px;height:100px;border:1px solid color-mix(in srgb,var(--admin-accent) 20%,transparent);border-radius:50%;box-shadow:0 0 0 12px #ffffff03}
+.stat:hover{transform:translateY(-3px);border-color:var(--admin-accent)}
+.stat strong{font-size:30px;text-shadow:0 0 20px color-mix(in srgb,var(--admin-accent) 40%,transparent)}
+button{transition:filter .18s,transform .18s,box-shadow .18s}
+button:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 8px 22px color-mix(in srgb,var(--admin-accent) 17%,transparent)}
+.toolbar{gap:16px}
+.toolbar .filters input{min-width:230px}
+.table-wrap{border-radius:14px}
+table{min-width:900px}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#ffffff06}
+th{font-size:11px;letter-spacing:.04em}
+td{line-height:1.7}
+.admin-extra-grid{gap:16px;margin-top:22px}
+.admin-extra{border-radius:15px}
+.admin-extra h2{display:flex;align-items:center;gap:9px}
+.admin-extra h2:before{content:"◈";color:var(--admin-accent-bright);font-size:19px}
+.admin-news-studio{margin:20px 0;border-radius:18px;overflow:hidden}
+.news-studio-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.news-studio-title{display:flex;align-items:center;gap:13px}
+.news-studio-icon{display:grid;place-items:center;width:45px;height:45px;flex:none;border:1px solid var(--admin-border);border-radius:13px;background:linear-gradient(145deg,var(--admin-panel-top),var(--admin-bg));color:var(--admin-accent-bright);font-size:23px;box-shadow:0 0 26px color-mix(in srgb,var(--admin-accent) 13%,transparent)}
+.news-studio-title h2{margin:0 0 4px;font-size:21px}
+.news-studio-title p{margin:0}
+.news-counts{display:flex;gap:7px;flex-wrap:wrap}
+.news-counts span{padding:6px 9px;border:1px solid var(--admin-border);border-radius:20px;background:#ffffff06;color:#d7c5cc;font-size:10px}
+.news-counts b{color:var(--admin-accent-bright)}
+.news-studio-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:16px}
+.news-editor{padding:18px;border:1px solid #ffffff14;border-radius:14px;background:#09070c66}
+.news-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.news-field{display:block;min-width:0}
+.news-field.full{grid-column:1/-1}
+.news-field>span{display:block;margin:4px 0 6px;color:#e8cfd7;font-size:11px;font-weight:700}
+.news-field input,.news-field select,.news-field textarea{width:100%;margin:0;padding:11px 12px;border:1px solid var(--admin-border);border-radius:9px;background:#0d080e;color:white;font:inherit;font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s}
+.news-field textarea{min-height:105px;resize:vertical;line-height:1.8}
+.news-change-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.news-change-grid textarea{min-height:92px}
+@media(max-width:850px){.news-change-grid{grid-template-columns:1fr}}
+.news-field input:focus,.news-field select:focus,.news-field textarea:focus{border-color:var(--admin-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--admin-accent) 12%,transparent)}
+.news-check{display:flex;gap:8px;align-items:center;color:#e8cfd7;font-size:11px}
+.news-check input{width:16px;height:16px;accent-color:var(--admin-accent)}
+.news-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.news-form-actions button{padding:11px 14px}
+.news-form-status{min-height:20px;margin-top:8px;color:var(--admin-accent-bright);font-size:11px}
+.news-preview{position:relative;min-height:195px;border:1px solid var(--admin-border);border-radius:13px;overflow:hidden;background:linear-gradient(135deg,#172c38,#211326 60%,#0b0a12);margin-bottom:12px}
+.news-preview img{width:100%;height:210px;display:block;object-fit:cover}
+.news-preview img.hidden{display:none}
+.news-preview-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 60% 40%,#7b3f6940,transparent 43%),repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 13px)}
+.news-preview-placeholder strong{font:800 33px Inter,sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 0 25px var(--admin-accent)}
+.news-preview-placeholder span{display:block;color:#d7b8c5;font:9px Inter,sans-serif;letter-spacing:.2em;margin-top:8px}
+.news-preview-placeholder.hidden{display:none}
+.news-list{display:grid;gap:10px;align-content:start;max-height:690px;overflow:auto;padding-inline:2px}
+.news-admin-item{display:grid;grid-template-columns:94px minmax(0,1fr);gap:12px;padding:11px;border:1px solid #ffffff13;border-radius:12px;background:linear-gradient(110deg,#ffffff08,#ffffff02);transition:.2s}
+.news-admin-item:hover{border-color:var(--admin-border);transform:translateY(-2px)}
+.news-admin-thumb{width:94px;height:82px;object-fit:cover;border-radius:9px;background:linear-gradient(135deg,#1d3646,#40203a)}
+.news-admin-item h3{font-size:13px;margin:2px 0 5px;line-height:1.5}
+.news-admin-item p{font-size:11px;line-height:1.7;color:#c2adb6;margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.news-admin-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:#b894a1;font-size:10px}
+.news-state{padding:3px 7px;border-radius:20px;background:#ffffff0c;border:1px solid #ffffff18}
+.news-state.published{color:#94efc0;border-color:#2a7551}
+.news-state.scheduled{color:#f2ce8a;border-color:#795e32}
+.news-state.draft{color:#c7b8ff;border-color:#5c4c86}
+.news-admin-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.news-admin-actions button{font-size:10px;padding:6px 8px}
+.news-empty{padding:26px 12px;text-align:center;color:#ad95a1;border:1px dashed var(--admin-border);border-radius:12px;font-size:12px}
+@media(max-width:850px){.admin-welcome{grid-template-columns:1fr}.admin-welcome-art{min-height:120px}.admin-orbit{width:115px;height:115px}.news-studio-layout{grid-template-columns:1fr}.news-list{max-height:none}.news-studio-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.top{position:relative;padding:13px;border-radius:0 0 12px 12px}.admin-welcome{padding:20px 17px;min-height:0}.admin-welcome-art{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{min-height:82px;padding:12px}.stat strong{font-size:24px}.news-editor{padding:12px}.news-editor-grid{grid-template-columns:1fr}.news-field.full{grid-column:auto}.news-admin-item{grid-template-columns:76px minmax(0,1fr);gap:9px}.news-admin-thumb{width:76px;height:72px}.news-counts{width:100%}}
+@media(prefers-reduced-motion:reduce){#dashboard,.admin-orbit:before,.admin-orbit:after{animation:none!important}*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">UNSTABLE <b>// ECHO</b> <span class="sub">ADMIN CONTROL</span><div class="sub">HM_KING · PRIVATE DASHBOARD</div></div><div class="panel-top-controls"><label for="panelLanguage"><span data-i18n="language">زبان</span><select id="panelLanguage" aria-label="Panel language"><option value="fa">فارسی</option><option value="en">English</option></select></label></div></header>
 <section id="loginPanel" class="card login"><h1 class="h" data-i18n="loginTitle">ورود مدیر</h1><p class="muted" data-i18n="loginDesc">این بخش فقط برای مدیر سایت است. رمز عبور در سرور بررسی می‌شود و در سایت ذخیره نمی‌شود.</p><div id="loginServerStatus" class="login-server-status" role="status" aria-live="polite">در حال بررسی ارتباط با سرور…</div><form id="loginForm"><input id="password" type="password" autocomplete="current-password" placeholder="رمز مدیریت" data-i18n-placeholder="adminPassword" required><button id="loginBtn" type="submit" data-i18n="login">ورود به پنل</button></form><div id="loginError" class="error"></div></section>
 <section id="dashboard" class="hidden">
 <div class="toolbar"><div><h1 class="h" data-i18n="userCenter">مرکز مدیریت کاربران</h1><div class="muted" data-i18n="userDesc">بازدیدکنندگان، رکورد Echo Run، کیف پول ECHO POINTS، اسکین و دسترسی</div></div><div class="actions"><button class="secondary" id="refreshBtn" data-i18n="refresh">به‌روزرسانی</button><button class="secondary" id="backupBtn" data-i18n="backup">دانلود پشتیبان</button><label class="secondary" style="padding:10px 12px;border-radius:9px;cursor:pointer;font-size:12px"><span data-i18n="chooseBackup">انتخاب فایل پشتیبان</span><input id="restoreFile" type="file" accept="application/json,.json" hidden></label><button class="danger" id="logoutBtn" data-i18n="logout">خروج امن</button></div></div>
+
+<section class="admin-welcome">
+ <div>
+  <span class="admin-kicker">ECHO CONTROL ROOM / 01</span>
+  <h2>مرکز فرماندهی UNSTABLE // ECHO</h2>
+  <p>مدیریت کاربران، خبرها و تغییرات پروژه در یک فضای یکپارچه. از اینجا می‌توانی اطلاعیه منتشر کنی، خبرها را زمان‌بندی کنی و وضعیت جامعه را بررسی کنی.</p>
+  <nav class="admin-shortcuts" aria-label="Admin shortcuts">
+   <a href="#newsStudio"><span class="shortcut-icon">▤</span> مدیریت خبرها</a>
+   <a href="#userStats"><span class="shortcut-icon">◉</span> آمار کاربران</a>
+   <a href="#communityAdmin"><span class="shortcut-icon">◎</span> جامعه و نظرات</a>
+   <a href="#reportsAdmin"><span class="shortcut-icon">▧</span> گزارش‌های پروژه</a>
+  </nav>
+ </div>
+ <div class="admin-welcome-art" aria-hidden="true"><div class="admin-orbit"><strong>UE</strong><span>HM_KING · ADMIN</span></div></div>
+</section>
+
 <section class="card panel-settings" id="panelSettings"><div class="panel-settings-title"><div><h2 data-i18n="appearance">شخصی‌سازی پنل</h2><p class="muted" data-i18n="appearanceDesc">تنظیمات ظاهری فقط در همین مرورگر ذخیره می‌شوند.</p></div><span class="settings-saved" id="panelSettingsStatus" aria-live="polite"></span></div><div class="settings-grid"><label><span data-i18n="accentColor">رنگ اصلی</span><select id="panelTheme"><option value="rose" data-i18n="themeRose">قرمز</option><option value="violet" data-i18n="themeViolet">بنفش</option><option value="cyan" data-i18n="themeCyan">فیروزه‌ای</option><option value="lime" data-i18n="themeLime">سبز نئونی</option></select></label><label><span data-i18n="density">تراکم پنل</span><select id="panelDensity"><option value="comfortable" data-i18n="comfortable">راحت</option><option value="compact" data-i18n="compact">فشرده</option></select></label><label><span data-i18n="textSize">اندازه نوشته</span><select id="panelTextSize"><option value="0.9" data-i18n="small">کوچک</option><option value="1" data-i18n="medium">متوسط</option><option value="1.12" data-i18n="large">بزرگ</option></select></label><label><span data-i18n="neonGlow">شدت نئون</span><select id="panelNeonGlow"><option value="low" data-i18n="neonLow">کم</option><option value="medium" data-i18n="neonMedium">متوسط</option><option value="high" data-i18n="neonHigh">زیاد</option></select></label></div></section>
-<div class="stats"><div class="stat"><strong id="total">0</strong><span data-i18n="users">کل کاربران ثبت‌شده</span></div><div class="stat"><strong id="banned">0</strong><span data-i18n="bannedUsers">کاربران مسدود</span></div><div class="stat"><strong id="tested">0</strong><span data-i18n="testedUsers">کاربران دارای نتیجه آزمون</span></div><div class="stat"><strong id="pendingComments">0</strong><span data-i18n="pendingCommentsLabel">نظرات در انتظار تأیید</span></div></div>
+<div class="stats" id="userStats"><div class="stat"><strong id="total">0</strong><span data-i18n="users">کل کاربران ثبت‌شده</span></div><div class="stat"><strong id="banned">0</strong><span data-i18n="bannedUsers">کاربران مسدود</span></div><div class="stat"><strong id="tested">0</strong><span data-i18n="testedUsers">کاربران دارای نتیجه آزمون</span></div><div class="stat"><strong id="pendingComments">0</strong><span data-i18n="pendingCommentsLabel">نظرات در انتظار تأیید</span></div></div>
+
+<section class="card admin-news-studio" id="newsStudio">
+ <div class="news-studio-head">
+  <div class="news-studio-title"><div class="news-studio-icon" aria-hidden="true">▤</div><div><h2 data-i18n="newsStudio">استودیو خبر ECHO</h2><p class="muted" data-i18n="newsStudioDesc">خبر، پچ‌نوت، اطلاعیه و رویداد را مستقیم از پنل منتشر یا زمان‌بندی کن.</p></div></div>
+  <div class="news-counts"><span><b id="newsTotal">0</b> <span data-i18n="newsTotal">کل خبرها</span></span><span><b id="newsPublished">0</b> <span data-i18n="newsPublished">منتشرشده</span></span><span><b id="newsScheduled">0</b> <span data-i18n="newsScheduled">زمان‌بندی‌شده</span></span></div>
+ </div>
+ <div class="news-studio-layout">
+  <form class="news-editor" id="newsForm">
+   <input id="newsEditId" type="hidden">
+   <div class="news-editor-grid">
+    <label class="news-field full"><span data-i18n="newsTitleLabel">عنوان خبر</span><input id="newsTitle" maxlength="120" required placeholder="مثلاً ECHO v2.0 — New Season"></label>
+    <label class="news-field full"><span data-i18n="newsSummaryLabel">خلاصه کوتاه</span><input id="newsSummary" maxlength="360" placeholder="خلاصه‌ای که روی صفحه اصلی نمایش داده می‌شود"></label>
+    <label class="news-field"><span data-i18n="newsCategoryLabel">دسته‌بندی</span><select id="newsCategory"><option value="UPDATE">UPDATE / بروزرسانی</option><option value="PATCH NOTES">PATCH NOTES / جزئیات تغییرات</option><option value="COMMUNITY">COMMUNITY / جامعه</option><option value="EVENT">EVENT / رویداد</option><option value="NOTICE">NOTICE / اطلاعیه</option></select></label>
+    <label class="news-field"><span data-i18n="newsStatusLabel">وضعیت انتشار</span><select id="newsStatus"><option value="draft">پیش‌نویس</option><option value="published">انتشار فوری</option><option value="scheduled">زمان‌بندی‌شده</option></select></label>
+    <label class="news-field full"><span data-i18n="newsBodyLabel">متن کامل خبر</span><textarea id="newsContent" maxlength="12000" required placeholder="توضیح کامل تغییرات، قابلیت‌های تازه، رفع باگ‌ها و موارد مهم..."></textarea></label>
+    <div class="news-change-grid">
+     <label class="news-field"><span data-i18n="newsAddedLabel">قابلیت‌های اضافه‌شده</span><textarea id="newsAdded" maxlength="3600" rows="4" placeholder="هر مورد را در یک خط بنویس"></textarea></label>
+     <label class="news-field"><span data-i18n="newsImprovedLabel">بهبودها و ارتقاها</span><textarea id="newsImproved" maxlength="3600" rows="4" placeholder="هر مورد را در یک خط بنویس"></textarea></label>
+     <label class="news-field"><span data-i18n="newsFixedLabel">رفع اشکال‌ها</span><textarea id="newsFixed" maxlength="3600" rows="4" placeholder="هر مورد را در یک خط بنویس"></textarea></label>
+    </div>
+    <label class="news-field full"><span data-i18n="newsImageLabel">آدرس تصویر کاور (اختیاری)</span><input id="newsImage" type="url" maxlength="1000" placeholder="https://example.com/news-cover.jpg"></label>
+    <label class="news-field"><span data-i18n="newsDateLabel">زمان انتشار</span><input id="newsSchedule" type="datetime-local"></label>
+    <label class="news-check"><input id="newsFeatured" type="checkbox"><span data-i18n="newsFeaturedLabel">نمایش ویژه در صفحه اصلی</span></label>
+   </div>
+   <div class="news-form-actions"><button type="submit" id="newsSubmit" data-i18n="newsPublishButton">ذخیره و انتشار خبر</button><button type="button" class="secondary" id="newsCancel" data-i18n="newsCancelButton">لغو ویرایش</button></div>
+   <div class="news-form-status" id="newsFormStatus" role="status" aria-live="polite"></div>
+  </form>
+  <div>
+   <div class="news-preview"><div class="news-preview-placeholder" id="newsPreviewPlaceholder"><div><strong>ECHO NEWS</strong><span>HM_KING · OFFICIAL SIGNAL</span></div></div><img class="hidden" id="newsPreviewImage" alt="News cover preview"></div>
+   <div class="news-list" id="adminNewsList"><div class="news-empty" data-i18n="newsLoading">در حال دریافت خبرها…</div></div>
+  </div>
+ </div>
+</section>
+
 <div class="toolbar"><div class="filters"><input id="search" placeholder="جست‌وجو با نام کاربر..." data-i18n-placeholder="searchPlaceholder"><select id="userFilter" aria-label="Filter users"><option value="all" data-i18n="filterAll">همه کاربران</option><option value="active" data-i18n="filterActive">کاربران فعال</option><option value="banned" data-i18n="filterBanned">مسدودها</option><option value="tested" data-i18n="filterTested">دارای آزمون</option><option value="manualRank" data-i18n="filterManualRank">دارای رنک دستی</option></select></div><span class="muted" id="status">در انتظار دریافت اطلاعات</span></div>
 <div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th data-i18n="user">کاربر</th><th data-i18n="ip">IP آخرین اتصال</th><th data-i18n="visits">بازدید</th><th data-i18n="lastSeen">آخرین حضور</th><th data-i18n="latestTest">نتیجه آزمون</th><th data-i18n="bestScore">بهترین امتیاز بازی</th><th data-i18n="walletBalance">موجودی کیف پول</th><th data-i18n="playtime">پلی‌تایم</th><th data-i18n="rank">رنک</th><th data-i18n="assignedSkin">اسکین اختصاص‌یافته</th><th data-i18n="state">وضعیت</th><th data-i18n="controls">کنترل‌ها</th></tr></thead><tbody id="rows"><tr><td colspan="12" class="empty" data-i18n="noData">هنوز داده‌ای دریافت نشده است.</td></tr></tbody></table></div></div>
 <div class="admin-extra-grid">
- <section class="card admin-extra"><h2 data-i18n="commentsManagement">مدیریت نظرات کاربران</h2><p class="muted" data-i18n="commentsDesc">نظرات ابتدا در صف بررسی قرار می‌گیرند. فقط موارد تأییدشده در سایت عمومی دیده می‌شوند.</p><div id="commentStatus" class="muted">در حال دریافت نظرات…</div><div id="adminComments"></div></section>
- <section class="card admin-extra"><h2 data-i18n="dailyReport">گزارش روزانه پروژه</h2><p class="muted" data-i18n="dailyReportDesc">گزارش تغییرات، فایل‌ها، باگ‌ها، تست‌ها و کارهای باقی‌مانده را ثبت کن.</p>
+ <section class="card admin-extra" id="communityAdmin"><h2 data-i18n="commentsManagement">مدیریت نظرات کاربران</h2><p class="muted" data-i18n="commentsDesc">نظرات ابتدا در صف بررسی قرار می‌گیرند. فقط موارد تأییدشده در سایت عمومی دیده می‌شوند.</p><div id="commentStatus" class="muted">در حال دریافت نظرات…</div><div id="adminComments"></div></section>
+ <section class="card admin-extra" id="reportsAdmin"><h2 data-i18n="dailyReport">گزارش روزانه پروژه</h2><p class="muted" data-i18n="dailyReportDesc">گزارش تغییرات، فایل‌ها، باگ‌ها، تست‌ها و کارهای باقی‌مانده را ثبت کن.</p>
   <form id="reportForm">
    <label for="reportSummary" data-i18n="reportSummary">خلاصه تغییرات *</label><textarea id="reportSummary" maxlength="1600" required></textarea>
    <label for="reportFiles" data-i18n="reportFiles">فایل‌های ویرایش‌شده</label><textarea id="reportFiles" maxlength="1200" placeholder="index.html, server.js, ..."></textarea>
@@ -55,13 +205,37 @@ html[dir="ltr"] th,html[dir="ltr"] td{text-align:left}
 </main>
 <script>
 const API='https://unstable-echo-api.onrender.com';
-let token=sessionStorage.getItem('echoAdminToken')||'',visitors=[],walletReady=false,rankThresholds=[];
+let token=sessionStorage.getItem('echoAdminToken')||'',visitors=[],walletReady=false,rankThresholds=[],adminNewsItems=[];
 let panelLanguage=localStorage.getItem('echoAdminLanguage')==='en'?'en':'fa';
 const $=id=>document.getElementById(id);
 const translations={
  fa:{language:'زبان',loginTitle:'ورود مدیر',loginDesc:'این بخش فقط برای مدیر سایت است. رمز عبور در سرور بررسی می‌شود و در سایت ذخیره نمی‌شود.',adminNotConfigured:'ورود مدیر روی سرور تنظیم نشده است. در Render بخش Environment متغیر ADMIN_PASSWORD را بررسی کن.',serverChecking:'در حال بررسی ارتباط با سرور…',serverReady:'سرور در دسترس است و تنظیم ورود مدیر شناسایی شد.',serverOffline:'ارتباط با سرور برقرار نشد. وضعیت سرویس Render و اتصال اینترنت را بررسی کن.',sessionExpired:'نشست قبلی منقضی شده است؛ دوباره وارد شو.',rateLimited:'تعداد تلاش‌های ورود زیاد بوده است. ۱۵ دقیقه بعد دوباره امتحان کن.',adminPasswordWrong:'رمز مدیریت صحیح نیست.',adminPassword:'رمز مدیریت',login:'ورود به پنل',userCenter:'مرکز مدیریت کاربران',userDesc:'بازدیدکنندگان، رکورد Echo Run، کیف پول ECHO POINTS، اسکین و دسترسی',refresh:'به‌روزرسانی',backup:'دانلود پشتیبان',chooseBackup:'انتخاب فایل پشتیبان',logout:'خروج امن',appearance:'شخصی‌سازی پنل',appearanceDesc:'تنظیمات ظاهری فقط در همین مرورگر ذخیره می‌شوند.',neonGlow:'شدت نئون',neonLow:'کم',neonMedium:'متوسط',neonHigh:'زیاد',accentColor:'رنگ اصلی',themeRose:'قرمز',themeViolet:'بنفش',themeCyan:'فیروزه‌ای',themeLime:'سبز نئونی',density:'تراکم پنل',comfortable:'راحت',compact:'فشرده',textSize:'اندازه نوشته',small:'کوچک',medium:'متوسط',large:'بزرگ',users:'کل کاربران ثبت‌شده',bannedUsers:'کاربران مسدود',testedUsers:'کاربران دارای نتیجه آزمون',pendingCommentsLabel:'نظرات در انتظار تأیید',searchPlaceholder:'جست‌وجو با نام کاربر...',filterAll:'همه کاربران',filterActive:'کاربران فعال',filterBanned:'مسدودها',filterTested:'دارای آزمون',filterManualRank:'دارای رنک دستی',user:'کاربر',ip:'IP آخرین اتصال',visits:'بازدید',lastSeen:'آخرین حضور',latestTest:'نتیجه آزمون',bestScore:'بهترین امتیاز بازی',walletBalance:'موجودی کیف پول',playtime:'پلی‌تایم',rank:'رنک',assignedSkin:'اسکین اختصاص‌یافته',state:'وضعیت',controls:'کنترل‌ها',commentsManagement:'مدیریت نظرات کاربران',commentsDesc:'نظرات ابتدا در صف بررسی قرار می‌گیرند. فقط موارد تأییدشده در سایت عمومی دیده می‌شوند.',dailyReport:'گزارش روزانه پروژه',dailyReportDesc:'گزارش تغییرات، فایل‌ها، باگ‌ها، تست‌ها و کارهای باقی‌مانده را ثبت کن.',reportSummary:'خلاصه تغییرات *',reportFiles:'فایل‌های ویرایش‌شده',reportBugs:'باگ‌ها و وضعیت آن‌ها',reportTests:'تست‌های اجراشده و نتیجه',reportRemaining:'کارهای باقی‌مانده',saveReport:'ذخیره گزارش روزانه',footer:'UNSTABLE // ECHO · پنل خصوصی مدیریت · HM_KING',waiting:'در انتظار دریافت اطلاعات',loading:'در حال دریافت...',noData:'هنوز داده‌ای دریافت نشده است.',notFound:'کاربری پیدا نشد.',noTest:'هنوز نتیجه آزمون ثبت نشده',ban:'مسدود کردن',unban:'رفع مسدودی',addScore:'افزودن امتیاز رکورد',wallet:'مدیریت کیف پول',assignSkin:'اختصاص اسکین',removeSkin:'حذف اسکین',setRank:'ثبت رنک',autoRank:'رنک خودکار',selectRank:'انتخاب رنک',active:'فعال',banned:'مسدود',updated:'آخرین به‌روزرسانی',storageReady:'ذخیره‌سازی دائمی: Supabase',storageWarning:'هشدار: ذخیره‌سازی دائمی فعال نیست',commentsRecent:'نظر اخیر',noComments:'هنوز نظری ثبت نشده است.',commentsLoadError:'نظرات بارگذاری نشدند: ',reportSaved:'گزارش ذخیره شد.',reportSaving:'در حال ذخیره…',reportLoadError:'گزارش‌ها بارگذاری نشدند: ',fileLabel:'فایل‌ها: ',testsLabel:'تست‌ها: ',bugsLabel:'باگ‌ها: ',remainingLabel:'باقی‌مانده: ',confirmRestore:'بازیابی پشتیبان، داده‌های فعلی کاربران، نظرات و گزارش‌ها را جایگزین می‌کند. ادامه می‌دهی؟',restoreDone:'بازیابی انجام شد. کاربران: ',commentsCount:' · نظرات: ',restoreFailed:'بازیابی ناموفق بود: ',backupFailed:'پشتیبان‌گیری ناموفق بود: ',changesSaved:'تنظیمات ذخیره شد.',manual:'دستی',automatic:'خودکار',rankSetError:'ابتدا یک رنک انتخاب کن.'},
  en:{language:'Language',loginTitle:'Administrator sign in',loginDesc:'This area is restricted to the site administrator. The password is verified by the server and is not stored in the page.',adminNotConfigured:'Admin login is not configured on the server. Check the ADMIN_PASSWORD variable in Render → Environment.',serverChecking:'Checking server connection…',serverReady:'Server is reachable and admin login is configured.',serverOffline:'Could not reach the server. Check the Render service and your connection.',sessionExpired:'Your previous session expired. Sign in again.',rateLimited:'Too many login attempts. Wait 15 minutes before trying again.',adminPasswordWrong:'The admin password is incorrect.',adminPassword:'Admin password',login:'Sign in',userCenter:'User control center',userDesc:'Visitors, Echo Run records, ECHO POINTS wallet, skins and access',refresh:'Refresh',backup:'Download backup',chooseBackup:'Choose backup file',logout:'Secure logout',appearance:'Panel customization',appearanceDesc:'Appearance settings are saved only in this browser.',neonGlow:'Neon intensity',neonLow:'Low',neonMedium:'Medium',neonHigh:'High',accentColor:'Accent color',themeRose:'Rose',themeViolet:'Violet',themeCyan:'Cyan',themeLime:'Neon lime',density:'Panel density',comfortable:'Comfortable',compact:'Compact',textSize:'Text size',small:'Small',medium:'Medium',large:'Large',users:'Registered users',bannedUsers:'Banned users',testedUsers:'Users with quiz results',pendingCommentsLabel:'Comments awaiting review',searchPlaceholder:'Search by player name...',filterAll:'All users',filterActive:'Active users',filterBanned:'Banned users',filterTested:'Users with tests',filterManualRank:'Manual rank assigned',user:'User',ip:'Last connection IP',visits:'Visits',lastSeen:'Last seen',latestTest:'Quiz result',bestScore:'Best game score',walletBalance:'Wallet balance',playtime:'Playtime',rank:'Rank',assignedSkin:'Assigned skin',state:'Status',controls:'Actions',commentsManagement:'Community comments',commentsDesc:'New comments enter the review queue. Only approved comments appear publicly.',dailyReport:'Daily project report',dailyReportDesc:'Record changes, files, bugs, tests and remaining work.',reportSummary:'Change summary *',reportFiles:'Files changed',reportBugs:'Bugs and status',reportTests:'Tests performed and results',reportRemaining:'Remaining work',saveReport:'Save daily report',footer:'UNSTABLE // ECHO · Private admin area · HM_KING',waiting:'Waiting for data',loading:'Loading...',noData:'No data has been received yet.',notFound:'No matching user found.',noTest:'No quiz result yet',ban:'Ban',unban:'Unban',addScore:'Adjust game score',wallet:'Manage wallet',assignSkin:'Assign skin',removeSkin:'Remove skin',setRank:'Apply rank',autoRank:'Use automatic rank',selectRank:'Select rank',active:'Active',banned:'Banned',updated:'Last updated',storageReady:'Durable storage: Supabase',storageWarning:'Warning: durable storage is not enabled',commentsRecent:'recent comments',noComments:'No comments have been submitted yet.',commentsLoadError:'Could not load comments: ',reportSaved:'Report saved.',reportSaving:'Saving…',reportLoadError:'Could not load reports: ',fileLabel:'Files: ',testsLabel:'Tests: ',bugsLabel:'Bugs: ',remainingLabel:'Remaining: ',confirmRestore:'Restoring this backup will replace current users, comments and reports. Continue?',restoreDone:'Backup restored. Users: ',commentsCount:' · Comments: ',restoreFailed:'Restore failed: ',backupFailed:'Backup failed: ',changesSaved:'Settings saved.',manual:'Manual',automatic:'Automatic',rankSetError:'Choose a rank first.'}
 };
+Object.assign(translations.fa,{
+ newsStudio:'استودیو خبر ECHO',newsStudioDesc:'خبر، پچ‌نوت، اطلاعیه و رویداد را مستقیم از پنل منتشر یا زمان‌بندی کن.',
+ newsTitleLabel:'عنوان خبر',newsSummaryLabel:'خلاصه کوتاه',newsCategoryLabel:'دسته‌بندی',newsStatusLabel:'وضعیت انتشار',
+ newsBodyLabel:'متن کامل خبر',newsAddedLabel:'قابلیت‌های اضافه‌شده',newsImprovedLabel:'بهبودها و ارتقاها',newsFixedLabel:'رفع اشکال‌ها',newsImageLabel:'آدرس تصویر کاور (اختیاری)',newsDateLabel:'زمان انتشار',
+ newsFeaturedLabel:'نمایش ویژه در صفحه اصلی',newsPublishButton:'ذخیره و انتشار خبر',newsCancelButton:'لغو ویرایش',
+ newsTotal:'کل خبرها',newsPublished:'منتشرشده',newsScheduled:'زمان‌بندی‌شده',newsLoading:'در حال دریافت خبرها…',
+ newsEmpty:'هنوز خبری ثبت نشده است.',newsSaved:'خبر ذخیره شد.',newsSaving:'در حال ذخیره خبر…',
+ newsDeleteConfirm:'این خبر برای همیشه حذف شود؟',newsEdit:'ویرایش',newsDelete:'حذف',newsPublish:'انتشار',
+ newsUnpublish:'بازگشت به پیش‌نویس',newsDraft:'پیش‌نویس',newsStatusPublished:'منتشرشده',newsStatusScheduled:'زمان‌بندی‌شده',
+ newsLoadError:'بارگذاری خبرها ناموفق بود: ',newsImageInvalid:'آدرس تصویر باید با http یا https شروع شود.',
+ newsDateInvalid:'برای زمان‌بندی، تاریخ و ساعت معتبر انتخاب کن.',newsPreviewEmpty:'ECHO NEWS · HM_KING'
+});
+Object.assign(translations.en,{
+ newsStudio:'ECHO News Studio',newsStudioDesc:'Create, publish or schedule updates, patch notes, announcements and events.',
+ newsTitleLabel:'News title',newsSummaryLabel:'Short summary',newsCategoryLabel:'Category',newsStatusLabel:'Publishing status',
+ newsBodyLabel:'Full article',newsAddedLabel:'New features added',newsImprovedLabel:'Improvements and upgrades',newsFixedLabel:'Bug fixes',newsImageLabel:'Cover image URL (optional)',newsDateLabel:'Publication date and time',
+ newsFeaturedLabel:'Feature on the homepage',newsPublishButton:'Save and publish news',newsCancelButton:'Cancel editing',
+ newsTotal:'total',newsPublished:'published',newsScheduled:'scheduled',newsLoading:'Loading news…',
+ newsEmpty:'No news articles yet.',newsSaved:'News article saved.',newsSaving:'Saving news article…',
+ newsDeleteConfirm:'Permanently delete this news article?',newsEdit:'Edit',newsDelete:'Delete',newsPublish:'Publish',
+ newsUnpublish:'Move to draft',newsDraft:'Draft',newsStatusPublished:'Published',newsStatusScheduled:'Scheduled',
+ newsLoadError:'Could not load news: ',newsImageInvalid:'The cover image URL must use http or https.',
+ newsDateInvalid:'Choose a valid date and time for scheduling.',newsPreviewEmpty:'ECHO NEWS · HM_KING'
+});
 const t=key=>(translations[panelLanguage]&&translations[panelLanguage][key])||translations.fa[key]||key;
 function applyLanguage(){
  document.documentElement.lang=panelLanguage;document.documentElement.dir=panelLanguage==='fa'?'rtl':'ltr';
@@ -174,7 +348,7 @@ async function load(includeDetails=true){
   $('tested').textContent=visitors.filter(v=>v.tests?.length).length;render();
   const storageLabel=health.storageMode==='supabase-postgres'?' · '+t('storageReady'):' · '+t('storageWarning');
   $('status').textContent=t('updated')+': '+new Date().toLocaleTimeString(panelLanguage==='fa'?'fa-IR':'en-US')+storageLabel;
-  if(includeDetails){await Promise.all([loadComments(),loadReports()]);}
+  if(includeDetails){await Promise.all([loadComments(),loadReports(),loadNews()]);}
  }catch(err){$('status').textContent=err.message;if(/session|sign in|ورود/i.test(err.message)){clearAdminToken();enter()}}
  finally{adminLoadInFlight=false}
 }
@@ -221,6 +395,118 @@ $('reportForm').addEventListener('submit',async event=>{
  catch(err){$('reportStatus').textContent=err.message}
  finally{button.disabled=false}
 });
+
+function newsStatusText(status){
+ if(status==='published')return t('newsStatusPublished');
+ if(status==='scheduled')return t('newsStatusScheduled');
+ return t('newsDraft');
+}
+function localDateTime(value){
+ const dateValue=value?new Date(value):new Date();
+ if(!Number.isFinite(dateValue.getTime()))return '';
+ const local=new Date(dateValue.getTime()-dateValue.getTimezoneOffset()*60000);
+ return local.toISOString().slice(0,16);
+}
+function previewNewsImage(){
+ const value=$('newsImage').value.trim();
+ const image=$('newsPreviewImage'),placeholder=$('newsPreviewPlaceholder');
+ if(!value){image.classList.add('hidden');image.removeAttribute('src');placeholder.classList.remove('hidden');return}
+ try{
+  const url=new URL(value);
+  if(!['http:','https:'].includes(url.protocol))throw new Error('invalid');
+  image.onload=()=>{image.classList.remove('hidden');placeholder.classList.add('hidden')};
+  image.onerror=()=>{image.classList.add('hidden');placeholder.classList.remove('hidden')};
+  image.src=url.href;
+ }catch{image.classList.add('hidden');placeholder.classList.remove('hidden')}
+}
+async function loadNews(){
+ try{
+  const data=await request('/api/admin/news');
+  adminNewsItems=Array.isArray(data.items)?data.items:[];
+  $('newsTotal').textContent=data.total||0;
+  $('newsPublished').textContent=data.published||0;
+  $('newsScheduled').textContent=data.scheduled||0;
+  renderAdminNews();
+ }catch(error){
+  $('adminNewsList').textContent=t('newsLoadError')+error.message;
+ }
+}
+function renderAdminNews(){
+ const list=$('adminNewsList');list.replaceChildren();
+ if(!adminNewsItems.length){const empty=document.createElement('div');empty.className='news-empty';empty.textContent=t('newsEmpty');list.append(empty);return}
+ for(const item of adminNewsItems){
+  const card=document.createElement('article');card.className='news-admin-item';
+  const thumb=document.createElement('img');thumb.className='news-admin-thumb';thumb.alt='';thumb.loading='lazy';
+  if(item.imageUrl)thumb.src=item.imageUrl;
+  const body=document.createElement('div');
+  const title=document.createElement('h3');title.textContent=item.title;
+  const summary=document.createElement('p');summary.textContent=item.summary||'';
+  const meta=document.createElement('div');meta.className='news-admin-meta';
+  const state=document.createElement('span');state.className='news-state '+(item.status||'draft');state.textContent=newsStatusText(item.status);
+  const category=document.createElement('span');category.textContent=item.category||'UPDATE';
+  const time=document.createElement('time');time.dateTime=item.publishAt||item.createdAt;time.textContent=date(item.publishAt||item.createdAt);
+  meta.append(state,category,time);body.append(title,summary,meta);
+  const actions=document.createElement('div');actions.className='news-admin-actions';
+  const make=(label,fn,kind='secondary')=>{const button=document.createElement('button');button.type='button';button.className=kind;button.textContent=label;button.addEventListener('click',fn);actions.append(button)};
+  make(t('newsEdit'),()=>editNews(item));
+  if(item.status==='draft')make(t('newsPublish'),()=>newsAction(item.id,'publish'));
+  else make(t('newsUnpublish'),()=>newsAction(item.id,'draft'));
+  make(t('newsDelete'),()=>newsAction(item.id,'delete'),'danger');
+  body.append(actions);card.append(thumb,body);list.append(card);
+ }
+}
+function editNews(item){
+ $('newsEditId').value=item.id;
+ $('newsTitle').value=item.title||'';
+ $('newsSummary').value=item.summary||'';
+ $('newsContent').value=item.content||'';
+ $('newsAdded').value=Array.isArray(item.added)?item.added.join('\n'):'';
+ $('newsImproved').value=Array.isArray(item.improved)?item.improved.join('\n'):'';
+ $('newsFixed').value=Array.isArray(item.fixed)?item.fixed.join('\n'):'';
+ $('newsCategory').value=item.category||'UPDATE';
+ $('newsStatus').value=item.status||'draft';
+ $('newsImage').value=item.imageUrl||'';
+ $('newsSchedule').value=localDateTime(item.publishAt||item.createdAt);
+ $('newsFeatured').checked=item.featured===true;
+ $('newsSubmit').textContent=panelLanguage==='fa'?'ذخیره تغییرات خبر':'Save news changes';
+ $('newsFormStatus').textContent=panelLanguage==='fa'?'در حال ویرایش خبر انتخاب‌شده':'Editing selected article';
+ previewNewsImage();
+ $('newsForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetNewsForm(){
+ $('newsForm').reset();$('newsEditId').value='';$('newsSchedule').value=localDateTime();
+ $('newsSubmit').textContent=t('newsPublishButton');$('newsFormStatus').textContent='';
+ previewNewsImage();
+}
+async function newsAction(id,action){
+ if(action==='delete'&&!confirm(t('newsDeleteConfirm')))return;
+ try{await request('/api/admin/news/'+encodeURIComponent(id)+'/action',{method:'POST',body:JSON.stringify({action})});await loadNews();if($('newsEditId').value===id)resetNewsForm()}
+ catch(error){alert(error.message)}
+}
+$('newsForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const status=$('newsStatus').value,publishAt=$('newsSchedule').value;
+ if(status==='scheduled'&&!publishAt){$('newsFormStatus').textContent=t('newsDateInvalid');return}
+ const imageUrl=$('newsImage').value.trim();
+ if(imageUrl){try{const url=new URL(imageUrl);if(!['http:','https:'].includes(url.protocol))throw new Error()}catch{$('newsFormStatus').textContent=t('newsImageInvalid');return}}
+ const lines=id=>$(id).value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).slice(0,20);
+ const payload={title:$('newsTitle').value,summary:$('newsSummary').value,content:$('newsContent').value,added:lines('newsAdded'),improved:lines('newsImproved'),fixed:lines('newsFixed'),category:$('newsCategory').value,status,publishAt:publishAt?new Date(publishAt).toISOString():new Date().toISOString(),imageUrl,featured:$('newsFeatured').checked};
+ const id=$('newsEditId').value,button=$('newsSubmit');button.disabled=true;$('newsFormStatus').textContent=t('newsSaving');
+ try{
+  await request(id?'/api/admin/news/'+encodeURIComponent(id):'/api/admin/news',{method:'POST',body:JSON.stringify(payload)});
+  $('newsFormStatus').textContent=t('newsSaved');resetNewsForm();await loadNews();
+ }catch(error){$('newsFormStatus').textContent=error.message}
+ finally{button.disabled=false}
+});
+$('newsImage').addEventListener('input',previewNewsImage);
+$('newsCancel').addEventListener('click',resetNewsForm);
+$('newsStatus').addEventListener('change',()=>{
+ const scheduled=$('newsStatus').value==='scheduled';
+ $('newsSchedule').required=scheduled;
+ if(scheduled&&!$('newsSchedule').value)$('newsSchedule').value=localDateTime(new Date(Date.now()+60*60*1000).toISOString());
+});
+$('newsSchedule').value=localDateTime();
+
 async function action(v,act,extra={}){try{await request('/api/admin/visitor/'+encodeURIComponent(v.id)+'/action',{method:'POST',body:JSON.stringify({action:act,...extra})});await load()}catch(err){alert(err.message)}}
 $('backupBtn').onclick=async()=>{
  try{const data=await request('/api/admin/backup');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='unstable-echo-backup-'+new Date().toISOString().slice(0,10)+'.json';link.click();URL.revokeObjectURL(url)}
@@ -232,5 +518,5 @@ $('restoreFile').addEventListener('change',async event=>{
  catch(err){alert(t('restoreFailed')+err.message)}
  finally{event.target.value=''}
 });
-$('refreshBtn').onclick=load;$('search').oninput=render;$('userFilter').onchange=render;$('panelLanguage').onchange=()=>{panelLanguage=$('panelLanguage').value;try{localStorage.setItem('echoAdminLanguage',panelLanguage)}catch{}applyLanguage();loadComments();loadReports()};$('panelTheme').onchange=applyPanelPreferences;$('panelDensity').onchange=applyPanelPreferences;$('panelTextSize').onchange=applyPanelPreferences;$('panelNeonGlow').onchange=applyPanelPreferences;$('logoutBtn').onclick=()=>{token='';sessionStorage.removeItem('echoAdminToken');enter()};setInterval(()=>{if(token&&!document.hidden)load(false)},60000);applyLanguage();refreshAdminServerStatus();enter();
+$('refreshBtn').onclick=load;$('search').oninput=render;$('userFilter').onchange=render;$('panelLanguage').onchange=()=>{panelLanguage=$('panelLanguage').value;try{localStorage.setItem('echoAdminLanguage',panelLanguage)}catch{}applyLanguage();loadComments();loadReports();loadNews()};$('panelTheme').onchange=applyPanelPreferences;$('panelDensity').onchange=applyPanelPreferences;$('panelTextSize').onchange=applyPanelPreferences;$('panelNeonGlow').onchange=applyPanelPreferences;$('logoutBtn').onclick=()=>{token='';sessionStorage.removeItem('echoAdminToken');enter()};setInterval(()=>{if(token&&!document.hidden)load(false)},60000);applyLanguage();refreshAdminServerStatus();enter();
 </script></body></html>

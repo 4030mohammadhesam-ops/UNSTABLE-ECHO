@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b12"><meta name="description" content="Official UNSTABLE // ECHO news, updates, patch notes and community announcements.">
+<meta property="og:title" content="ECHO NEWS // UNSTABLE"><meta property="og:description" content="Updates, patch notes and official announcements from HM_KING.">
+<title>ECHO NEWS // UNSTABLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080a12;--panel:#111827;--panel2:#151f31;--line:#2b3850;--muted:#9aa8bd;--text:#f5f7fc;--lime:#c8ff55;--cyan:#5de4f2;--violet:#a98bff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 72% -15%,#253457 0,transparent 42%),radial-gradient(ellipse at 0 55%,#21183a 0,transparent 33%),var(--bg);color:var(--text);font-family:Inter,Vazirmatn,sans-serif}
+button,input{font:inherit}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+.top{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #ffffff16}
+.brand{font-weight:800;font-size:16px;letter-spacing:.13em;color:#fff;text-decoration:none}.brand b{color:var(--lime)}.creator{display:block;margin-top:4px;color:#8794aa;font:9px 'DM Mono';letter-spacing:.16em}.creator strong{color:var(--lime)}
+.top-actions{display:flex;align-items:center;gap:10px}.top-link,.lang{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#111827;color:#dfe7f5;text-decoration:none;font-size:11px}
+.lang{cursor:pointer}.hero{position:relative;margin:38px 0 28px;padding:clamp(25px,5vw,54px);border:1px solid #ffffff1b;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,#111827ed,#101624db 62%,#201a30e8);box-shadow:0 28px 80px #0007}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49%,#c8ff5506 50%,transparent 51%),linear-gradient(0deg,transparent 49%,#5de4f206 50%,transparent 51%);background-size:42px 42px;mask-image:linear-gradient(90deg,#000,transparent)}
+.hero:after{content:"";position:absolute;width:300px;height:300px;right:7%;top:-170px;border:1px solid #c8ff5533;border-radius:50%;box-shadow:0 0 0 25px #c8ff5508,0 0 0 58px #c8ff5504,0 0 70px #c8ff5515;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(13px) rotate(12deg)}}
+.hero-inner{position:relative;z-index:1;max-width:760px}.kicker{font:10px 'DM Mono';letter-spacing:.22em;color:var(--lime)}h1{font-size:clamp(38px,7vw,72px);letter-spacing:-.07em;line-height:.98;margin:18px 0 14px}h1 span{color:transparent;-webkit-text-stroke:1px #eff4ff}.hero p{max-width:650px;margin:0;color:#aeb9cb;font-size:14px;line-height:1.9}
+.hero-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}.hero-meta span{padding:7px 10px;background:#ffffff08;border:1px solid #ffffff14;border-radius:7px;color:#b9c6d9;font:9px 'DM Mono';letter-spacing:.1em}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:28px 0 18px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{padding:9px 12px;border:1px solid var(--line);border-radius:20px;background:#101725;color:#b8c5d8;font-size:11px;cursor:pointer;transition:.2s}.filter.active,.filter:hover{border-color:#c8ff5577;background:#c8ff5511;color:var(--lime)}
+.search{width:min(260px,100%);padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:#0e1420;color:#fff;outline:none;font-size:12px}.search:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c8ff5512}
+.featured{display:grid;grid-template-columns:1.05fr .95fr;min-height:330px;margin:18px 0 26px;border:1px solid #ffffff1a;border-radius:18px;overflow:hidden;background:linear-gradient(140deg,#172437,#171626);text-decoration:none;color:inherit;transition:.25s;box-shadow:0 18px 55px #0004}.featured:hover,.news-card:hover{transform:translateY(-4px);border-color:#c8ff5560;box-shadow:0 24px 60px #0006}
+.cover{position:relative;min-height:220px;overflow:hidden;background:radial-gradient(circle at 45% 45%,#485c703c,transparent 45%),linear-gradient(135deg,#172a39,#281d37 58%,#0b111e)}
+.cover:before,.cover:after{content:"";position:absolute;border:1px solid #c8ff5530;transform:rotate(45deg);width:170px;height:170px;left:calc(50% - 85px);top:calc(50% - 85px);box-shadow:0 0 50px #c8ff5510}
+.cover:after{transform:rotate(45deg) scale(.65);border-color:#5de4f244}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.cover-label{position:absolute;z-index:2;left:16px;top:16px;padding:7px 9px;border:1px solid #ffffff36;border-radius:7px;background:#080d18bd;color:var(--lime);font:9px 'DM Mono';letter-spacing:.15em}
+.featured-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,4vw,38px)}.category{display:inline-flex;align-self:flex-start;padding:6px 9px;border:1px solid #c8ff5540;border-radius:20px;background:#c8ff550b;color:var(--lime);font:9px 'DM Mono';letter-spacing:.12em}
+.featured h2{font-size:clamp(23px,3.4vw,36px);line-height:1.18;letter-spacing:-.05em;margin:15px 0 10px}.featured p{font-size:13px;line-height:1.85;color:#aab7ca;margin:0}.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px;color:#90a0b7;font:10px 'DM Mono'}.read{margin-top:21px;color:var(--lime);font-size:11px;font-weight:800;letter-spacing:.1em}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:34px 0 16px}.section-heading h2{font-size:24px;letter-spacing:-.05em;margin:6px 0 0}.section-heading p{margin:0;color:#8392a9;font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.news-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #ffffff17;border-radius:14px;background:linear-gradient(145deg,#151f30,#0e1420);color:inherit;text-decoration:none;transition:.25s}.news-card .cover{min-height:160px}.news-card .cover-label{left:12px;top:12px}.news-card-body{padding:16px;display:flex;flex:1;flex-direction:column}.news-card h3{margin:12px 0 7px;font-size:17px;line-height:1.45;letter-spacing:-.03em}.news-card p{margin:0;color:#9eacc1;font-size:12px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.news-card .meta{margin-top:auto;padding-top:16px}.news-card .read{margin-top:14px}
+.empty,.error{padding:38px 18px;text-align:center;border:1px dashed #ffffff25;border-radius:14px;color:#a8b5c8;background:#ffffff05;line-height:1.9}.error{color:#ff9aad}
+.detail{margin:20px 0 30px;padding:clamp(18px,4vw,38px);border:1px solid #c8ff5540;border-radius:18px;background:linear-gradient(145deg,#172234,#111522);box-shadow:0 22px 60px #0006}.detail .cover{min-height:300px;border-radius:12px;margin-bottom:22px}.detail h2{font-size:clamp(26px,4vw,43px);line-height:1.2;letter-spacing:-.05em;margin:16px 0}.detail-summary{color:#b8c6d8;font-size:15px;line-height:1.9}.detail-content{margin-top:20px;color:#e1e8f3;font-size:14px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere}.detail-author{margin-top:22px;padding-top:16px;border-top:1px solid #ffffff16;color:var(--lime);font:10px 'DM Mono';letter-spacing:.14em}
+.footer{margin-top:55px;padding:22px 0 30px;border-top:1px solid #ffffff16;display:flex;justify-content:space-between;gap:14px;color:#78869c;font:9px 'DM Mono';letter-spacing:.1em}.footer b{color:var(--lime);font-weight:500}
+.loading{padding:36px;text-align:center;color:#91a0b6;font:11px 'DM Mono';letter-spacing:.15em}.pulse{display:inline-block;width:7px;height:7px;margin-inline-end:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 18px var(--lime);animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.3;transform:scale(.7)}}
+body.rtl{direction:rtl;font-family:Vazirmatn,Inter,sans-serif}body.rtl .brand{letter-spacing:0}body.rtl .kicker,body.rtl .meta,body.rtl .category,body.rtl .footer{letter-spacing:0}body.rtl .featured h2,body.rtl .news-card h3,body.rtl .detail h2{letter-spacing:0}
+@media(max-width:820px){.featured{grid-template-columns:1fr}.featured .cover{min-height:240px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}}
+@media(max-width:570px){.wrap{width:calc(100% - 24px)}.top{height:auto;min-height:66px}.top-actions{gap:6px}.top-link,.lang{padding:8px;font-size:10px}.brand{font-size:13px}.creator{font-size:8px}.hero{margin-top:22px;padding:24px 19px}.hero:after{right:-90px}.grid{grid-template-columns:1fr}.news-card .cover{min-height:190px}.section-heading{align-items:flex-start;flex-direction:column}.detail .cover{min-height:190px}.footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+.change-log{margin:24px 0;padding:18px;border:1px solid #ffffff18;border-radius:13px;background:#090e19a8}
+.change-log h3{margin:0 0 14px;font-size:17px;letter-spacing:-.03em}
+.change-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.change-group{padding:13px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff04}
+.change-group h4{margin:0 0 10px;font-size:11px;color:var(--lime);letter-spacing:.06em}
+.change-group ul{margin:0;padding-inline-start:18px;color:#c5d1e1;font-size:11px;line-height:1.9}
+.change-group li+li{margin-top:5px}
+.change-counts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.change-counts span{padding:4px 7px;border:1px solid #ffffff18;border-radius:20px;color:#aebbd0;font:9px 'DM Mono'}
+@media(max-width:700px){.change-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+ <div><a class="brand" href="index.html">UNSTABLE <b>//</b> ECHO</a><span class="creator">OFFICIAL SIGNAL / <strong>HM_KING</strong></span></div>
+ <div class="top-actions"><a class="top-link" href="index.html" data-en="← MAIN SITE" data-fa="بازگشت به سایت ←">← MAIN SITE</a><a class="top-link" href="index.html?view=arcade" data-en="ECHO HUB ↗" data-fa="مرکز بازی ↗">ECHO HUB ↗</a><select class="lang" id="newsLanguage" aria-label="Language"><option value="en">EN</option><option value="fa">FA</option></select></div>
+</header>
+<main class="wrap">
+ <section class="hero">
+  <div class="hero-inner">
+   <div class="kicker">ECHO BROADCAST NETWORK / 01</div>
+   <h1 data-en="THE LATEST<br><span>FROM ECHO.</span>" data-fa="آخرین خبرها<br><span>از دنیای اکو.</span>">THE LATEST<br><span>FROM ECHO.</span></h1>
+   <p data-en="Official project updates, feature releases, patch notes, community announcements and upcoming events — published by HM_KING." data-fa="خبرهای رسمی پروژه، قابلیت‌های تازه، جزئیات بروزرسانی‌ها، اطلاعیه‌های جامعه و رویدادهای آینده؛ منتشرشده توسط HM_KING.">Official project updates, feature releases, patch notes, community announcements and upcoming events — published by HM_KING.</p>
+   <div class="hero-meta"><span>LIVE PROJECT FEED</span><span>PATCH NOTES</span><span>HM_KING / NEWSROOM</span></div>
+  </div>
+ </section>
+ <section id="newsDetail" class="detail" hidden></section>
+ <div class="toolbar"><div class="filters" id="newsFilters"><button class="filter active" data-filter="ALL">ALL</button><button class="filter" data-filter="UPDATE">UPDATES</button><button class="filter" data-filter="PATCH NOTES">PATCH NOTES</button><button class="filter" data-filter="COMMUNITY">COMMUNITY</button><button class="filter" data-filter="EVENT">EVENTS</button><button class="filter" data-filter="NOTICE">NOTICES</button></div><input id="newsSearch" class="search" type="search" placeholder="Search news and updates…"></div>
+ <section id="featuredArea"></section>
+ <div class="section-heading"><div><div class="kicker">ARCHIVE / ALL SIGNALS</div><h2 data-en="Updates & announcements" data-fa="بروزرسانی‌ها و اطلاعیه‌ها">Updates & announcements</h2></div><p id="newsResultCount">—</p></div>
+ <section class="grid" id="newsGrid"><div class="loading"><span class="pulse"></span>CONNECTING TO ECHO NETWORK</div></section>
+</main>
+<footer class="wrap footer"><span>UNSTABLE // ECHO <b>·</b> BUILT BY HM_KING</span><span>OFFICIAL PROJECT NEWS / END OF TRANSMISSION</span></footer>
+<script>
+(()=>{
+ const API='https://unstable-echo-api.onrender.com/api/news';
+ const $=id=>document.getElementById(id);
+ let items=[],filter='ALL',language='en';
+ const params=new URLSearchParams(location.search),selectedId=params.get('id')||'';
+ const text=(en,fa)=>language==='fa'?fa:en;
+ function setLanguage(value){
+  language=value==='fa'?'fa':'en';
+  document.documentElement.lang=language;
+  document.documentElement.dir=language==='fa'?'rtl':'ltr';
+  document.body.classList.toggle('rtl',language==='fa');
+  $('newsLanguage').value=language;
+  document.querySelectorAll('[data-en][data-fa]').forEach(el=>{el.innerHTML=el.dataset[language]});
+  document.querySelectorAll('[data-filter]').forEach(button=>{
+   const labels={'ALL':['ALL','همه'],'UPDATE':['UPDATES','بروزرسانی‌ها'],'PATCH NOTES':['PATCH NOTES','جزئیات تغییرات'],'COMMUNITY':['COMMUNITY','جامعه'],'EVENT':['EVENTS','رویدادها'],'NOTICE':['NOTICES','اطلاعیه‌ها']};
+   button.textContent=labels[button.dataset.filter]?.[language==='fa'?1:0]||button.dataset.filter;
+  });
+  $('newsSearch').placeholder=text('Search news and updates…','جست‌وجو در خبرها و بروزرسانی‌ها…');
+  document.title=text('ECHO NEWS // UNSTABLE','اخبار اکو // آنستبل');
+  render();
+ }
+ function exactDate(value){
+  if(!value)return text('Time unavailable','زمان ثبت نشده');
+  const date=new Date(value);if(!Number.isFinite(date.getTime()))return text('Time unavailable','زمان ثبت نشده');
+  return new Intl.DateTimeFormat(language==='fa'?'fa-IR-u-ca-gregory':'en-US',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date);
+ }
+ function relativeDate(value){
+  const timestamp=Date.parse(value||'');if(!Number.isFinite(timestamp))return '';
+  const delta=timestamp-Date.now(),absolute=Math.abs(delta);
+  const units=[['day',86400000],['hour',3600000],['minute',60000]];
+  const chosen=units.find(([,size])=>absolute>=size)||['second',1000];
+  const amount=Math.round(delta/chosen[1]);
+  try{return new Intl.RelativeTimeFormat(language==='fa'?'fa':'en',{numeric:'auto'}).format(amount,chosen[0])}catch{return exactDate(value)}
+ }
+ function node(tag,className,content){
+  const element=document.createElement(tag);if(className)element.className=className;if(content!==undefined)element.textContent=content;return element;
+ }
+ function makeCover(item,featured=false){
+  const cover=node('div','cover');const label=node('span','cover-label',featured?'FEATURED SIGNAL':'ECHO / NEWS');
+  cover.append(label);
+  if(item.imageUrl){const image=node('img');image.src=item.imageUrl;image.alt='';image.loading='lazy';image.onerror=()=>image.remove();cover.append(image)}
+  return cover;
+ }
+ function makeMeta(item){
+  const meta=node('div','meta');
+  const time=node('time','',exactDate(item.publishAt||item.createdAt));time.dateTime=item.publishAt||item.createdAt||'';
+  const rel=node('span','',relativeDate(item.publishAt||item.createdAt));
+  meta.append(time,rel);return meta;
+ }
+ function makeCard(item,featured=false){
+  const link=node('a',featured?'featured':'news-card');link.href='news.html?id='+encodeURIComponent(item.id);
+  const cover=makeCover(item,featured);
+  const body=node('div',featured?'featured-copy':'news-card-body');
+  body.append(node('span','category',item.category||'UPDATE'));
+  body.append(node(featured?'h2':'h3','',item.title||'ECHO Update'));
+  body.append(node('p','',item.summary||''));
+  body.append(makeMeta(item));
+  const counts=[['+',item.added?.length||0],['↑',item.improved?.length||0],['✓',item.fixed?.length||0]].filter(entry=>entry[1]);
+  if(counts.length){const badges=node('div','change-counts');for(const [icon,count] of counts)badges.append(node('span','',icon+' '+count));body.append(badges)}
+  body.append(node('span','read',text('READ THE UPDATE ↗','مشاهده خبر ↗')));
+  link.append(cover,body);return link;
+ }
+ function renderDetail(){
+  const detail=$('newsDetail');const item=items.find(entry=>entry.id===selectedId);
+  if(!selectedId)return;
+  detail.hidden=false;detail.replaceChildren();
+  if(!item){detail.append(node('div','empty',text('This article is unavailable or has not been published yet.','این خبر در دسترس نیست یا هنوز منتشر نشده است.')));return}
+  detail.append(makeCover(item,true),node('span','category',item.category||'UPDATE'),node('h2','',item.title||''));
+  detail.append(node('p','detail-summary',item.summary||''));
+  detail.append(makeMeta(item));
+  const changeSets=[
+   [text('ADDED','اضافه‌شده'),item.added,'added'],
+   [text('IMPROVED','بهبودیافته'),item.improved,'improved'],
+   [text('FIXED','رفع‌شده'),item.fixed,'fixed']
+  ].filter(([,entries])=>Array.isArray(entries)&&entries.length);
+  if(changeSets.length){
+   const log=node('section','change-log');log.append(node('h3','',text('WHAT CHANGED IN THIS UPDATE','تغییرات این بروزرسانی')));
+   const changeGrid=node('div','change-grid');
+   for(const [heading,entries,kind] of changeSets){
+    const group=node('div','change-group');group.append(node('h4','',heading+' / '+entries.length));
+    const ul=node('ul');for(const entry of entries)ul.append(node('li','',entry));group.append(ul);changeGrid.append(group);
+   }
+   log.append(changeGrid);detail.append(log);
+  }
+  detail.append(node('div','detail-content',item.content||item.summary||''));
+  detail.append(node('div','detail-author','PUBLISHED BY HM_KING / UNSTABLE // ECHO'));
+  const back=node('a','top-link',text('← BACK TO NEWS','بازگشت به فهرست خبرها ←'));back.href='news.html';back.style.display='inline-flex';back.style.marginTop='20px';detail.append(back);
+  detail.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function render(){
+  const query=$('newsSearch').value.trim().toLocaleLowerCase();
+  const filtered=items.filter(item=>(filter==='ALL'||item.category===filter)&&(!query||[item.title,item.summary,item.content,item.category].join(' ').toLocaleLowerCase().includes(query)));
+  $('newsResultCount').textContent=filtered.length+' '+text('ARTICLES','خبر');
+  const feature=filtered.find(item=>item.featured)||filtered[0];
+  const rest=filtered.filter(item=>item!==feature);
+  const featuredArea=$('featuredArea');featuredArea.replaceChildren();
+  if(feature&&!selectedId)featuredArea.append(makeCard(feature,true));
+  const grid=$('newsGrid');grid.replaceChildren();
+  if(!rest.length&&!feature){
+   grid.append(node('div','empty',text('No published news yet. New updates will appear here as soon as HM_KING publishes them.','هنوز خبری منتشر نشده است. به‌محض انتشار خبر جدید توسط HM_KING، این بخش به‌روزرسانی می‌شود.')));
+  }else{
+   for(const item of rest)grid.append(makeCard(item));
+   if(rest.length===0&&feature&&selectedId===feature.id)grid.append(node('div','empty',text('You are reading the latest published update.','در حال مشاهده تازه‌ترین خبر منتشرشده هستی.')));
+  }
+  if(selectedId)renderDetail();
+ }
+ async function load(){
+  try{
+   const response=await fetch(API,{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();items=Array.isArray(data.items)?data.items:[];
+   render();
+  }catch(error){
+   $('newsGrid').replaceChildren(node('div','error',text('Could not connect to the ECHO news service. Please refresh in a moment.','ارتباط با سرویس خبر ECHO برقرار نشد. لطفاً صفحه را دوباره بارگذاری کن.')));
+   $('newsResultCount').textContent='—';
+  }
+ }
+ $('newsFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-filter]');if(!button)return;
+  filter=button.dataset.filter;
+  $('newsFilters').querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item===button));
+  render();
+ });
+ $('newsSearch').addEventListener('input',render);
+ $('newsLanguage').addEventListener('change',event=>setLanguage(event.target.value));
+ setLanguage('en');load();
+ setInterval(()=>{if(!document.hidden)load()},90000);
+})();
+</script>
+</body>
+</html>

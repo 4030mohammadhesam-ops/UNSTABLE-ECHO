@@ -69,7 +69,7 @@ let aiStatusProbePromise = null;
 let aiStatusLastProbeAt = 0;
 const adminSessions = new Map();
 const adminLoginAttempts = new Map();
-let siteData = { visitors: {}, audit: [], comments: [], reports: [] };
+let siteData = { visitors: {}, audit: [], comments: [], reports: [], news: [] };
 const presenceSessions = new Map();
 const RANKS = [
   { id: 'unranked', name: 'Unranked', min: 0 },
@@ -185,7 +185,8 @@ function normalizeSiteData(parsed) {
     visitors: parsed.visitors && typeof parsed.visitors === 'object' && !Array.isArray(parsed.visitors) ? parsed.visitors : {},
     audit: Array.isArray(parsed.audit) ? parsed.audit.slice(-500) : [],
     comments: Array.isArray(parsed.comments) ? parsed.comments.slice(-2000) : [],
-    reports: Array.isArray(parsed.reports) ? parsed.reports.slice(-180) : []
+    reports: Array.isArray(parsed.reports) ? parsed.reports.slice(-180) : [],
+    news: Array.isArray(parsed.news) ? parsed.news.slice(-300) : []
   };
 }
 async function supabaseRequest(url, options = {}) {
@@ -548,6 +549,129 @@ app.post('/api/community/comments', async (req, res) => {
   res.status(201).json({ ok: true, status: 'pending', message: 'Your comment was sent for moderator review.' });
 });
 
+
+function cleanNewsText(value, max) {
+  return String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+}
+function safeNewsImage(value) {
+  const candidate = cleanNewsText(value, 1000);
+  if (!candidate) return '';
+  try {
+    const parsed = new URL(candidate);
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+function buildNewsArticle(body, previous = null) {
+  const title = cleanNewsText(body?.title, 120);
+  const summary = cleanNewsText(body?.summary, 360);
+  const content = cleanNewsText(body?.content, 12000);
+  const changeList = value => {
+    const entries = Array.isArray(value) ? value : String(value || '').split(/\r?\n/);
+    return entries.map(entry => cleanNewsText(entry, 180)).filter(Boolean).slice(0, 20);
+  };
+  const added = changeList(body?.added);
+  const improved = changeList(body?.improved);
+  const fixed = changeList(body?.fixed);
+  if (!title || !content) return { error: 'A news title and article body are required.' };
+  const allowedCategories = new Set(['UPDATE', 'PATCH NOTES', 'COMMUNITY', 'EVENT', 'NOTICE']);
+  const categoryValue = cleanNewsText(body?.category, 24).toUpperCase();
+  const category = allowedCategories.has(categoryValue) ? categoryValue : 'UPDATE';
+  const rawDate = cleanNewsText(body?.publishAt, 40);
+  const publishTime = rawDate ? Date.parse(rawDate) : Date.now();
+  if (!Number.isFinite(publishTime)) return { error: 'Choose a valid publication date and time.' };
+  const now = Date.now();
+  let status = ['draft', 'scheduled', 'published'].includes(body?.status) ? body.status : 'draft';
+  if (status === 'published' && publishTime > now) status = 'scheduled';
+  if (status === 'scheduled' && publishTime <= now) status = 'published';
+  return {
+    article: {
+      id: previous?.id || crypto.randomUUID(),
+      title,
+      summary: summary || content.slice(0, 240),
+      content,
+      added,
+      improved,
+      fixed,
+      category,
+      imageUrl: safeNewsImage(body?.imageUrl),
+      featured: body?.featured === true,
+      status,
+      publishAt: new Date(publishTime).toISOString(),
+      createdAt: previous?.createdAt || new Date(now).toISOString(),
+      updatedAt: new Date(now).toISOString(),
+      author: 'HM_KING'
+    }
+  };
+}
+
+app.get('/api/news', (_req, res) => {
+  const now = Date.now();
+  const items = (Array.isArray(siteData.news) ? siteData.news : [])
+    .filter(item => item.status !== 'draft' && Date.parse(item.publishAt || item.createdAt) <= now)
+    .sort((a, b) => Date.parse(b.publishAt || b.createdAt) - Date.parse(a.publishAt || a.createdAt))
+    .slice(0, 100);
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+  res.json({ items });
+});
+
+app.get('/api/admin/news', adminAuth, (_req, res) => {
+  const now = Date.now();
+  const items = (Array.isArray(siteData.news) ? siteData.news : [])
+    .map(item => item.status === 'scheduled' && Date.parse(item.publishAt || '') <= now ? { ...item, status: 'published' } : item)
+    .sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt));
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ items, total: items.length, published: items.filter(item => item.status === 'published').length, drafts: items.filter(item => item.status === 'draft').length, scheduled: items.filter(item => item.status === 'scheduled').length });
+});
+
+app.post('/api/admin/news', adminAuth, async (req, res) => {
+  const result = buildNewsArticle(req.body || {});
+  if (result.error) return res.status(400).json({ error: result.error });
+  siteData.news = (Array.isArray(siteData.news) ? siteData.news : []).concat(result.article).slice(-300);
+  siteData.audit.push({ name: 'News', action: 'news-create-' + result.article.status, at: new Date().toISOString() });
+  siteData.audit = siteData.audit.slice(-500);
+  if (!await saveSiteData(res)) return;
+  res.status(201).json({ ok: true, article: result.article });
+});
+
+app.post('/api/admin/news/:id', adminAuth, async (req, res) => {
+  const id = String(req.params.id || '').slice(0, 80);
+  const index = siteData.news.findIndex(item => item.id === id);
+  if (index < 0) return res.status(404).json({ error: 'News article not found.' });
+  const result = buildNewsArticle(req.body || {}, siteData.news[index]);
+  if (result.error) return res.status(400).json({ error: result.error });
+  siteData.news[index] = result.article;
+  siteData.audit.push({ name: result.article.title, action: 'news-update-' + result.article.status, at: new Date().toISOString() });
+  siteData.audit = siteData.audit.slice(-500);
+  if (!await saveSiteData(res)) return;
+  res.json({ ok: true, article: result.article });
+});
+
+app.post('/api/admin/news/:id/action', adminAuth, async (req, res) => {
+  const id = String(req.params.id || '').slice(0, 80);
+  const index = siteData.news.findIndex(item => item.id === id);
+  if (index < 0) return res.status(404).json({ error: 'News article not found.' });
+  const action = String(req.body?.action || '');
+  if (action === 'delete') {
+    const [removed] = siteData.news.splice(index, 1);
+    siteData.audit.push({ name: removed.title, action: 'news-delete', at: new Date().toISOString() });
+  } else if (action === 'publish') {
+    siteData.news[index].status = Date.parse(siteData.news[index].publishAt) > Date.now() ? 'scheduled' : 'published';
+    siteData.news[index].updatedAt = new Date().toISOString();
+    siteData.audit.push({ name: siteData.news[index].title, action: 'news-publish', at: new Date().toISOString() });
+  } else if (action === 'draft') {
+    siteData.news[index].status = 'draft';
+    siteData.news[index].updatedAt = new Date().toISOString();
+    siteData.audit.push({ name: siteData.news[index].title, action: 'news-unpublish', at: new Date().toISOString() });
+  } else {
+    return res.status(400).json({ error: 'Unknown news action.' });
+  }
+  siteData.audit = siteData.audit.slice(-500);
+  if (!await saveSiteData(res)) return;
+  res.json({ ok: true });
+});
+
 app.get('/api/admin/comments', adminAuth, (_req, res) => {
   const comments = (Array.isArray(siteData.comments) ? siteData.comments : []).slice(-250).reverse();
   res.json({ comments, pending: comments.filter(comment => comment.status === 'pending').length });
@@ -580,20 +704,23 @@ app.post('/api/admin/backup/restore', adminAuth, async (req, res) => {
       !incoming.visitors || typeof incoming.visitors !== 'object' ||
       (incoming.comments !== undefined && !Array.isArray(incoming.comments)) ||
       (incoming.audit !== undefined && !Array.isArray(incoming.audit)) ||
-      (incoming.reports !== undefined && !Array.isArray(incoming.reports))) {
+      (incoming.reports !== undefined && !Array.isArray(incoming.reports)) ||
+      (incoming.news !== undefined && !Array.isArray(incoming.news))) {
     return res.status(400).json({ error: 'Invalid ECHO backup file.' });
   }
   if (Object.keys(incoming.visitors).length > 100_000 ||
       (Array.isArray(incoming.comments) && incoming.comments.length > 2_000) ||
       (Array.isArray(incoming.audit) && incoming.audit.length > 500) ||
-      (Array.isArray(incoming.reports) && incoming.reports.length > 180)) {
+      (Array.isArray(incoming.reports) && incoming.reports.length > 180) ||
+      (Array.isArray(incoming.news) && incoming.news.length > 300)) {
     return res.status(413).json({ error: 'Backup exceeds the supported data limits.' });
   }
   siteData = {
     visitors: incoming.visitors,
     comments: (Array.isArray(incoming.comments) ? incoming.comments : []).slice(-2000),
     audit: (Array.isArray(incoming.audit) ? incoming.audit : []).slice(-500),
-    reports: (Array.isArray(incoming.reports) ? incoming.reports : []).slice(-180)
+    reports: (Array.isArray(incoming.reports) ? incoming.reports : []).slice(-180),
+    news: (Array.isArray(incoming.news) ? incoming.news : []).slice(-300)
   };
   presenceSessions.clear();
   if (!await saveSiteData(res)) return;
