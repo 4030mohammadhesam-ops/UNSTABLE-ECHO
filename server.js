@@ -768,8 +768,15 @@ function buildQuizOnlyForecast(quiz) {
 
 app.post('/api/predict', upload.single('video'), async (req, res) => {
   let workDir = null;
+  if (req.file) {
+    fs.promises.unlink(req.file.path).catch(() => {});
+    const fa = req.body?.language === 'fa';
+    return res.status(410).json({ error: fa
+      ? 'تحلیل مقایسه‌ای مبارزه از روی ویدئو در دسترس نیست. بخش Video Lab فقط کیفیت فنی ضبط و خوانایی تصویر را بررسی می‌کند.'
+      : 'Video-based combat comparison is unavailable. Video Lab only reviews recording quality and image readability.' });
+  }
   try {
-    const raw = req.file ? JSON.parse(req.body?.quiz || '{}') : req.body;
+    const raw = req.body;
     const quiz = cleanQuiz(raw);
     if (quiz.answers.length !== 45 || quiz.answers.some(a => !a.answer)) return res.status(400).json({ error: 'Answer all 45 questions before requesting a forecast.' });
     if (quiz.matchup.side === quiz.matchup.opponent) return res.status(400).json({ error: 'Choose two different sides.' });
