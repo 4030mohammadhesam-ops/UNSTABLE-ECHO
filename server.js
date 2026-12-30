@@ -116,7 +116,7 @@ function normalizeSiteData(parsed) {
 async function supabaseRequest(url, options = {}) {
   const response = await fetch(url, {
     ...options,
-    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json', ...(options.headers || {}) },
     signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) {
