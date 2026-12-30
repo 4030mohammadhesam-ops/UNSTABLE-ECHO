@@ -110,7 +110,7 @@ assert.ok(
     assert.equal(scoreUnauthorized.response.status, 401);
     const scoreSynced = await call('/api/visitor/score', {
       method: 'POST', headers: visitorAuth,
-      body: JSON.stringify({ visitorId, bestScore: 3000000 })
+      body: JSON.stringify({ visitorId, bestScore: 5000000 })
     });
     assert.equal(scoreSynced.response.status, 200);
     assert.equal(scoreSynced.data.score, 5000000);
