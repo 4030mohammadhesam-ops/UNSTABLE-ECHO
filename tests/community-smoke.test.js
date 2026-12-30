@@ -11,11 +11,18 @@ const frontendSource = require('node:fs').readFileSync(frontendPath, 'utf8');
 const shopSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'shop.html'), 'utf8');
 const adminSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
 const communitySource = require('node:fs').readFileSync(path.join(__dirname, '..', 'community.js'), 'utf8');
+const serverSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+const aiSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'echo-ai.html'), 'utf8');
 assert.ok(shopSource.includes("request('/api/shop/purchase'") && shopSource.includes("fetch(API+path"), 'market must submit purchases to the server');
 assert.ok(adminSource.includes('id="panelLanguage"') && adminSource.includes('id="panelTheme"') && adminSource.includes('id="panelDensity"') && adminSource.includes('id="panelTextSize"'), 'admin panel must expose language and appearance preferences');
 assert.ok(adminSource.includes("action(v,'rank'") && adminSource.includes("action(v,'auto-rank')"), 'admin panel must support manual and automatic rank controls');
 assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSource.includes('id="echoLeaderboardRankFilter"') && frontendSource.includes('id="echoLeaderboardSort"'), 'public leaderboard must expose search, rank filter and sort controls');
 assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
+assert.ok(serverSource.includes("app.get('/api/ai/status'") && serverSource.includes("callGemini('Reply with exactly ECHO_OK.'"), 'AI diagnostics must probe an actual Gemini response, not only a configured key');
+assert.ok(serverSource.includes('async function analyzeRecordingQualityFrames') && serverSource.includes('reviewType: \'recording_quality\''), 'automatic video review must focus on recording quality');
+assert.ok(!serverSource.includes('analyzeVideoFrames') && !serverSource.includes('buildCombinedForecast'), 'video frames must not be used for combat comparison');
+assert.ok(aiSource.includes('/api/ai/status') && aiSource.includes('function addTyping()') && aiSource.includes('retryStatus'), 'AI UI must show live service diagnostics and a typing state');
+assert.ok(frontendSource.includes('id="videoProgress"') && frontendSource.includes('uploadVideoForReview') && frontendSource.includes('video-progress-track'), 'Video Lab must expose accessible upload and processing progress');
 assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
 assert.ok(shopSource.includes('mc-heads.net/download/'), 'owned skins must expose their download link');
 assert.ok(
@@ -62,6 +69,17 @@ assert.ok(
     const visitorId = 'test_user_000000000001';
     const health = await call('/api/health');
     assert.equal(health.data.walletReady, true);
+    const aiStatus = await call('/api/ai/status');
+    assert.equal(aiStatus.response.status, 200);
+    assert.equal(aiStatus.data.status, 'not_configured');
+    assert.equal(aiStatus.data.configured, false);
+    assert.equal('apiKey' in aiStatus.data, false);
+    const missingVideo = await call('/api/analyze', { method: 'POST' });
+    assert.equal(missingVideo.response.status, 400);
+    const matchupVideo = new FormData();
+    matchupVideo.append('video', new Blob(['test clip'], { type: 'video/mp4' }), 'sample.mp4');
+    const blockedMatchupVideo = await fetch(base + '/api/predict', { method: 'POST', body: matchupVideo });
+    assert.equal(blockedMatchupVideo.status, 410);
     const registered = await call('/api/visitor/register', {
       method: 'POST',
       body: JSON.stringify({ visitorId, name: 'ECHO Test', bestScore: 450000 })

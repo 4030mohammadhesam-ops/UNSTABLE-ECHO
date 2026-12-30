@@ -8,6 +8,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#070b16;--panel:#0c1425;--panel2:#101c32;--line:#1d3151;--cyan:#62dfff;--blue:#438bff;--violet:#9c7cff;--muted:#91a4c2;--text:#edf5ff;--glow:0 0 32px #238bff24}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 20%,#112a4b70,transparent 36%),radial-gradient(ellipse at 82% 85%,#39206435,transparent 38%),var(--bg);color:var(--text);font-family:Vazirmatn,Inter,sans-serif}button,input{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:78px minmax(0,1fr);padding:14px;gap:14px}.rail,.panel,.hero,.quick-card,.suggestions{background:linear-gradient(150deg,#0d1729ed,#080f1eeF);border:1px solid #203653;border-radius:20px;box-shadow:var(--glow)}.rail{display:flex;align-items:center;flex-direction:column;gap:13px;padding:17px 9px}.logo{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;color:var(--cyan);font-size:23px;background:#102b48;border:1px solid #2a83bd;box-shadow:0 0 25px #36cfff25;margin-bottom:18px}.rail a,.rail button{width:46px;height:46px;display:grid;place-items:center;border:1px solid transparent;border-radius:13px;background:transparent;color:#8097b8;text-decoration:none;font-size:20px}.rail a.active,.rail a:hover,.rail button:hover{color:var(--cyan);background:#102a48;border-color:#245a82;box-shadow:0 0 20px #28bfff20}.main{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px}.topbar{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border:1px solid #1c304e;border-radius:17px;background:#0b1425d9;backdrop-filter:blur(16px)}.brand{font:700 15px Space Grotesk,Inter,sans-serif;letter-spacing:2px}.brand b{color:var(--cyan)}.by{font-size:10px;color:#8195b4;letter-spacing:1.5px;margin-inline-start:12px}.by strong{color:#c6a9ff}.top-actions{display:flex;align-items:center;gap:10px}.status{display:flex;align-items:center;gap:8px;color:#a9bdd8;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#56e6a8;box-shadow:0 0 12px #56e6a8}.lang{background:#101d31;color:#d9eaff;border:1px solid #294363;border-radius:10px;padding:8px 10px}.content{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(340px,1.08fr) minmax(270px,.9fr);grid-template-rows:minmax(480px,1fr) auto;gap:14px;min-height:0}.hero{grid-row:1/3;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;text-align:center;background:radial-gradient(ellipse at 50% 70%,#14518b44,transparent 48%),linear-gradient(160deg,#101d35,#080f1c)}.hero:before{content:"";position:absolute;width:270px;height:270px;border:1px solid #55dfff25;border-radius:50%;box-shadow:0 0 0 25px #55dfff08,0 0 0 55px #55dfff05,0 0 70px #338fff18;top:17%;left:50%;transform:translateX(-50%)}.avatar{width:185px;height:185px;border-radius:50%;position:relative;display:grid;place-items:center;margin-bottom:26px;background:radial-gradient(circle at 35% 25%,#8deaff,#2462a2 28%,#111b36 65%);border:2px solid #6be4ff;box-shadow:0 0 28px #40cfff70,0 0 80px #327aff33}.avatar:before,.avatar:after{content:"";position:absolute;inset:-13px;border:1px solid #58cfff70;border-radius:50%;animation:spin 18s linear infinite}.avatar:after{inset:-24px;border-color:#a78bfa55;animation-direction:reverse;animation-duration:26s}.face{width:100px;height:125px;border-radius:48% 48% 42% 42%;background:linear-gradient(145deg,#172e50,#071323);border:1px solid #86e9ff;display:grid;place-items:center;font-size:48px;box-shadow:inset 0 0 28px #50cfff35}.hero h1{font-size:25px;margin:0 0 7px}.hero p{color:#9bb1d0;font-size:12px;line-height:1.9;max-width:290px;margin:0}.hero-tag{margin-top:19px;color:var(--cyan);font:10px Space Grotesk;letter-spacing:2px}.chat{display:flex;flex-direction:column;min-height:480px;overflow:hidden}.panel-head{padding:18px 20px;border-bottom:1px solid #1b3150;display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:15px;margin:0}.sub{color:#7f95b5;font-size:10px;margin-top:3px}.online{color:#70e7b1;font-size:10px}.messages{padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto;flex:1;min-height:230px}.msg{max-width:90%;padding:12px 14px;border:1px solid #233d60;border-radius:14px;background:#111f35;color:#dcecff;font-size:12px;line-height:1.9;white-space:pre-wrap}.msg.ai{align-self:flex-start;border-top-right-radius:4px}.msg.user{align-self:flex-end;background:linear-gradient(135deg,#123b62,#19284b);border-color:#316a9b;border-top-left-radius:4px}.msg small{display:block;color:#78a8d1;font-size:9px;margin-bottom:3px}.composer{padding:14px;border-top:1px solid #1b3150;display:flex;gap:9px}.composer input{flex:1;min-width:0;border:1px solid #2b4568;background:#080f1c;color:white;border-radius:12px;padding:13px 14px;outline:none;font-size:12px}.composer input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #4bd7ff12}.send{width:48px;border:0;border-radius:12px;background:linear-gradient(135deg,#39bfff,#526fff);color:#061225;font-size:19px;font-weight:800;box-shadow:0 0 22px #358dff40}.send:disabled{opacity:.45;cursor:wait}.quick{display:flex;flex-direction:column;gap:12px}.search{height:55px;display:flex;align-items:center;gap:10px;padding:0 17px;border-radius:16px;background:#0b172a;border:1px solid #3676ba;box-shadow:0 0 24px #288bff22}.search span{color:var(--cyan);font-size:20px}.search input{width:100%;border:0;outline:0;background:transparent;color:white;font-size:12px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick-card{min-height:135px;padding:15px;text-align:right;color:var(--text);transition:.2s;cursor:pointer}.quick-card:hover{transform:translateY(-3px);border-color:#4c9bd4;box-shadow:0 12px 35px #258bff24}.qicon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#102f50,#17234b);border:1px solid #315d8a;color:#70dcff;font-size:21px;margin-bottom:12px}.quick-card b{font-size:12px;display:block}.quick-card small{display:block;color:#8298b8;font-size:10px;margin-top:5px;line-height:1.6}.suggestions{grid-column:2/4;padding:17px 19px}.suggestions h3{font-size:12px;margin:0 0 12px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #29486c;border-radius:20px;background:#0d1d32;color:#b8d5f1;padding:8px 12px;font-size:10px}.chip:hover{border-color:var(--cyan);color:white}.footnote{color:#7188a8;font-size:9px;line-height:1.7;padding:0 3px}.mobile-menu{display:none}.typing{color:#78bde9;font-size:11px;padding:4px 10px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#172a43;border:1px solid #3873a5;border-radius:12px;color:#d9efff;font-size:11px;display:none;z-index:5}
+.status-retry{border:1px solid #294363;border-radius:9px;background:#101d31;color:#a8d7f0;padding:7px 9px;font-size:11px}
+.status-retry:disabled{opacity:.5;cursor:wait}
+.typing{align-self:flex-start;display:flex;align-items:center;gap:6px;min-width:78px;color:#83c9ed}
+.typing i{width:5px;height:5px;border-radius:50%;background:#79dfff;animation:echoTyping 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes echoTyping{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none;opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:1120px){.content{grid-template-columns:minmax(230px,.7fr) minmax(320px,1fr);grid-template-rows:minmax(440px,1fr) auto}.hero{grid-row:1/3}.quick{grid-column:2}.suggestions{grid-column:2}.quick-card{min-height:112px}}
 @media(max-width:760px){.shell{display:block;padding:8px}.rail{display:none}.main{gap:9px}.topbar{height:58px;padding:0 12px;border-radius:14px}.brand{font-size:12px}.by{font-size:8px;margin-inline-start:6px}.status{display:none}.content{display:flex;flex-direction:column;gap:10px}.hero{min-height:245px;padding:20px 14px;order:0}.hero:before{width:190px;height:190px;top:7%}.avatar{width:105px;height:105px;margin-bottom:13px}.face{width:61px;height:77px;font-size:30px}.hero h1{font-size:19px}.hero p{font-size:10px}.hero-tag{margin-top:9px}.chat{min-height:440px;order:1}.messages{min-height:245px;max-height:48vh;padding:13px}.msg{font-size:11px;max-width:94%}.composer{padding:10px}.composer input{padding:12px}.quick{order:2}.search{height:48px}.quick-card{min-height:105px;padding:12px}.qicon{width:35px;height:35px;font-size:18px;margin-bottom:8px}.suggestions{order:3;padding:14px}.footnote{order:4}.cards{gap:8px}.lang{font-size:10px;padding:7px}.top-actions{gap:6px}}
@@ -20,7 +27,7 @@
 <div class="logo">✧</div><a class="active" href="index.html" target="_parent" title="Home">⌂</a><a href="index.html#quiz" target="_parent" title="Quiz">♧</a><a href="index.html#roster" target="_parent" title="Characters">☷</a><a href="index.html#teams" target="_parent" title="Factions">⬡</a><a href="index.html#video" target="_parent" title="Video Lab">▤</a>
 </aside>
 <main class="main">
-<header class="topbar"><div><span class="brand">UNSTABLE <b>// ECHO</b></span><span class="by">AI CORE · BY <strong>HM_KING</strong></span></div><div class="top-actions"><span class="status"><i class="dot"></i><span id="state">رابط آماده است</span></span><select class="lang" id="lang" aria-label="زبان"><option value="fa">فارسی</option><option value="en">English</option></select></div></header>
+<header class="topbar"><div><span class="brand">UNSTABLE <b>// ECHO</b></span><span class="by">AI CORE · BY <strong>HM_KING</strong></span></div><div class="top-actions"><span class="status"><i class="dot"></i><span id="state">در حال بررسی اتصال…</span></span><button class="status-retry" id="retryStatus" type="button" title="Check Gemini connection">↻ <span id="retryLabel">بررسی اتصال</span></button><select class="lang" id="lang" aria-label="زبان"><option value="fa">فارسی</option><option value="en">English</option></select></div></header>
 <div class="content">
 <section class="hero"><div class="avatar"><div class="face">✦</div></div><h1>ECHO AI</h1><p id="heroText">دستیار هوشمند دنیای UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها و نتیجه آزمونت سؤال بپرس.</p><div class="hero-tag">YOUR UNSTABLE COMPANION</div></section>
 <section class="panel chat"><div class="panel-head"><div><h2 id="chatTitle">گفت‌وگو با ECHO</h2><div class="sub">UNSTABLE KNOWLEDGE ASSISTANT</div></div><span class="online" id="online">● آماده اتصال</span></div><div class="messages" id="messages" aria-live="polite"><div class="msg ai"><small>ECHO AI</small>سلام! من ECHO هستم. می‌توانم درباره دنیای Unstable، شخصیت‌ها، گروه‌ها و بخش‌های سایت راهنمایی‌ات کنم. از کجا شروع کنیم؟</div></div><div class="composer"><input id="prompt" maxlength="700" placeholder="پیامت را برای ECHO بنویس..." autocomplete="off"><button class="send" id="send" aria-label="ارسال پیام">➤</button></div></section>
@@ -36,16 +43,26 @@
 <script>
 const $=id=>document.getElementById(id);
 const API_BASE=(window.ECHO_API_BASE||'https://unstable-echo-api.onrender.com').replace(/\/$/,'');
-let lang='en',busy=false;
+let lang='en',busy=false,serviceStatus='checking';
 const copy={
- en:{ready:'ECHO service ready',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Thinking...',hero:'Your guide to UNSTABLE // ECHO. Ask about characters, factions, the quiz and website features.',hello:'Hi! I’m ECHO, your free UNSTABLE // ECHO guide. Ask me about factions, characters, the 45-question quiz or the website.',note:'Gemini-powered ECHO assistant. If Gemini is not configured on the server, the built-in project guide is used instead.',chat:'Chat with ECHO',online:'● CHECKING ECHO SERVICE',search:'What are you looking for?',suggest:'SUGGESTED QUESTIONS',you:'YOU',groups:'FACTIONS',groupsSub:'Explore the three project factions',quiz:'QUIZ GUIDE',quizSub:'Understand the 45-question quiz',people:'CHARACTERS',peopleSub:'Explore character profiles',guide:'WEBSITE GUIDE',guideSub:'Find features and sections',chips:['What is different about the three factions?','What makes a good group leader?','How does the 45-question quiz work?']},
- fa:{ready:'سرویس ECHO آماده است',placeholder:'پیامت را برای ECHO بنویس...',empty:'اول یک پیام بنویس.',wait:'در حال آماده‌سازی پاسخ...',hero:'راهنمای تو در UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها، آزمون و امکانات سایت سؤال بپرس.',hello:'سلام! من ECHO هستم؛ راهنمای رایگان UNSTABLE // ECHO. درباره گروه‌ها، شخصیت‌ها، آزمون ۴۵ سؤالی یا سایت سؤال بپرس.',note:'دستیار ECHO با Google Gemini کار می‌کند. اگر اتصال Gemini روی سرور فعال نباشد، راهنمای داخلی پروژه جایگزین می‌شود.',chat:'گفت‌وگو با ECHO',online:'● در حال بررسی اتصال',search:'دنبال چه چیزی می‌گردی؟',suggest:'سؤال‌های پیشنهادی',you:'شما',groups:'گروه‌ها',groupsSub:'آشنایی با سه گروه پروژه',quiz:'راهنمای آزمون',quizSub:'آشنایی با آزمون ۴۵ سؤالی',people:'شخصیت‌ها',peopleSub:'مشاهده پروفایل شخصیت‌ها',guide:'راهنمای سایت',guideSub:'پیدا کردن امکانات و بخش‌ها',chips:['تفاوت سه گروه چیست؟','ویژگی‌های یک رهبر خوب چیست؟','آزمون ۴۵ سؤالی چطور کار می‌کند؟']}
+ en:{ready:'ECHO service ready',checking:'Checking Gemini…',online:'Gemini verified',notConfigured:'Built-in guide · Gemini not configured',invalidKey:'Gemini API key was rejected',accessDenied:'Gemini access is denied for this project',modelUnavailable:'Gemini model is unavailable for this key',rateLimited:'Gemini request limit reached',timeout:'Gemini check timed out',connectionError:'Could not reach Gemini',retry:'Check connection',thinking:'ECHO is preparing an answer…',placeholder:'Message ECHO...',empty:'Write a message first.',wait:'Thinking...',hero:'Your guide to UNSTABLE // ECHO. Ask about characters, factions, the quiz and website features.',hello:'Hi! I’m ECHO, your free UNSTABLE // ECHO guide. Ask me about factions, characters, the 45-question quiz or the website.',note:'Gemini-powered ECHO assistant. If Gemini is not configured on the server, the built-in project guide is used instead.',chat:'Chat with ECHO',online:'● CHECKING ECHO SERVICE',search:'What are you looking for?',suggest:'SUGGESTED QUESTIONS',you:'YOU',groups:'FACTIONS',groupsSub:'Explore the three project factions',quiz:'QUIZ GUIDE',quizSub:'Understand the 45-question quiz',people:'CHARACTERS',peopleSub:'Explore character profiles',guide:'WEBSITE GUIDE',guideSub:'Find features and sections',chips:['What is different about the three factions?','What makes a good group leader?','How does the 45-question quiz work?']},
+ fa:{ready:'سرویس ECHO آماده است',checking:'در حال بررسی واقعی اتصال Gemini…',online:'Gemini با موفقیت پاسخ داد',notConfigured:'راهنمای داخلی · Gemini تنظیم نشده',invalidKey:'کلید Gemini پذیرفته نشد',accessDenied:'دسترسی پروژه به Gemini رد شد',modelUnavailable:'مدل Gemini برای این کلید در دسترس نیست',rateLimited:'محدودیت درخواست Gemini فعال شده',timeout:'بررسی اتصال Gemini بیش از حد طول کشید',connectionError:'ارتباط با Gemini برقرار نشد',retry:'بررسی اتصال',thinking:'ECHO در حال آماده‌سازی پاسخ است…',placeholder:'پیامت را برای ECHO بنویس...',empty:'اول یک پیام بنویس.',wait:'در حال آماده‌سازی پاسخ...',hero:'راهنمای تو در UNSTABLE // ECHO. درباره شخصیت‌ها، گروه‌ها، آزمون و امکانات سایت سؤال بپرس.',hello:'سلام! من ECHO هستم؛ راهنمای رایگان UNSTABLE // ECHO. درباره گروه‌ها، شخصیت‌ها، آزمون ۴۵ سؤالی یا سایت سؤال بپرس.',note:'دستیار ECHO با Google Gemini کار می‌کند. اگر اتصال Gemini روی سرور فعال نباشد، راهنمای داخلی پروژه جایگزین می‌شود.',chat:'گفت‌وگو با ECHO',online:'● در حال بررسی اتصال',search:'دنبال چه چیزی می‌گردی؟',suggest:'سؤال‌های پیشنهادی',you:'شما',groups:'گروه‌ها',groupsSub:'آشنایی با سه گروه پروژه',quiz:'راهنمای آزمون',quizSub:'آشنایی با آزمون ۴۵ سؤالی',people:'شخصیت‌ها',peopleSub:'مشاهده پروفایل شخصیت‌ها',guide:'راهنمای سایت',guideSub:'پیدا کردن امکانات و بخش‌ها',chips:['تفاوت سه گروه چیست؟','ویژگی‌های یک رهبر خوب چیست؟','آزمون ۴۵ سؤالی چطور کار می‌کند؟']}
 };
-function add(text,who){const el=document.createElement('div');el.className='msg '+who;const small=document.createElement('small');small.textContent=who==='ai'?'ECHO AI':copy[lang].you;el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;const small=document.createElement('small');small.textContent=who==='ai'?'ECHO AI':copy[lang].you;el.append(small,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;return el}
+function addTyping(){const el=document.createElement('div');el.className='msg ai typing';el.setAttribute('role','status');el.setAttribute('aria-label',copy[lang].thinking);const small=document.createElement('small');small.textContent='ECHO AI';const label=document.createElement('span');label.textContent=copy[lang].thinking;for(let i=0;i<3;i++){const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');label.append(dot)}el.append(small,label);$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;return el}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function renderServiceState(status){
+ serviceStatus=status||'connection_error';
+ const t=copy[lang];
+ const messages={checking:t.checking,online:t.online,not_configured:t.notConfigured,invalid_key:t.invalidKey,access_denied:t.accessDenied,model_unavailable:t.modelUnavailable,rate_limited:t.rateLimited,timeout:t.timeout,provider_error:t.connectionError,connection_error:t.connectionError,unexpected_response:t.connectionError};
+ const text=messages[serviceStatus]||t.connectionError;
+ $('online').textContent=(serviceStatus==='online'?'● ':'● ')+text;
+ $('state').textContent=serviceStatus==='online'?t.online:text;
+ $('online').style.color=serviceStatus==='online'?'#70e7b1':serviceStatus==='not_configured'?'#9bb1d0':'#ff8294';
+}
 function setLanguage(next,reset=true){
  lang=next==='fa'?'fa':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const t=copy[lang];
- $('lang').value=lang;$('state').textContent=t.ready;$('prompt').placeholder=t.placeholder;$('heroText').textContent=t.hero;$('chatTitle').textContent=t.chat;$('online').textContent=t.online;$('search').placeholder=t.search;$('suggestTitle').textContent=t.suggest;$('note').textContent=t.note;
+ $('lang').value=lang;$('prompt').placeholder=t.placeholder;$('retryLabel').textContent=t.retry;$('heroText').textContent=t.hero;$('chatTitle').textContent=t.chat;renderServiceState(serviceStatus);$('search').placeholder=t.search;$('suggestTitle').textContent=t.suggest;$('note').textContent=t.note;
  const cards=document.querySelectorAll('.quick-card');const names=[t.groups,t.quiz,t.people,t.guide],subs=[t.groupsSub,t.quizSub,t.peopleSub,t.guideSub];
  cards.forEach((b,i)=>{const title=b.querySelector('b'),sub=b.querySelector('small');if(title)title.textContent=names[i];if(sub)sub.textContent=subs[i];});
  const prompts=lang==='fa'?['گروه‌های End، Overworld و Nether را معرفی کن.','آزمون ۴۵ سؤالی چطور کار می‌کند؟','شخصیت‌های مهم Unstable را معرفی کن.','بخش‌های مختلف سایت را راهنمایی کن.']:['Explain the End, Overworld and Nether factions.','How does the 45-question quiz work?','Introduce the important Unstable characters.','Guide me through the website sections.'];
@@ -55,7 +72,10 @@ function setLanguage(next,reset=true){
 }
 async function sendMessage(value){
  const message=value.trim();if(!message||busy){if(!message)toast(copy[lang].empty);return}
- add(message,'user');$('prompt').value='';busy=true;$('send').disabled=true;$('state').textContent=copy[lang].wait;$('online').textContent=lang==='fa'?'● در حال پاسخ‌گویی':'● THINKING';
+ add(message,'user');$('prompt').value='';busy=true;$('send').disabled=true;
+ $('state').textContent=copy[lang].wait;$('online').textContent=lang==='fa'?'● در حال پاسخ‌گویی':'● THINKING';
+ $('online').style.color='#8adfff';
+ const typing=addTyping();
  try{
   const response=await fetch(API_BASE+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,language:lang,source:'unstable-echo'})});
   const data=await response.json().catch(()=>({}));
@@ -63,31 +83,34 @@ async function sendMessage(value){
   const answer=data.reply||data.response||'';
   if(!answer)throw new Error('The server returned an empty answer.');
   add(answer,'ai');
-  $('online').textContent=data.mode==='local-knowledge'
-   ?(lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · GEMINI NOT CONFIGURED')
-   :(lang==='fa'?'● Gemini متصل':'● GEMINI CONNECTED');
+  if(data.mode==='local-knowledge'||data.aiReady===false)renderServiceState('not_configured');
+  else renderServiceState('online');
  }catch(error){
   add((lang==='fa'?'اتصال به سرویس پاسخ‌گو ناموفق بود: ':'Assistant service unavailable: ')+error.message,'ai');
-  $('online').textContent=lang==='fa'?'● اتصال ناموفق':'● OFFLINE';
- }finally{busy=false;$('send').disabled=false;$('state').textContent=copy[lang].ready}
-}
-async function checkService(){
- try{
-  const response=await fetch(API_BASE+'/api/health',{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
-  if(data.chatReady){
-   $('online').textContent=lang==='fa'?'● کلید Gemini شناسایی شد':'● GEMINI KEY DETECTED';
-   $('state').textContent=lang==='fa'?'کلید روی سرور تنظیم شده':'Server key detected';
-  }else{
-   $('online').textContent=lang==='fa'?'● راهنمای داخلی · OpenAI تنظیم نشده':'● BUILT-IN GUIDE · GEMINI NOT CONFIGURED';
-  }
-  if(!data.ffmpegReady)$('state').textContent=lang==='fa'?'FFmpeg در دسترس نیست':'FFmpeg unavailable';
- }catch(error){
-  $('online').textContent=lang==='fa'?'● سرور در دسترس نیست':'● SERVICE OFFLINE';
+  await checkService();
+ }finally{
+  typing.remove();busy=false;$('send').disabled=false;
+  if(serviceStatus==='online')$('state').textContent=copy[lang].online;
+  else if(serviceStatus==='checking')$('state').textContent=copy[lang].checking;
+  else $('state').textContent=$('online').textContent.replace(/^● /,'');
  }
 }
+async function checkService(refresh=false){
+ const t=copy[lang];
+ $('retryStatus').disabled=true;$('state').textContent=t.checking;$('online').textContent='● '+t.checking;$('online').style.color='#8adfff';
+ try{
+  const response=await fetch(API_BASE+'/api/ai/status'+(refresh?'?refresh=1':''),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('AI status returned HTTP '+response.status));
+  renderServiceState(data.status||'connection_error');
+  return data;
+ }catch(error){
+  renderServiceState('connection_error');
+  return null;
+ }finally{$('retryStatus').disabled=false}
+}
 $('send').addEventListener('click',()=>sendMessage($('prompt').value));
+$('retryStatus').addEventListener('click',()=>checkService(true));
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('prompt').value)}});
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.prompt)));
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())sendMessage((lang==='fa'?'در سایت این مورد را پیدا کن و راهنمایی کن: ':'Find this on the website and guide me: ')+e.target.value.trim())});

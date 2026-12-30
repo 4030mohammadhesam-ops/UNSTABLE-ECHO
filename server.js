@@ -64,6 +64,9 @@ if (Boolean(SUPABASE_URL) !== Boolean(SUPABASE_SERVICE_ROLE_KEY)) throw new Erro
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const WALLET_STORAGE_READY = SUPABASE_CONFIGURED || (DATA_FILE.startsWith('/var/data/') && process.env.ECHO_PERSISTENT_STORAGE_CONFIRMED === 'true') || process.env.ECHO_TEST_ALLOW_EPHEMERAL_WALLET === 'true';
 let saveQueue = Promise.resolve();
+let aiStatusCache = null;
+let aiStatusProbePromise = null;
+let aiStatusLastProbeAt = 0;
 const adminSessions = new Map();
 const adminLoginAttempts = new Map();
 let siteData = { visitors: {}, audit: [], comments: [], reports: [] };
@@ -538,8 +541,18 @@ app.post('/api/admin/visitor/:id/action', adminAuth, async (req, res) => {
   res.json({ ok: true, visitor: safeVisitor(visitor) });
 });
 
+app.get('/api/ai/status', async (req, res) => {
+  try {
+    const result = await getGeminiRuntimeStatus(req.query?.refresh === '1');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(result);
+  } catch (error) {
+    res.status(503).json({ status: 'connection_error', available: false, configured: Boolean(GEMINI_API_KEY), provider: 'Google Gemini', model: GEMINI_MODEL, checkedAt: new Date().toISOString() });
+  }
+});
+
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: SUPABASE_CONFIGURED ? 'supabase-postgres' : (DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem'), walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatConfigured: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoAIConfigured: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: SUPABASE_CONFIGURED ? 'supabase-postgres' : (DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem'), walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
@@ -577,7 +590,7 @@ function readTimedFrames(outDir, rate) {
   }));
 }
 
-async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '') {
+async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '', maxOutputTokens = 2200) {
   if (!GEMINI_API_KEY) throw new Error('Gemini is not configured. Add GEMINI_API_KEY to Render environment variables.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -595,7 +608,7 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
     });
     const body = {
       contents: [{ role: 'user', parts }],
-      generationConfig: { maxOutputTokens: 2200, temperature: 0.6 },
+      generationConfig: { maxOutputTokens: Math.max(8, Math.min(2200, Math.floor(Number(maxOutputTokens) || 2200))), temperature: Number(maxOutputTokens) <= 16 ? 0 : 0.6 },
       ...(instructions ? { systemInstruction: { parts: [{ text: instructions }] } } : {})
     };
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
@@ -605,7 +618,11 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
       body: JSON.stringify(body)
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
+    if (!response.ok) {
+      const error = new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
+      error.status = response.status;
+      throw error;
+    }
     const answer = (payload.candidates || []).flatMap(candidate => candidate.content?.parts || [])
       .map(part => part.text || '').join('\n').trim();
     if (!answer) throw new Error('Gemini returned an empty response.');
@@ -618,42 +635,50 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
   }
 }
 
-async function analyzeVideoFrames(frames, language = 'en') {
-  const timeline = frames.map((frame, i) => `Frame ${i + 1} — video time ${frame.timestamp.toFixed(2)} seconds`).join('\n');
-  const prompt = language === 'fa'
-    ? `تو تحلیل‌گر تخصصی Minecraft Java PvP هستی. نسخه هدف کاربر Minecraft Java 1.21.11 است؛ اگر نشانه‌ای از نسخه یا مکانیک خاص در تصویر قابل تأیید نیست، آن را قطعی فرض نکن. این فریم‌ها به ترتیب زمانی و با زمان تقریبی زیر ثبت شده‌اند:\n${timeline}\n\nیک گزارش دقیق و زمان‌دار به فارسی بده. روی این موارد تمرکز کن: تشخیص سلاح قابل مشاهده (از جمله Mace و Spear فقط اگر واقعاً قابل تشخیص باشند)، تعویض سلاح و فاصله زمانی تقریبی بین تعویض‌ها، تلاش برای حمله در برابر برخورد قابل تأیید، زمان‌بندی و ریتم حمله، نشانه‌های قابل مشاهده آسیب‌دیدن مثل تغییر نوار سلامتی یا افکت آسیب، فاصله و موقعیت‌گیری، جاخالی/عقب‌نشینی، خطاهای قابل مشاهده و فرصت‌های ازدست‌رفته. رویدادها را با timestamp فهرست کن. میان «مشاهده مستقیم»، «استنباط با اطمینان» و «قابل تشخیص نیست» تفاوت بگذار. از فریم‌های نمونه‌برداری‌شده نمی‌توان CPS دقیق، هر کلیک، دمیج عددی یا برخوردهای خارج از فریم را اثبات کرد؛ عددسازی نکن. اگر HUD، دست بازیکن یا سلاح واضح نیست، صریح بگو. در پایان نقاط قوت، موارد قابل بهبود و محدودیت‌ها را خلاصه کن.`
-    : `You are a specialist Minecraft Java PvP video analyst. Target version is Minecraft Java 1.21.11; do not assume a version-specific mechanic unless visible evidence supports it. Frames are in chronological order with approximate timestamps:\n${timeline}\n\nWrite a detailed timestamped report. Focus on visible weapons (including Mace and Spear only when identifiable), weapon swaps and approximate swap intervals, attempted attacks versus visually supported hits, attack rhythm and timing, visible damage evidence such as health-bar changes or hurt indicators, spacing and positioning, dodges/retreats, observable mistakes and missed opportunities. Separate direct observation, cautious inference, and not identifiable. Sampled frames cannot prove exact CPS, every click, numeric damage, or events between frames; never invent these. State when the HUD, hand, or weapon is unclear. End with strengths, improvement areas, and limitations.`;
-  const content = [{ type: 'input_text', text: prompt }];
-  for (const frame of frames) content.push({
-    type: 'input_image',
-    image_url: `data:image/jpeg;base64,${frame.base64}`,
-    detail: 'high'
-  });
-  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, language === 'fa' ? 'تمام متن گزارش را فقط به فارسی روان و طبیعی بنویس. نام آیتم‌ها و اصطلاحات فنی Minecraft می‌توانند انگلیسی بمانند، اما توضیحات، تیترها، جمع‌بندی و محدودیت‌ها باید فارسی باشند. زبان انتخاب‌شده کاربر را تغییر نده. فقط رویدادهای قابل مشاهده را گزارش کن و هیچ داده‌ای را جعل نکن.' : 'Write the entire report in clear natural English. Keep Minecraft item names and technical terms in English. All headings, explanations, summary and limitations must be in English. Report only observable events and never fabricate telemetry.');
-}
+async function getGeminiRuntimeStatus(refresh = false) {
+  const now = Date.now();
+  if (!GEMINI_API_KEY) {
+    return { status: 'not_configured', available: false, configured: false, provider: 'Google Gemini', model: GEMINI_MODEL, checkedAt: new Date(now).toISOString() };
+  }
+  if (!refresh && aiStatusCache && now - aiStatusCache.checkedAt < 60_000) return aiStatusCache.payload;
+  if (refresh && aiStatusCache && now - aiStatusLastProbeAt < 15_000) return aiStatusCache.payload;
+  if (aiStatusProbePromise) return aiStatusProbePromise;
 
-async function buildCombinedForecast(quiz, videoAnalysis, language = 'en') {
-  const summary = quiz.answers.map((a, i) => `${i + 1}. ${a.question} => ${a.answer}`).join('\n');
-  const matchup = quiz.matchup;
-  const soloDuel = matchup.sideCount === 1 && matchup.opponentCount === 1;
-  const prompt = language === 'fa'
-    ? `برای UNSTABLE // ECHO یک تحلیل و پیش‌بینی نبرد بساز. بازی هدف Minecraft Java 1.21.11 است. طرف اول: ${matchup.side} (تعداد ثبت‌شده: ${matchup.sideCount}). طرف دوم: ${matchup.opponent} (تعداد ثبت‌شده: ${matchup.opponentCount}). پاسخ‌های آزمون یک بازیکن:\n${summary}\n\nتحلیل ویدئوی واقعی:\n${videoAnalysis}\n\nخروجی فقط JSON معتبر با کلیدهای summary، confidence (low/medium/high)، win_range (یکی از 35-40,40-45,45-55,55-60,60-65,over-65,insufficient_data)، evidence (آرایه حداکثر 6 مورد)، limitations. تمام مقدارهای متنی JSON باید فقط به فارسی باشند؛ کلیدهای JSON و مقادیر ثابت confidence و win_range دقیقاً طبق فهرست انگلیسی بمانند. پاسخ‌های آزمون فقط سبک تصمیم‌گیری و گرایش‌های رفتاری یک بازیکن را نشان می‌دهند و به‌تنهایی مدرک مهارت PvP نیستند. ویدئو را به‌عنوان شاهد اصلی عملکرد قابل مشاهده بررسی کن. ${soloDuel ? 'این مسابقه یک‌به‌یک است. در این حالت صرفاً به‌خاطر POV بودن ویدئو یا نبود آمار کامل حریف، نتیجه را insufficient_data نکن. تبادل ضربه‌های قابل مشاهده، موفقیت یا ناموفق بودن حمله‌های قابل تأیید، فاصله‌گیری، موقعیت‌گیری، عقب‌نشینی، نشانه‌های سلامتی و تکرار برتری قابل مشاهده را برای دو بازیکن مقایسه کن. پاسخ آزمون فقط زمینه تکمیلی درباره تصمیم‌گیری است. اگر ویدئو یک درگیری واقعی و تعامل قابل ارزیابی نشان می‌دهد اما شواهد محدود است، یک برآورد محتاطانه نزدیک به 45-55 با confidence پایین بده و محدودیت را توضیح بده. فقط وقتی insufficient_data بده که در فریم‌ها هیچ درگیری یا تعامل قابل مقایسه‌ای دیده نمی‌شود یا هویت دو طرف قابل تشخیص نیست. بازه‌های دورتر از 45-55 فقط با چند نشانه روشن و هم‌جهت در ویدئو مجازند.' : 'برای مسابقه گروهی، نبود شواهد قابل مقایسه درباره هر دو طرف را صریحاً لحاظ کن؛ پاسخ یک بازیکن و یک POV برای تعیین مهارت کل گروه کافی نیست. در صورت نبود شواهد معتبر مقایسه‌ای، win_range را insufficient_data قرار بده و درصد نساز.'} تعداد نفرات به‌تنهایی برتری مهارتی را ثابت نمی‌کند. شواهد مستقیم و استنباط را از هم جدا کن و عدم‌قطعیت را روشن توضیح بده.`
-    : `Create a careful battle forecast for UNSTABLE // ECHO. Target game: Minecraft Java 1.21.11. Side A: ${matchup.side} (listed size ${matchup.sideCount}). Side B: ${matchup.opponent} (listed size ${matchup.opponentCount}). One player's quiz answers:\n${summary}\n\nActual video analysis:\n${videoAnalysis}\n\nReturn valid JSON only with keys summary, confidence (low/medium/high), win_range (one of 35-40,40-45,45-55,55-60,60-65,over-65,insufficient_data), evidence (array up to 6 items), limitations. All JSON text values must be written entirely in clear English; keep JSON keys and the fixed confidence/win_range values exactly as specified. Quiz answers describe one player's decision tendencies only and are not, by themselves, evidence of PvP skill. Treat the video as the primary source for observable performance. ${soloDuel ? 'This is a one-versus-one matchup. Do NOT return insufficient_data merely because the footage is POV or complete opponent statistics are unavailable. Compare visible exchanges, visually supported hits and missed attacks, spacing, positioning, retreats, health indicators, and repeated observable advantages for the two participants. Use quiz answers only as secondary context about decision tendencies. If the clip shows an actual duel with assessable interaction but the evidence is limited, return a cautious near-neutral 45-55 range with low confidence and explain the limitation. Return insufficient_data only when no actual duel or comparable interaction is visible in the sampled frames, or the two participants cannot be distinguished. Wider ranges than 45-55 require multiple clear, consistent video indicators.' : "For a team matchup, explicitly account for missing comparable evidence about both sides; one player's quiz and a single POV do not establish the skill of an entire team. If reliable comparative evidence is missing, use insufficient_data and do not invent odds."} Headcount alone does not establish skill advantage. Separate direct observations from inference and explain uncertainty clearly.`;
-  const raw = await callGemini(prompt, 90000, language === 'fa' ? 'فقط JSON معتبر برگردان. تمام مقدارهای متنی باید فارسی باشند. کلیدهای JSON و مقادیر ثابت confidence و win_range انگلیسی و دقیق بمانند. برای نبرد یک‌به‌یکِ دارای درگیری قابل مشاهده، فقط به دلیل POV بودن یا نبود آمار کامل از insufficient_data استفاده نکن. آمار، توانایی، رویداد یا نتیجه‌ای را جعل نکن.' : 'Return strict valid JSON only. All text values must be in English. Keep JSON keys and fixed confidence/win_range values exactly as specified. For a one-versus-one matchup with a visible duel, do not use insufficient_data solely because footage is POV or complete statistics are missing. Never invent statistics, abilities, events, or outcomes.');
-  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  aiStatusLastProbeAt = now;
+  aiStatusProbePromise = (async () => {
+    let payload;
+    try {
+      const answer = await callGemini('Reply with exactly ECHO_OK.', 12_000, 'This is a service availability check. Reply with exactly ECHO_OK and no other text.', 8);
+      const available = answer.trim().toUpperCase().includes('ECHO_OK');
+      payload = {
+        status: available ? 'online' : 'unexpected_response',
+        available,
+        configured: true,
+        provider: 'Google Gemini',
+        model: GEMINI_MODEL,
+        checkedAt: new Date().toISOString()
+      };
+    } catch (error) {
+      let status = {"401":"invalid_key","403":"access_denied","404":"model_unavailable","429":"rate_limited","500":"provider_error","502":"provider_error","503":"provider_error"}[Number(error.status)] || 'connection_error';
+      if (/timed out|timeout/i.test(error.message || '')) status = 'timeout';
+      payload = {
+        status,
+        available: false,
+        configured: true,
+        provider: 'Google Gemini',
+        model: GEMINI_MODEL,
+        checkedAt: new Date().toISOString()
+      };
+      console.error('Gemini availability check failed:', status, error.status || 'no-http-status');
+    }
+    aiStatusCache = { checkedAt: Date.now(), payload };
+    return payload;
+  })();
+
   try {
-    const parsed = JSON.parse(cleaned);
-    const validRanges = new Set(['35-40','40-45','45-55','55-60','60-65','over-65','insufficient_data']);
-    return {
-      win_range: validRanges.has(parsed.win_range) ? parsed.win_range : 'insufficient_data',
-      confidence: ['low','medium','high'].includes(parsed.confidence) ? parsed.confidence : 'low',
-      side: matchup.side, opponent: matchup.opponent,
-      summary: String(parsed.summary || (language === 'fa' ? 'شواهد برای پیش‌بینی قطعی کافی نیست.' : 'There is not enough evidence for a definitive forecast.')).slice(0, 2500),
-      evidence: Array.isArray(parsed.evidence) ? parsed.evidence.slice(0, 6).map(x => String(x).slice(0, 500)) : [],
-      limitations: String(parsed.limitations || (language === 'fa' ? 'اطلاعات مقایسه‌ای کافی در دسترس نیست.' : 'Sufficient comparative information is unavailable.')).slice(0, 1500)
-    };
-  } catch {
-    return { win_range: 'insufficient_data', confidence: 'low', side: matchup.side, opponent: matchup.opponent, summary: raw.slice(0, 2500), evidence: ['خروجی مدل قابل تبدیل به پیش‌بینی ساختاریافته نبود.'], limitations: 'هیچ درصد پیروزی قابل اتکایی محاسبه نشد.' };
+    return await aiStatusProbePromise;
+  } finally {
+    aiStatusProbePromise = null;
   }
 }
 
@@ -702,36 +727,41 @@ function buildQuizOnlyForecast(quiz) {
   };
 }
 
-app.post('/api/predict', upload.single('video'), async (req, res) => {
-  let workDir = null;
+app.post('/api/predict', (req, res) => {
+  if (req.is('multipart/form-data')) {
+    return res.status(410).json({ error: 'Video uploads for matchup comparison are unavailable. Use Video Lab for technical recording-quality review.' });
+  }
   try {
-    const raw = req.file ? JSON.parse(req.body?.quiz || '{}') : req.body;
-    const quiz = cleanQuiz(raw);
-    if (quiz.answers.length !== 45 || quiz.answers.some(a => !a.answer)) return res.status(400).json({ error: 'Answer all 45 questions before requesting a forecast.' });
-    if (quiz.matchup.side === quiz.matchup.opponent) return res.status(400).json({ error: 'Choose two different sides.' });
-    if (!req.file) {
-      const forecast = buildQuizOnlyForecast(quiz);
-      return res.json({ forecast, source: 'quiz answers only', engine: 'local deterministic rules', requiresVideoForCombatComparison: true });
+    const quiz = cleanQuiz(req.body);
+    if (quiz.answers.length !== 45 || quiz.answers.some(answer => !answer.answer)) {
+      return res.status(400).json({ error: 'Answer all 45 questions before requesting a profile.' });
     }
-    if (!GEMINI_API_KEY) throw new Error('Gemini is not configured on Render.');
-    if (!ffmpegPath || !fs.existsSync(ffmpegPath)) throw new Error('FFmpeg is unavailable on this server.');
-    workDir = path.join(os.tmpdir(), `unstable-echo-forecast-${crypto.randomUUID()}`);
-    fs.mkdirSync(workDir, { recursive: true });
-    const media = await runFfmpeg(req.file.path, workDir);
-    const frames = readTimedFrames(workDir, media.rate);
-    if (!frames.length) throw new Error('No frames could be extracted from this video.');
-    const language = req.body?.language === 'fa' ? 'fa' : 'en';
-    const videoAnalysis = await analyzeVideoFrames(frames, language);
-    const forecast = await buildCombinedForecast(quiz, videoAnalysis, language);
-    return res.json({ ok: true, forecast, videoAnalysis, framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', source: 'quiz + timestamped gameplay video' });
-  } catch (err) {
-    console.error('Battle forecast failed:', err);
-    return res.status(503).json({ error: err.message || 'Battle forecast failed.' });
-  } finally {
-    if (req.file?.path) fs.rmSync(req.file.path, { force: true });
-    if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
+    if (quiz.matchup.side === quiz.matchup.opponent) {
+      return res.status(400).json({ error: 'Choose two different sides.' });
+    }
+    const forecast = buildQuizOnlyForecast(quiz);
+    return res.json({ forecast, source: 'quiz answers only', engine: 'local deterministic rules', requiresVideoForCombatComparison: true });
+  } catch (error) {
+    return res.status(400).json({ error: error.message || 'Could not process the quiz profile.' });
   }
 });
+
+async function analyzeRecordingQualityFrames(frames, language = 'en') {
+  const timeline = frames.map((frame, i) => `Frame ${i + 1} — video time ${frame.timestamp.toFixed(2)} seconds`).join('\n');
+  const prompt = language === 'fa'
+    ? `تو کارشناس کیفیت فنی ویدئو هستی، نه تحلیل‌گر رفتار بازیکنان. فریم‌های نمونه به ترتیب زمانی از یک ویدئوی Minecraft گرفته شده‌اند:\n${timeline}\n\nفقط کیفیت خودِ ضبط و تصویر را بررسی کن و گزارش را به فارسی روان بنویس. موارد مجاز: وضوح و خوانایی تصویر، تاری حرکت، فشرده‌سازی و پیکسل‌شدن، قابل‌خواندن بودن نوشته‌ها و HUD، پوشیده‌شدن بخشی از تصویر با overlay، نسبت تصویر و ثبات ظاهری فریم‌های نمونه. اگر نسخه بازی یا برچسبی در خود تصویر واضح نوشته شده، عین همان نشانه را نقل کن؛ در غیر این صورت نسخه را تأییدنشده اعلام کن. برای هر ایراد، زمان تقریبی فریم را بنویس. از فریم‌های نمونه نمی‌توان FPS واقعی، لگ شبکه یا اتفاقات بین فریم‌ها را اثبات کرد؛ این موارد را حدس نزن. درباره مهارت بازیکن، درگیری، سلاح، حمله، آسیب، حریف یا نتیجه بازی هیچ ارزیابی نکن. در پایان یک جمع‌بندی کوتاه از کیفیت فایل و محدودیت‌های بررسی بده.`
+    : `You are a technical video-recording quality reviewer, not a player-behavior analyst. These sampled frames are taken in chronological order from a Minecraft video:\n${timeline}\n\nReview only the recording and image quality. Allowed topics: image clarity and readability, motion blur, compression/pixelation, legibility of text and HUD, obstructing overlays, aspect ratio, and visual consistency across sampled frames. If the game version or a label is clearly printed in the image, quote only that visible evidence; otherwise say the version is unverified. Timestamp visible recording-quality issues approximately. Sampled stills cannot prove true FPS, network latency, or events between frames; do not guess. Do not evaluate player skill, fights, weapons, attacks, damage, opponents, or match outcomes. End with a concise file-quality summary and limitations.`;
+  const content = [{ type: 'input_text', text: prompt }];
+  for (const frame of frames) content.push({
+    type: 'input_image',
+    image_url: `data:image/jpeg;base64,${frame.base64}`,
+    detail: 'high'
+  });
+  const instructions = language === 'fa'
+    ? 'فقط کیفیت فنی فایل تصویری را بررسی کن. درباره مبارزه، سلاح، حمله، آسیب، مهارت یا نتیجه بازی توضیح نده. متن گزارش فقط فارسی باشد. اطلاعاتی را که از فریم‌ها قابل مشاهده نیست جعل نکن.'
+    : 'Review only the technical quality of the recording. Do not discuss fights, weapons, attacks, damage, player skill, or match outcomes. Write only in clear English. Never invent details that are not visible in the sampled frames.';
+  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, instructions);
+}
 
 app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
@@ -745,8 +775,8 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
     const frames = readTimedFrames(workDir, media.rate);
     if (!frames.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
-    const analysis = await analyzeVideoFrames(frames, language);
-    res.json({ ok: true, analysis, framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', targetVersion: 'Minecraft Java 1.21.11' });
+    const analysis = await analyzeRecordingQualityFrames(frames, language);
+    res.json({ ok: true, analysis, reviewType: 'recording_quality', framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', versionEvidence: 'Only reported when a version label is clearly visible in the sampled frames.' });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
