@@ -29,6 +29,11 @@ assert.ok(communityCssSource.includes('.echo-leaderboard{grid-column:2;grid-row:
 assert.ok(communityCssSource.includes('.echo-community-grid .echo-leaderboard,.echo-community-grid .echo-profile-panel{grid-column:1;grid-row:auto}'), 'community panels must stack on narrow screens');
 assert.ok(shopSource.includes('data-category="rank"') && shopSource.includes('data-category="schematic"') && shopSource.includes('DOWNLOAD .SCHEM') && shopSource.includes('3D PREVIEW') && shopSource.includes('DOWNLOAD SKIN PNG'), 'market must offer ranks, downloadable schematics, 3D skins and PNG textures');
 
+assert.ok(frontendSource.includes("ROHAM EXCLUSIVE THEME") && frontendSource.includes("normalize('NFKC')"), 'Roham theme must normalize case and Unicode name variants');
+assert.ok(frontendSource.includes("['roham','رهام']") && frontendSource.includes("echo:registered"), 'Roham-only theme must activate from the registered name, including saved profiles');
+assert.ok(frontendSource.includes("رهام نوب تو چیتری") && frontendSource.includes("assets/roham/1000084569.png") && frontendSource.includes("assets/roham/1000074050.jpg"), 'Roham theme must preserve the requested red message and supplied photo assets');
+assert.ok(frontendSource.includes("overlay.hidden=!enabled") && frontendSource.includes("photoWall.hidden=!enabled"), 'Roham visuals must remain exclusive to matching names and be hidden for other visitors');
+
 assert.ok(frontendSource.includes('id="echoCustomColor"') && frontendSource.includes('id="echoNeonStrength"') && frontendSource.includes('id="echoSettingsReset"'), 'custom neon settings must expose colour, intensity and reset controls');
 assert.ok(frontendSource.includes('unstableEchoDisplaySettingsV1') && frontendSource.includes("addEventListener('input'") && frontendSource.includes("setProperty('--echo-accent'"), 'custom display settings must persist and apply to the page');
 assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
