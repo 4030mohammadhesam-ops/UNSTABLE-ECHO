@@ -24,6 +24,30 @@ These are Sponge v2 WorldEdit schematics for Java Edition. They are not Litemati
 
 The supplied files use Java 1.21-era block identifiers. A server or WorldEdit build with incompatible block mappings may report missing blocks; confirm compatibility before pasting into a main survival world.
 
+## Expanded Unstable schematic collection
+
+The ECHO Market catalog now includes 20 Sponge v2 schematic builds in total. The original five files remain available at their existing paths. Fifteen additional builds are stored in `unstable-expansion-pack.json` as Base64-encoded gzip/NBT payloads; the market decodes the selected payload into a normal `.schem` download after purchase.
+
+| Build | Dimensions | Theme |
+|---|---:|---|
+| Echo Grand Citadel | 39 × 22 × 39 | Unstable flagship |
+| Unstable Portal Sanctum | 31 × 18 × 31 | Portal complex |
+| Echo Royal Library | 35 × 19 × 29 | Archive |
+| Nether Forge Complex | 33 × 17 × 33 | Nether |
+| End Crystal Observatory | 35 × 24 × 35 | The End |
+| Unstable Vault of Echoes | 29 × 16 × 29 | Treasury |
+| Faction Capital Market | 41 × 18 × 33 | Economy district |
+| Sky Island Airship Dock | 39 × 20 × 31 | Overworld sky port |
+| Four Faction Council | 37 × 18 × 37 | Faction meeting hall |
+| Overworld Emerald Garden | 35 × 15 × 35 | Overworld landmark |
+| Nether Obsidian Citadel | 39 × 22 × 35 | Nether mega-build |
+| End Voidwatch Tower | 29 × 28 × 29 | End watchtower |
+| Echo Community Arena | 37 × 18 × 37 | Community events |
+| Unstable Frontier Outpost | 31 × 15 × 31 | Frontier base |
+| Echo Ancient Archive | 33 × 20 × 31 | Ancient knowledge |
+
+All 15 expansion payloads are Sponge v2 NBT schematics using Java 1.21-era block identifiers. Check the target server's WorldEdit block mappings before pasting. Keep a backup of the world before placing large builds.
+
 ## Vanilla function files (.mcfunction)
 
 These are small starter scripts, not schematic files:
