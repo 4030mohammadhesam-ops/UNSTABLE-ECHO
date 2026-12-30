@@ -138,19 +138,32 @@ async function loadSiteData() {
   try { siteData = normalizeSiteData(JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))); }
   catch (error) { if (error.code !== 'ENOENT') throw new Error('Could not read admin data store: ' + error.message); }
 }
-function saveSiteData() {
+async function saveSiteData(res) {
   if (SUPABASE_CONFIGURED) {
     const snapshot = JSON.stringify(siteData);
-    saveQueue = saveQueue.then(async () => {
-      await supabaseRequest(`${SUPABASE_URL}/rest/v1/echo_state?on_conflict=id`, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: 'main', payload: JSON.parse(snapshot) }) });
+    const write = saveQueue.catch(() => {}).then(async () => {
+      await supabaseRequest(SUPABASE_URL + '/rest/v1/echo_state?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: 'main', payload: JSON.parse(snapshot) }) });
     });
-    return saveQueue;
+    saveQueue = write;
+    try { await write; return true; }
+    catch (error) {
+      saveQueue = Promise.resolve();
+      console.error('ECHO data persistence failed:', error.message);
+      if (res && !res.headersSent) res.status(503).json({ error: 'ECHO could not save this change. Please retry after storage connectivity is restored.', code: 'STORAGE_WRITE_FAILED' });
+      return false;
+    }
   }
-  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-  const temp = DATA_FILE + '.tmp';
-  fs.writeFileSync(temp, JSON.stringify(siteData, null, 2), { mode: 0o600 });
-  fs.renameSync(temp, DATA_FILE);
-  return Promise.resolve();
+  try {
+    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+    const temp = DATA_FILE + '.tmp';
+    fs.writeFileSync(temp, JSON.stringify(siteData, null, 2), { mode: 0o600 });
+    fs.renameSync(temp, DATA_FILE);
+    return true;
+  } catch (error) {
+    console.error('ECHO local data persistence failed:', error.message);
+    if (res && !res.headersSent) res.status(503).json({ error: 'ECHO could not save this change.', code: 'STORAGE_WRITE_FAILED' });
+    return false;
+  }
 }
 function adminAuth(req, res, next) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -214,7 +227,7 @@ app.post('/api/visitor/register', async (req, res) => {
   visitor.ip = ip;
   visitor.lastSeen = now;
   visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
-  await saveSiteData();
+  if (!await saveSiteData(res)) return;
   const payload = { ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } };
   if (issuedAccessToken) payload.accessToken = issuedAccessToken;
   return res.json(payload);
