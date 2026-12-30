@@ -117,10 +117,16 @@ body.rtl .skin-card-info{direction:rtl}body.rtl .skin-requirements{text-align:le
 @keyframes echoVideoSweep{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 @media(max-width:600px){.video-progress{padding:12px}.video-progress-steps{grid-template-columns:1fr}.video-progress-steps li{padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.video-progress-track span{transition:none}.video-progress-track span.indeterminate{animation:none;width:75%}}
+
+.echo-global-loader{position:fixed;z-index:3000000;top:0;left:0;right:0;height:3px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .2s ease;background:#172238}.echo-global-loader.initial,.echo-global-loader.active{opacity:1}.echo-global-loader span{display:block;width:34%;height:100%;background:linear-gradient(90deg,#5de4f2,#a98bff,#c8ff55);transform:translateX(-120%)}.echo-global-loader.initial span,.echo-global-loader.active span{animation:echoGlobalSweep 1.25s ease-in-out infinite}.echo-global-loader.done{opacity:0}.echo-global-loader.active span{animation-duration:1.05s}@keyframes echoGlobalSweep{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
+.video-report{padding:0!important;overflow:hidden;border:1px solid #52617b!important;background:linear-gradient(145deg,#172238,#0b111d)!important}.video-report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #ffffff18;background:linear-gradient(100deg,#25334d,#151d2d)}.video-report-head strong{font-size:14px;letter-spacing:.08em;color:#eaf3ff}.video-report-head span{font:10px 'DM Mono';color:#9fe8f1;letter-spacing:.08em}.video-report-meta{display:flex;flex-wrap:wrap;gap:8px;padding:13px 16px;border-bottom:1px solid #ffffff12}.video-report-chip{padding:7px 10px;border:1px solid #ffffff1b;border-radius:8px;background:#0a111d;color:#b6c6dc;font:10px 'DM Mono';overflow-wrap:anywhere}.video-report-body{display:block;margin:0;padding:18px;max-height:760px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;color:#e3e9f3;font:13px/1.95 'Vazirmatn','Inter',sans-serif;direction:auto;unicode-bidi:plaintext}.video-report-note{padding:0 18px 16px;color:#9eacc2;font-size:11px;line-height:1.8}
+@media(max-width:600px){.video-report-head{align-items:flex-start;flex-direction:column}.video-report-body{padding:13px;font-size:12px}.video-report-chip{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.echo-global-loader span{animation:none;transform:translateX(0);width:100%}}
 </style>
 <link rel="stylesheet" href="community.css?v=1.0.3">
 </head>
 <body>
+<div id="echoGlobalLoader" class="echo-global-loader initial" role="status" aria-label="Loading ECHO"><span></span></div>
 <header class="wrap top"><div><span class="brand">UNSTABLE <b>//</b> ECHO</span><span class="creator"><span data-en="CREATED BY" data-fa="ساخته‌شده توسط">CREATED BY</span><strong>HM_KING</strong></span></div><nav class="nav" aria-label="Main navigation">
 <a class="nav-item nav-ai" href="#ai"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8L12 2Z"/><path d="M19 3v4m-2-2h4"/></svg></span><span data-en="AI ASSISTANT" data-fa="هوش مصنوعی">AI ASSISTANT</span></a>
 <a class="nav-item" href="#quiz"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l3 3v14H6z"/><path d="M15 3.5v3h3M9 11h6M9 15h6"/></svg></span><span data-en="QUIZ" data-fa="آزمون">QUIZ</span></a>
@@ -148,22 +154,22 @@ body.rtl .skin-card-info{direction:rtl}body.rtl .skin-requirements{text-align:le
 <div><div class="question-card" id="questionCard"><div class="qtop"><span id="qnum">QUESTION 01 / 45</span><span>◈ ECHO TEST</span></div><h3 class="qtitle" id="qtitle"></h3><div class="answers" id="answers"></div><div class="qnav"><button class="linkbtn" id="backBtn" disabled>← BACK</button><span class="toast" id="hint">SELECT ONE RESPONSE</span><button class="linkbtn" id="nextBtn" disabled>NEXT →</button></div></div><div class="result" id="result"><div class="eyebrow">SCAN COMPLETE / MATCH FOUND</div><h3 id="resultTitle">Your signal has a shape.</h3><p id="resultIntro" style="color:#b4c0d0;line-height:1.6"></p><div class="result-grid" id="matches"></div><div class="result-actions"><button class="btn" id="analyzeAnswers" data-en="ANALYZE ALL 45 ANSWERS" data-fa="تحلیل کامل ۴۵ پاسخ">ANALYZE ALL 45 ANSWERS</button></div><div id="answerAnalysis" class="war-result hidden" aria-live="polite"></div><div class="result-actions"><button class="btn secondary" id="shareResult" data-en="SAVE RESULT CARD" data-fa="ذخیره کارت نتیجه">SAVE RESULT CARD</button><button class="btn secondary" onclick="restartQuiz()" data-en="RETAKE THE TEST ↻" data-fa="تکرار آزمون ↻">RETAKE THE TEST ↻</button></div></div></div></div></section>
 <section class="section" id="video">
  <div class="section-head">
-  <div><div class="eyebrow">02 / VIDEO QUALITY LAB</div><h2 data-en="Check your recording." data-fa="کیفیت ضبط ویدئویت را بررسی کن.">Check your recording.</h2></div>
-  <p data-en="Upload a clip for a technical review of image clarity, readable interface elements and visible recording issues." data-fa="یک ویدئو بفرست تا وضوح تصویر، خوانایی رابط و ایرادهای قابل مشاهده ضبط بررسی شوند.">Upload a clip for a technical review of image clarity, readable interface elements and visible recording issues.</p>
+  <div><div class="eyebrow">02 / MINECRAFT VIDEO LAB</div><h2 data-en="A clearer Minecraft video report." data-fa="گزارش دقیق‌تر از ویدئوی Minecraft.">Check your recording.</h2></div>
+  <p data-en="Upload a Minecraft clip for a structured review of visible environments, builds, interface evidence and recording quality. Combat sections are not analysed." data-fa="یک کلیپ Minecraft بفرست تا محیط، ساخت‌وساز، اطلاعات قابل مشاهده رابط و کیفیت ضبط با گزارشی ساختاریافته بررسی شوند. بخش‌های مبارزه تحلیل نمی‌شوند.">Upload a clip for a technical review of image clarity, readable interface elements and visible recording issues.</p>
  </div>
  <div class="video-card">
   <div class="upload-zone">
-   <strong data-en="UPLOAD A VIDEO FOR TECHNICAL QUALITY REVIEW" data-fa="ویدئو را برای بررسی کیفیت فنی آپلود کن">UPLOAD A VIDEO FOR TECHNICAL QUALITY REVIEW</strong><br>
+   <strong data-en="UPLOAD A MINECRAFT CLIP FOR VISUAL REVIEW" data-fa="کلیپ Minecraft را برای بررسی تصویری آپلود کن">UPLOAD A VIDEO FOR TECHNICAL QUALITY REVIEW</strong><br>
    <input type="file" id="gameplayVideo" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.mpeg,.mpg,.mpe,.m2v,.3gp,.3g2,.ts,.mts,.m2ts,.vob,.ogv">
-   <p class="notice" data-en="The clip is sent to the ECHO backend. The report checks only recording quality and visible interface readability. Avoid uploading private or identifying footage." data-fa="ویدئو به بک‌اند ECHO فرستاده می‌شود. گزارش فقط کیفیت ضبط و خوانایی رابط را بررسی می‌کند. ویدئوی خصوصی یا دارای اطلاعات هویتی نفرست.">The clip is sent to the ECHO backend. The report checks only recording quality and visible interface readability. Avoid uploading private or identifying footage.</p>
+   <p class="notice" data-en="The report covers non-combat scenes such as environments, builds, exploration and menus, plus visible version evidence and recording quality. It does not rate fighting skill or weapon use. Avoid uploading private or identifying footage." data-fa="گزارش صحنه‌های غیررزمی مثل محیط، ساخت‌وساز، اکتشاف و منوها را همراه با شواهد نسخه قابل مشاهده و کیفیت ضبط بررسی می‌کند. مهارت مبارزه یا استفاده از سلاح امتیازدهی نمی‌شود. ویدئوی خصوصی یا دارای اطلاعات هویتی نفرست.">The clip is sent to the ECHO backend. The report checks only recording quality and visible interface readability. Avoid uploading private or identifying footage.</p>
    <div class="video-guide" style="margin-top:12px;padding:12px 14px;border:1px solid #554078;border-radius:12px;background:#111426">
-    <strong data-en="RECORDING CHECKLIST" data-fa="چک‌لیست ضبط">RECORDING CHECKLIST</strong>
+    <strong data-en="VIDEO REVIEW CHECKLIST" data-fa="چک‌لیست بررسی ویدئو">RECORDING CHECKLIST</strong>
     <ol style="margin:8px 18px 0;line-height:1.9">
      <li data-en="Use a clear screen recording with readable text and interface elements." data-fa="از ضبط صفحه واضح با نوشته‌ها و رابط خوانا استفاده کن.">Use a clear screen recording with readable text and interface elements.</li>
      <li data-en="Choose MP4, MOV, WebM, MKV or AVI; maximum file size is 150 MB." data-fa="MP4، MOV، WebM، MKV یا AVI انتخاب کن؛ حداکثر حجم ۱۵۰ مگابایت است.">Choose MP4, MOV, WebM, MKV or AVI; maximum file size is 150 MB.</li>
      <li data-en="Select a supported clip. Uploading and the technical review start automatically." data-fa="ویدئوی پشتیبانی‌شده را انتخاب کن؛ آپلود و بررسی فنی خودکار شروع می‌شود.">Select a supported clip. Uploading and the technical review start automatically.</li>
     </ol>
-    <p class="notice" style="margin-top:7px" data-en="The sampled frames cannot prove exact FPS, network latency or events between frames. The report will label uncertain details." data-fa="فریم‌های نمونه نمی‌توانند FPS دقیق، تأخیر شبکه یا رویدادهای بین فریم‌ها را اثبات کنند؛ موارد نامطمئن مشخص می‌شوند.">The sampled frames cannot prove exact FPS, network latency or events between frames. The report will label uncertain details.</p>
+    <p class="notice" style="margin-top:7px" data-en="The report uses up to 40 sampled frames and extracted file metadata. It cannot confirm events between frames or a game version that is not visibly labelled." data-fa="گزارش از حداکثر ۴۰ فریم نمونه و اطلاعات فنی استخراج‌شده از فایل استفاده می‌کند. رویدادهای بین فریم‌ها یا نسخه‌ای که برچسبش در تصویر دیده نمی‌شود قابل تأیید نیست.">The sampled frames cannot prove exact FPS, network latency or events between frames. The report will label uncertain details.</p>
    </div>
   </div>
   <video id="videoPreview" class="video-preview hidden" controls playsinline></video>
@@ -181,7 +187,7 @@ body.rtl .skin-card-info{direction:rtl}body.rtl .skin-requirements{text-align:le
     <li data-video-step="done"><span>03</span><b data-en="Quality report" data-fa="گزارش کیفیت">Quality report</b></li>
    </ol>
   </div>
-  <p id="videoStatus" class="notice" role="status" aria-live="polite" data-en="Choose a clip to start its technical recording review." data-fa="برای شروع بررسی فنی، یک ویدئو انتخاب کن.">Choose a clip to start its technical recording review.</p>
+  <p id="videoStatus" class="notice" role="status" aria-live="polite" data-en="Choose a Minecraft clip to start its visual and recording-quality review." data-fa="برای شروع بررسی تصویری و کیفیت ضبط، یک کلیپ Minecraft انتخاب کن.">Choose a clip to start its technical recording review.</p>
  </div>
 </section>
 <section class="section" id="warroom"><div class="section-head"><div><div class="eyebrow">03 / UNSTABLE WAR ROOM</div><h2 data-en="Matchup evidence." data-fa="بررسی شواهد مقایسه.">Matchup evidence.</h2></div><p data-en="The quiz can summarize decision preferences, but it does not measure player skill or calculate winner odds. Video Lab checks recording quality only." data-fa="آزمون فقط گرایش‌های تصمیم‌گیری را خلاصه می‌کند و مهارت بازیکن یا شانس برد را محاسبه نمی‌کند. آزمایشگاه ویدئو فقط کیفیت ضبط را بررسی می‌کند.">The quiz can summarize decision preferences, but it does not measure player skill or calculate winner odds. Video Lab checks recording quality only.</p></div><div class="war-card"><div class="war-topline"><strong data-en="64-PLAYER UNSTABLE MODEL" data-fa="مدل ۶۴ جایگاهی آنستبل">64-PLAYER UNSTABLE MODEL</strong><span class="war-pill">3 GROUPS × 20 + 4 SOLO</span></div><p class="notice" data-en="The current structure is provisional: End, Overworld and Nether each have 20 players. Wemmbu, FlameFrags and MineTech are listed as three independent players. Group names and the remaining rosters have not been supplied, so the model will not invent their skill levels." data-fa="ساختار فعلی موقت است: گروه End و Overworld و Nether هرکدام ۲۰ نفر دارند. ومبو، فلیم‌فرگز و MineTech سه بازیکن مستقل‌اند. چون اسم گروه‌ها و مشخصات بقیه بازیکنان را نداده‌ای، سیستم برای آن‌ها مهارت خیالی نمی‌سازد.">The current structure is provisional: End, Overworld and Nether each have 20 players. Wemmbu, FlameFrags and MineTech are listed as three independent players. Group names and the remaining rosters have not been supplied, so the model will not invent their skill levels.</p><div class="war-grid"><div class="war-field"><label for="warSide" data-en="SIDE YOU WANT TO EVALUATE" data-fa="طرفی که می‌خواهی بررسی شود">SIDE YOU WANT TO EVALUATE</label><select id="warSide"><option value="End|20">End — 20 players</option><option value="Overworld|20">Overworld — 20 players</option><option value="Nether|20">Nether — 20 players</option><option value="Wemmbu|1">Wemmbu — solo</option><option value="FlameFrags|1">FlameFrags — solo</option><option value="MineTech|1">MineTech — solo</option><option value="Spoke|1">Spoke — solo</option></select></div><div class="war-field"><label for="warOpponent" data-en="OPPONENT" data-fa="حریف">OPPONENT</label><select id="warOpponent"><option value="Overworld|20">Overworld — 20 players</option><option value="Nether|20">Nether — 20 players</option><option value="End|20">End — 20 players</option><option value="Wemmbu|1">Wemmbu — solo</option><option value="FlameFrags|1">FlameFrags — solo</option><option value="MineTech|1">MineTech — solo</option><option value="Spoke|1">Spoke — solo</option></select></div></div><div class="war-actions"><button class="btn" id="predictFromQuiz" data-en="FORECAST FROM MY ANSWERS" data-fa="پیش‌بینی بر اساس پاسخ‌ها">FORECAST FROM MY ANSWERS</button><button class="btn secondary" id="predictWithVideo" data-en="OPEN VIDEO QUALITY LAB" data-fa="رفتن به آزمایشگاه کیفیت ویدئو">OPEN VIDEO QUALITY LAB</button></div><div id="warStatus" class="notice" role="status" aria-live="polite" style="margin-top:12px" data-en="Answer all 45 questions first. Add a gameplay clip in Video Lab if you want the model to use visible gameplay evidence." data-fa="اول به هر ۵۰ سؤال پاسخ بده. اگر می‌خواهی شواهد داخل بازی هم بررسی شود، در بخش تحلیل ویدئو کلیپ اضافه کن.">Answer all 45 questions first. Add a gameplay clip in Video Lab if you want the model to use visible gameplay evidence.</div><div id="warResult" class="war-result hidden" aria-live="polite"></div><div class="war-warning" data-en="Important: quiz answers describe only your own play style, not all 20 members of a group. A single POV clip cannot reveal the full opponent roster or every fight event. The profile will stay descriptive and will not produce a win percentage." data-fa="نکته مهم: پاسخ‌های آزمون فقط سبک بازی خودت را نشان می‌دهد، نه مهارت هر ۲۰ عضو گروه. یک ویدئوی تک‌نفره هم کل گروه حریف یا تمام اتفاقات مبارزه را نشان نمی‌دهد. پیش‌بینی محافظه‌کارانه است و ممکن است بگوید شواهد کافی نیست.">Important: quiz answers describe only your own play style, not all 20 members of a group. A single POV clip cannot reveal the full opponent roster or every fight event. The forecast will stay cautious and may say there is not enough evidence.</div></div></section>
@@ -245,6 +251,26 @@ const profiles=[
 ];
 const traits=['strategy','action','creativity','leadership','loyalty','exploration'];let current=0,chosen=Array(Q.length).fill(-1),lastTop=[];const $=id=>document.getElementById(id);let language='en',advanceTimer=null;
 const API_BASE='https://unstable-echo-api.onrender.com';
+(()=>{
+ const bar=document.getElementById('echoGlobalLoader');
+ if(!bar)return;
+ let pending=0,hideTimer=0;
+ const nativeFetch=window.fetch.bind(window);
+ window.fetch=(input,init)=>{
+  const url=typeof input==='string'?input:(input&&input.url)||'';
+  if(!String(url).startsWith(API_BASE))return nativeFetch(input,init);
+  pending++;clearTimeout(hideTimer);bar.classList.remove('done');bar.classList.add('active');
+  return nativeFetch(input,init).finally(()=>{
+   pending=Math.max(0,pending-1);
+   if(!pending)hideTimer=window.setTimeout(()=>bar.classList.remove('active'),220);
+  });
+ };
+ window.addEventListener('load',()=>{
+  bar.classList.remove('initial');
+  bar.classList.add('done');
+  if(pending)bar.classList.add('active');
+ },{once:true});
+})();
 const ui={fa:{question:'سؤال',back:'قبلی',next:'بعدی',reveal:'نمایش نتیجه',choose:'یک گزینه انتخاب کن',saved:'پاسخ ثبت شد',primary:'نزدیک‌ترین تطبیق',second:'تطبیق دوم',third:'تطبیق سوم',match:'شباهت',intro:'سه شخصیت نزدیک به انتخاب‌های تو',done:'نتیجه تو آماده است'},en:{question:'QUESTION',back:'BACK',next:'NEXT',reveal:'REVEAL RESULT',choose:'SELECT ONE RESPONSE',saved:'RESPONSE SAVED',primary:'CLOSEST MATCH',second:'SECOND MATCH',third:'THIRD MATCH',match:'MATCH',intro:'Your three closest character matches',done:'Your signal is ready'},ja:{question:'質問',back:'戻る',next:'次へ',reveal:'結果を見る',choose:'回答を選択してください',saved:'回答を保存しました',primary:'最も近いキャラクター',second:'2番目の候補',third:'3番目の候補',match:'一致度',intro:'あなたに近い3人のキャラクター',done:'診断結果が出ました'},ko:{question:'질문',back:'이전',next:'다음',reveal:'결과 보기',choose:'답변을 선택하세요',saved:'답변이 저장되었습니다',primary:'가장 가까운 캐릭터',second:'두 번째 매칭',third:'세 번째 매칭',match:'일치도',intro:'나와 가장 가까운 캐릭터 3명',done:'결과가 준비되었습니다'}};
 function qText(q){if(language==='fa')return [q[2][0],...q[2].slice(1)];if(language==='ja'&&q[4])return q[4];if(language==='ko'&&q[5])return q[5];return [q[0],...q[1]]}
 function renderQ(){
@@ -460,7 +486,7 @@ function isSupportedVideoFile(file){const ext=(file.name.split('.').pop()||'').t
 let videoUrl=null,videoFile=null,videoReviewBusy=false;
 let videoAnalysisResult=document.createElement('div');
 videoAnalysisResult.id='videoAnalysisResult';
-videoAnalysisResult.className='war-result hidden';
+videoAnalysisResult.className='war-result hidden video-report';
 $('videoStatus').insertAdjacentElement('afterend',videoAnalysisResult);
 function setVideoProgress(stage,percent=0){
  const panel=$('videoProgress'),bar=$('videoProgressBar'),label=$('videoProgressLabel'),value=$('videoProgressValue');
@@ -483,6 +509,29 @@ function setVideoProgress(stage,percent=0){
   item.classList.toggle('done',itemOrder<current||stage==='done');
   item.classList.toggle('error',stage==='error'&&itemOrder===current);
  });
+}
+function renderVideoReview(data){
+ videoAnalysisResult.replaceChildren();
+ const fa=language==='fa',info=data.videoInfo||{};
+ const head=document.createElement('div');head.className='video-report-head';
+ const title=document.createElement('strong');title.textContent=fa?'گزارش بررسی ویدئوی Minecraft':'MINECRAFT VIDEO REVIEW';
+ const status=document.createElement('span');status.textContent=fa?'گزارش تصویری غیررزمی':'NON-COMBAT VISUAL REVIEW';
+ head.append(title,status);
+ const meta=document.createElement('div');meta.className='video-report-meta';
+ const duration=Number(data.durationSeconds);
+ const durationText=Number.isFinite(duration)?Math.floor(duration/60)+':'+String(Math.floor(duration%60)).padStart(2,'0'):'—';
+ const resolution=info.resolution||(info.width&&info.height?info.width+'x'+info.height:'—');
+ const chips=[
+  (fa?'وضوح: ':'RESOLUTION: ')+resolution,
+  (fa?'مدت: ':'DURATION: ')+durationText,
+  (fa?'کدک: ':'CODEC: ')+(info.codec||'—'),
+  (fa?'FPS اعلام‌شده: ':'SOURCE FPS: ')+(Number.isFinite(info.reportedFps)?info.reportedFps:'—'),
+  (fa?'فریم نمونه: ':'SAMPLED FRAMES: ')+(data.framesAnalysed||0)
+ ];
+ for(const value of chips){const chip=document.createElement('span');chip.className='video-report-chip';chip.textContent=value;meta.append(chip)}
+ const body=document.createElement('pre');body.className='video-report-body';body.dir='auto';body.textContent=data.analysis||(fa?'گزارشی از مدل دریافت نشد.':'No review was returned.');
+ const note=document.createElement('p');note.className='video-report-note';note.textContent=fa?'امتیازها و نتیجه‌ها فقط کیفیت فایل، محیط و عناصر غیررزمی قابل مشاهده را توصیف می‌کنند؛ از فریم‌های نمونه نمی‌توان اتفاقات بین آن‌ها را نتیجه گرفت.':'Ratings cover the file, visible environment and non-combat content only. Sampled stills cannot establish what happened between frames.';
+ videoAnalysisResult.append(head,meta,body,note);
 }
 function uploadVideoForReview(formData){
  return new Promise((resolve,reject)=>{
@@ -519,11 +568,10 @@ async function analyzeUploadedVideo(){
  const fd=new FormData();fd.append('video',videoFile,videoFile.name);fd.append('language',language);
  try{
   const data=await uploadVideoForReview(fd);
-  videoAnalysisResult.textContent=data.analysis|| (fa?'گزارشی از مدل دریافت نشد.':'No review was returned.');
-  videoAnalysisResult.style.whiteSpace='pre-wrap';
+  renderVideoReview(data);
   videoAnalysisResult.classList.remove('hidden');
   setVideoProgress('done',100);
-  $('videoStatus').textContent=(fa?'بررسی کامل شد · ':'Review complete · ')+(data.framesAnalysed||0)+(fa?' فریم بررسی شد. مدل: ':' sampled frames checked. Model: ')+(data.model||'Gemini')+(fa?' · گزارش فقط کیفیت ضبط را پوشش می‌دهد.':' · report covers recording quality only.');
+  $('videoStatus').textContent=(fa?'بررسی کامل شد · ':'Review complete · ')+(data.framesAnalysed||0)+(fa?' فریم نمونه بررسی شد. ':' sampled frames reviewed. ')+(data.videoInfo?.resolution||'')+(fa?' · گزارش غیررزمی آماده است.':' · non-combat report is ready.');
  }catch(err){
   setVideoProgress('error');
   $('videoStatus').textContent=(fa?'بررسی ویدئو انجام نشد: ':'Video review failed: ')+err.message;
