@@ -51,6 +51,8 @@ for (const [filename, encoded] of Object.entries(blueprintPack)) {
   assert.ok(filename.endsWith('.schem'), 'schematic pack entries must use the .schem extension');
   const schematicBytes = zlib.gunzipSync(Buffer.from(encoded, 'base64'));
   assert.equal(schematicBytes.readUInt8(0), 10, 'schematic payload must be a gzip-compressed NBT compound');
+  const dataVersionOffset = schematicBytes.indexOf(Buffer.from('DataVersion'));
+  assert.ok(dataVersionOffset > 0 && schematicBytes.readInt32BE(dataVersionOffset + Buffer.byteLength('DataVersion')) === 4671, 'expansion schematics must target Minecraft Java 1.21.11 DataVersion 4671');
 }
 
 assert.ok(serverSource.includes("id: 'schem-echo-grand-citadel'") && serverSource.includes("id: 'schem-echo-ancient-archive'"), 'market must include the expanded Unstable schematic collection');
