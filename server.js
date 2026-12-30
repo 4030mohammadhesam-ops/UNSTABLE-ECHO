@@ -57,8 +57,13 @@ app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.resolve(__dirname)));
 
 const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/data/unstable-echo-data.json' : path.join(__dirname, 'data', 'unstable-echo-data.json'));
+const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\\/+$/, '');
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+if (Boolean(SUPABASE_URL) !== Boolean(SUPABASE_SERVICE_ROLE_KEY)) throw new Error('Supabase storage requires both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
-const WALLET_STORAGE_READY = (DATA_FILE.startsWith('/var/data/') && process.env.ECHO_PERSISTENT_STORAGE_CONFIRMED === 'true') || process.env.ECHO_TEST_ALLOW_EPHEMERAL_WALLET === 'true';
+const WALLET_STORAGE_READY = SUPABASE_CONFIGURED || (DATA_FILE.startsWith('/var/data/') && process.env.ECHO_PERSISTENT_STORAGE_CONFIRMED === 'true') || process.env.ECHO_TEST_ALLOW_EPHEMERAL_WALLET === 'true';
+let saveQueue = Promise.resolve();
 const adminSessions = new Map();
 const adminLoginAttempts = new Map();
 let siteData = { visitors: {}, audit: [], comments: [], reports: [] };
@@ -99,24 +104,53 @@ function rankForScore(value) {
   return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium' };
 }
 
-function loadSiteData() {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    if (parsed && typeof parsed === 'object') siteData = {
-      visitors: parsed.visitors && typeof parsed.visitors === 'object' ? parsed.visitors : {},
-      audit: Array.isArray(parsed.audit) ? parsed.audit.slice(-500) : [],
-      comments: Array.isArray(parsed.comments) ? parsed.comments.slice(-2000) : [],
-      reports: Array.isArray(parsed.reports) ? parsed.reports.slice(-180) : []
-    };
-  } catch (error) {
-    if (error.code !== 'ENOENT') console.error('Could not read admin data store:', error.message);
+function normalizeSiteData(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Stored ECHO data is invalid.');
+  return {
+    visitors: parsed.visitors && typeof parsed.visitors === 'object' && !Array.isArray(parsed.visitors) ? parsed.visitors : {},
+    audit: Array.isArray(parsed.audit) ? parsed.audit.slice(-500) : [],
+    comments: Array.isArray(parsed.comments) ? parsed.comments.slice(-2000) : [],
+    reports: Array.isArray(parsed.reports) ? parsed.reports.slice(-180) : []
+  };
+}
+async function supabaseRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json', ...(options.headers || {}) },
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Supabase storage returned HTTP ${response.status}${detail ? ': ' + detail.slice(0, 400) : ''}`);
   }
+  return response;
+}
+async function loadSiteData() {
+  if (SUPABASE_CONFIGURED) {
+    const response = await supabaseRequest(`${SUPABASE_URL}/rest/v1/echo_state?id=eq.main&select=payload&limit=1`);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Supabase returned an invalid ECHO state response.');
+    if (rows.length) siteData = normalizeSiteData(rows[0].payload);
+    else await supabaseRequest(`${SUPABASE_URL}/rest/v1/echo_state`, { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ id: 'main', payload: siteData }) });
+    console.log('ECHO data store: Supabase PostgreSQL');
+    return;
+  }
+  try { siteData = normalizeSiteData(JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'))); }
+  catch (error) { if (error.code !== 'ENOENT') throw new Error('Could not read admin data store: ' + error.message); }
 }
 function saveSiteData() {
+  if (SUPABASE_CONFIGURED) {
+    const snapshot = JSON.stringify(siteData);
+    saveQueue = saveQueue.then(async () => {
+      await supabaseRequest(`${SUPABASE_URL}/rest/v1/echo_state?on_conflict=id`, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: 'main', payload: JSON.parse(snapshot) }) });
+    });
+    return saveQueue;
+  }
   fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
   const temp = DATA_FILE + '.tmp';
   fs.writeFileSync(temp, JSON.stringify(siteData, null, 2), { mode: 0o600 });
   fs.renameSync(temp, DATA_FILE);
+  return Promise.resolve();
 }
 function adminAuth(req, res, next) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -153,9 +187,9 @@ function safeVisitor(visitor) {
     rank: rankForScore(visitor.score)
   };
 }
-loadSiteData();
+// Storage is loaded before the HTTP server accepts requests.
 
-app.post('/api/visitor/register', (req, res) => {
+app.post('/api/visitor/register', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 24) : '';
   const reportedScore = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(req.body?.bestScore) || 0)));
@@ -180,13 +214,13 @@ app.post('/api/visitor/register', (req, res) => {
   visitor.ip = ip;
   visitor.lastSeen = now;
   visitor.visits = Math.min(1_000_000, Number(visitor.visits || 0) + 1);
-  saveSiteData();
+  await saveSiteData();
   const payload = { ok: true, visitor: { id: visitor.id, name: visitor.name, score: visitor.score, skin: visitor.skin } };
   if (issuedAccessToken) payload.accessToken = issuedAccessToken;
   return res.json(payload);
 });
 
-app.post('/api/visitor/score', (req, res) => {
+app.post('/api/visitor/score', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const visitor = siteData.visitors[id];
   if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
@@ -196,7 +230,7 @@ app.post('/api/visitor/score', (req, res) => {
   if (!Number.isFinite(score) || score < 0 || score > 1_000_000_000) return res.status(400).json({ error: 'Invalid score.' });
   visitor.score = Math.max(Number(visitor.score || 0), Math.floor(score));
   visitor.lastSeen = new Date().toISOString();
-  saveSiteData();
+  await saveSiteData();
   return res.json({ ok: true, score: visitor.score });
 });
 
@@ -216,7 +250,7 @@ app.get('/api/visitor/wallet/:id', (req, res) => {
   res.json({ walletReady: WALLET_STORAGE_READY, walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
 });
 
-app.post('/api/shop/purchase', (req, res) => {
+app.post('/api/shop/purchase', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const visitor = siteData.visitors[id];
   if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
@@ -242,11 +276,11 @@ app.post('/api/shop/purchase', (req, res) => {
   visitor.walletTransactions.push(transaction);
   visitor.walletTransactions = visitor.walletTransactions.slice(-100);
   visitor.lastSeen = now;
-  saveSiteData();
+  await saveSiteData();
   res.status(201).json({ ok: true, walletPoints: visitor.walletPoints, item, transaction });
 });
 
-app.post('/api/visitor/test', (req, res) => {
+app.post('/api/visitor/test', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const visitor = siteData.visitors[id];
   if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
@@ -258,12 +292,12 @@ app.post('/api/visitor/test', (req, res) => {
   visitor.tests.push({ at: new Date().toISOString(), matches, answered: 45 });
   visitor.tests = visitor.tests.slice(-10);
   visitor.lastSeen = new Date().toISOString();
-  saveSiteData();
+  await saveSiteData();
   res.json({ ok: true });
 });
 
 
-app.post('/api/visitor/presence', (req, res) => {
+app.post('/api/visitor/presence', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const visitor = siteData.visitors[id];
   if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id) || !visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
@@ -275,7 +309,7 @@ app.post('/api/visitor/presence', (req, res) => {
   }
   presenceSessions.set(id, now);
   visitor.lastSeen = new Date(now).toISOString();
-  saveSiteData();
+  await saveSiteData();
   res.json({ ok: true, playtimeSeconds: Number(visitor.playtimeSeconds || 0) });
 });
 
@@ -318,7 +352,7 @@ app.get('/api/community/comments', (_req, res) => {
   res.json({ comments });
 });
 
-app.post('/api/community/comments', (req, res) => {
+app.post('/api/community/comments', async (req, res) => {
   const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
   const visitor = siteData.visitors[id];
   const bodyText = typeof req.body?.text === 'string' ? req.body.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 600) : '';
@@ -337,7 +371,7 @@ app.post('/api/community/comments', (req, res) => {
   siteData.comments.push(comment);
   siteData.comments = siteData.comments.slice(-2000);
   visitor.lastCommentAt = comment.createdAt;
-  saveSiteData();
+  await saveSiteData();
   res.status(201).json({ ok: true, status: 'pending', message: 'Your comment was sent for moderator review.' });
 });
 
@@ -356,7 +390,7 @@ app.post('/api/admin/comments/:id/moderate', adminAuth, (req, res) => {
   else return res.status(400).json({ error: 'Unknown moderation action.' });
   siteData.audit.push({ name: siteData.comments[index]?.name || 'Comment', action: 'comment-' + action, at: new Date().toISOString() });
   siteData.audit = siteData.audit.slice(-500);
-  saveSiteData();
+  await saveSiteData();
   res.json({ ok: true });
 });
 
@@ -387,7 +421,7 @@ app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
     reports: (Array.isArray(incoming.reports) ? incoming.reports : []).slice(-180)
   };
   presenceSessions.clear();
-  saveSiteData();
+  await saveSiteData();
   res.json({ ok: true, visitors: Object.keys(siteData.visitors).length, comments: siteData.comments.length });
 });
 
@@ -408,11 +442,11 @@ app.post('/api/admin/reports', adminAuth, (req, res) => {
   if (!report.summary) return res.status(400).json({ error: 'A report summary is required.' });
   siteData.reports.push(report);
   siteData.reports = siteData.reports.slice(-180);
-  saveSiteData();
+  await saveSiteData();
   res.status(201).json({ ok: true, report });
 });
 
-app.post('/api/admin/login', (req, res) => {
+app.post('/api/admin/login', async (req, res) => {
   const loginKey = req.ip || req.socket.remoteAddress || 'unknown';
   const now = Date.now();
   const attempts = (adminLoginAttempts.get(loginKey) || []).filter(t => now - t < 15 * 60 * 1000);
@@ -464,7 +498,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
   visitor.lastAdminAction = { action, at: new Date().toISOString() };
   siteData.audit.push({ visitorId: id, name: visitor.name, action, at: visitor.lastAdminAction.at });
   siteData.audit = siteData.audit.slice(-500);
-  saveSiteData();
+  await saveSiteData();
   res.json({ ok: true, visitor: safeVisitor(visitor) });
 });
 
@@ -757,7 +791,12 @@ app.use((err, _req, res, _next) => {
   res.status(err.message?.includes('Unsupported file type') ? 415 : 400).json({ error: err.message || 'Upload error.' });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`UNSTABLE // ECHO running at http://${HOST}:${PORT}`);
-  console.log(`Gemini: ${GEMINI_API_KEY ? GEMINI_MODEL : 'not configured'}`);
+loadSiteData().then(() => {
+  app.listen(PORT, HOST, () => {
+    console.log(`UNSTABLE // ECHO running at http://${HOST}:${PORT}`);
+    console.log(`Gemini: ${GEMINI_API_KEY ? GEMINI_MODEL : 'not configured'}`);
+  });
+}).catch(error => {
+  console.error('ECHO could not initialize its configured data store:', error.message);
+  process.exit(1);
 });
