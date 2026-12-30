@@ -120,6 +120,14 @@ body.rtl .skin-card-info{direction:rtl}body.rtl .skin-requirements{text-align:le
 
 .echo-global-loader{position:fixed;z-index:3000000;top:0;left:0;right:0;height:3px;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .2s ease;background:#172238}.echo-global-loader.initial,.echo-global-loader.active{opacity:1}.echo-global-loader span{display:block;width:34%;height:100%;background:linear-gradient(90deg,#5de4f2,#a98bff,#c8ff55);transform:translateX(-120%)}.echo-global-loader.initial span,.echo-global-loader.active span{animation:echoGlobalSweep 1.25s ease-in-out infinite}.echo-global-loader.done{opacity:0}.echo-global-loader.active{opacity:1}.echo-global-loader.active span{animation-duration:1.05s}@keyframes echoGlobalSweep{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 .video-report{padding:0!important;overflow:hidden;border:1px solid #52617b!important;background:linear-gradient(145deg,#172238,#0b111d)!important}.video-report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #ffffff18;background:linear-gradient(100deg,#25334d,#151d2d)}.video-report-head strong{font-size:14px;letter-spacing:.08em;color:#eaf3ff}.video-report-head span{font:10px 'DM Mono';color:#9fe8f1;letter-spacing:.08em}.video-report-meta{display:flex;flex-wrap:wrap;gap:8px;padding:13px 16px;border-bottom:1px solid #ffffff12}.video-report-chip{padding:7px 10px;border:1px solid #ffffff1b;border-radius:8px;background:#0a111d;color:#b6c6dc;font:10px 'DM Mono';overflow-wrap:anywhere}.video-report-body{display:block;margin:0;padding:18px;max-height:760px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.95;color:#e3e9f3;font:13px/1.95 'Vazirmatn','Inter',sans-serif;direction:auto;unicode-bidi:plaintext}.video-report-note{padding:0 18px 16px;color:#9eacc2;font-size:11px;line-height:1.8}
+.video-evidence-card{padding:16px 18px;border-bottom:1px solid #ffffff12;background:linear-gradient(110deg,#17283a88,#0d172388)}
+.video-evidence-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#e8f4ff;font-size:12px}.video-evidence-heading b{font:700 19px 'DM Mono',monospace;color:#74e4f2}
+.video-confidence-track{height:7px;margin:12px 0 7px;border-radius:20px;overflow:hidden;background:#ffffff16}.video-confidence-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2c9db9,#69e1ef);box-shadow:0 0 12px #42c8e655}
+.video-evidence-caption{margin:0 0 12px;color:#9eacc2;font-size:10px;line-height:1.7}.video-evidence-list{display:grid;gap:7px}
+.video-evidence-item{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:9px;border:1px solid #ffffff12;border-radius:8px;background:#09121dcc;color:#cbd9e8;font-size:11px;line-height:1.65}
+.video-evidence-item b{font:10px 'DM Mono',monospace;color:#73dcec;white-space:nowrap}.video-evidence-empty,.video-evidence-limit{margin:0;color:#aab8ca;font-size:10px;line-height:1.7}.video-evidence-subtitle{margin-top:5px;color:#dce7f3;font-size:10px}.video-evidence-limit{padding-inline-start:5px}
+body.rtl .video-evidence-card{direction:rtl}body.rtl .video-evidence-item{direction:rtl}
+@media(max-width:600px){.video-evidence-card{padding:13px}.video-evidence-item{grid-template-columns:1fr;gap:3px}}
 .video-radar-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(190px,.85fr);gap:14px;align-items:center;padding:16px;border-bottom:1px solid #ffffff12;background:radial-gradient(ellipse at 26% 48%,#40c9e41b,transparent 50%)}
 .video-radar-heading{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}.video-radar-heading strong{font-size:12px;letter-spacing:.06em;color:#eaf3ff}.video-radar-heading span{font:9px 'DM Mono';color:#9eacc2}
 .video-radar-card svg{display:block;width:100%;max-width:390px;overflow:visible;margin:auto}
@@ -558,6 +566,26 @@ function buildVideoQualityRadar(values,fa){
  metrics.forEach(metric=>{const item=document.createElement('div');item.className='video-radar-score';const label=document.createElement('span');label.textContent=fa?metric.fa:metric.en;const number=document.createElement('b');number.textContent=Math.max(1,Math.min(5,Number(values[metric.key])||3))+'/5';item.append(label,number);scores.append(item)});
  section.append(heading,svg,scores);return section;
 }
+function buildVideoEvidenceReport(report,fa){
+ const section=document.createElement('section');section.className='video-evidence-card';
+ const heading=document.createElement('div');heading.className='video-evidence-heading';
+ const title=document.createElement('strong');title.textContent=fa?'شواهد و میزان اطمینان':'EVIDENCE & CONFIDENCE';
+ const confidence=document.createElement('b');confidence.textContent=Math.max(0,Math.min(100,Number(report.confidence)||0))+'%';
+ heading.append(title,confidence);
+ const track=document.createElement('div');track.className='video-confidence-track';
+ const fill=document.createElement('span');fill.style.width=Math.max(0,Math.min(100,Number(report.confidence)||0))+'%';track.append(fill);
+ const caption=document.createElement('p');caption.className='video-evidence-caption';caption.textContent=fa?'این درصد میزان اطمینان مدل به همین گزارش است، نه امتیاز بازیکن یا دقت قطعی.':'Confidence in this report only — not a player score or a guarantee of accuracy.';
+ const list=document.createElement('div');list.className='video-evidence-list';
+ (Array.isArray(report.evidence)?report.evidence:[]).slice(0,5).forEach(item=>{
+  const row=document.createElement('div');row.className='video-evidence-item';
+  const stamp=document.createElement('b');const t=Math.max(0,Number(item.timestamp)||0);stamp.textContent='F'+item.frame+' · '+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const observation=document.createElement('span');observation.textContent=String(item.observation||'');row.append(stamp,observation);list.append(row);
+ });
+ if(!list.children.length){const empty=document.createElement('p');empty.className='video-evidence-empty';empty.textContent=fa?'شاهد تصویری مشخصی با اطمینان کافی ثبت نشد.':'No specific visual evidence was returned with sufficient confidence.';list.append(empty)}
+ const limitations=Array.isArray(report.limitations)?report.limitations:[];
+ if(limitations.length){const sub=document.createElement('strong');sub.className='video-evidence-subtitle';sub.textContent=fa?'محدودیت‌ها':'LIMITATIONS';list.append(sub);limitations.slice(0,5).forEach(item=>{const p=document.createElement('p');p.className='video-evidence-limit';p.textContent='• '+String(item);list.append(p)})}
+ section.append(heading,track,caption,list);return section;
+}
 function renderVideoReview(data){
  videoAnalysisResult.replaceChildren();
  const fa=language==='fa',info=data.videoInfo||{};
@@ -579,8 +607,9 @@ function renderVideoReview(data){
  for(const value of chips){const chip=document.createElement('span');chip.className='video-report-chip';chip.textContent=value;meta.append(chip)}
  const body=document.createElement('pre');body.className='video-report-body';body.dir='auto';body.textContent=data.analysis||(fa?'گزارشی از مدل دریافت نشد.':'No review was returned.');
  const radar=data.qualityRadar&&typeof data.qualityRadar==='object'?buildVideoQualityRadar(data.qualityRadar,fa):null;
+ const evidence=data.evidenceReport&&typeof data.evidenceReport==='object'?buildVideoEvidenceReport(data.evidenceReport,fa):null;
  const note=document.createElement('p');note.className='video-report-note';note.textContent=fa?'امتیازها و نتیجه‌ها فقط کیفیت فایل، محیط و عناصر غیررزمی قابل مشاهده را توصیف می‌کنند؛ از فریم‌های نمونه نمی‌توان اتفاقات بین آن‌ها را نتیجه گرفت.':'Ratings cover the file, visible environment and non-combat content only. Sampled stills cannot establish what happened between frames.';
- videoAnalysisResult.append(head,meta);if(radar)videoAnalysisResult.append(radar);videoAnalysisResult.append(body,note);
+ videoAnalysisResult.append(head,meta);if(radar)videoAnalysisResult.append(radar);if(evidence)videoAnalysisResult.append(evidence);videoAnalysisResult.append(body,note);
 }
 function uploadVideoForReview(formData){
  return new Promise((resolve,reject)=>{
