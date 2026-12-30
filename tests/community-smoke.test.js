@@ -20,7 +20,7 @@ assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSourc
 assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
 assert.ok(serverSource.includes("app.get('/api/ai/status'") && serverSource.includes("callGemini('Reply with exactly ECHO_OK.'"), 'AI diagnostics must probe an actual Gemini response, not only a configured key');
 assert.ok(serverSource.includes('async function analyzeRecordingQualityFrames') && serverSource.includes('reviewType: \'recording_quality\''), 'automatic video review must focus on recording quality');
-assert.ok(serverSource.includes('Video-based combat comparison is unavailable.'), 'video-based combat comparison must not be exposed');
+assert.ok(!serverSource.includes('analyzeVideoFrames') && !serverSource.includes('buildCombinedForecast'), 'video frames must not be used for combat comparison');
 assert.ok(aiSource.includes('/api/ai/status') && aiSource.includes('function addTyping()') && aiSource.includes('retryStatus'), 'AI UI must show live service diagnostics and a typing state');
 assert.ok(frontendSource.includes('id="videoProgress"') && frontendSource.includes('uploadVideoForReview') && frontendSource.includes('video-progress-track'), 'Video Lab must expose accessible upload and processing progress');
 assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
