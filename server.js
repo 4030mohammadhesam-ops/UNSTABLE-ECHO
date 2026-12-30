@@ -57,7 +57,7 @@ app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.resolve(__dirname)));
 
 const DATA_FILE = process.env.DATA_FILE || (fs.existsSync('/var/data') ? '/var/data/unstable-echo-data.json' : path.join(__dirname, 'data', 'unstable-echo-data.json'));
-const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\\/+$/, '');
+const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const SUPABASE_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 if (Boolean(SUPABASE_URL) !== Boolean(SUPABASE_SERVICE_ROLE_KEY)) throw new Error('Supabase storage requires both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
@@ -243,7 +243,7 @@ app.post('/api/visitor/score', async (req, res) => {
   if (!Number.isFinite(score) || score < 0 || score > 1_000_000_000) return res.status(400).json({ error: 'Invalid score.' });
   visitor.score = Math.max(Number(visitor.score || 0), Math.floor(score));
   visitor.lastSeen = new Date().toISOString();
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   return res.json({ ok: true, score: visitor.score });
 });
 
@@ -289,7 +289,7 @@ app.post('/api/shop/purchase', async (req, res) => {
   visitor.walletTransactions.push(transaction);
   visitor.walletTransactions = visitor.walletTransactions.slice(-100);
   visitor.lastSeen = now;
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.status(201).json({ ok: true, walletPoints: visitor.walletPoints, item, transaction });
 });
 
@@ -305,7 +305,7 @@ app.post('/api/visitor/test', async (req, res) => {
   visitor.tests.push({ at: new Date().toISOString(), matches, answered: 45 });
   visitor.tests = visitor.tests.slice(-10);
   visitor.lastSeen = new Date().toISOString();
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.json({ ok: true });
 });
 
@@ -322,7 +322,7 @@ app.post('/api/visitor/presence', async (req, res) => {
   }
   presenceSessions.set(id, now);
   visitor.lastSeen = new Date(now).toISOString();
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.json({ ok: true, playtimeSeconds: Number(visitor.playtimeSeconds || 0) });
 });
 
@@ -384,7 +384,7 @@ app.post('/api/community/comments', async (req, res) => {
   siteData.comments.push(comment);
   siteData.comments = siteData.comments.slice(-2000);
   visitor.lastCommentAt = comment.createdAt;
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.status(201).json({ ok: true, status: 'pending', message: 'Your comment was sent for moderator review.' });
 });
 
@@ -403,7 +403,7 @@ app.post('/api/admin/comments/:id/moderate', adminAuth, (req, res) => {
   else return res.status(400).json({ error: 'Unknown moderation action.' });
   siteData.audit.push({ name: siteData.comments[index]?.name || 'Comment', action: 'comment-' + action, at: new Date().toISOString() });
   siteData.audit = siteData.audit.slice(-500);
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.json({ ok: true });
 });
 
@@ -434,7 +434,7 @@ app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
     reports: (Array.isArray(incoming.reports) ? incoming.reports : []).slice(-180)
   };
   presenceSessions.clear();
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.json({ ok: true, visitors: Object.keys(siteData.visitors).length, comments: siteData.comments.length });
 });
 
@@ -455,7 +455,7 @@ app.post('/api/admin/reports', adminAuth, (req, res) => {
   if (!report.summary) return res.status(400).json({ error: 'A report summary is required.' });
   siteData.reports.push(report);
   siteData.reports = siteData.reports.slice(-180);
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.status(201).json({ ok: true, report });
 });
 
@@ -511,7 +511,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
   visitor.lastAdminAction = { action, at: new Date().toISOString() };
   siteData.audit.push({ visitorId: id, name: visitor.name, action, at: visitor.lastAdminAction.at });
   siteData.audit = siteData.audit.slice(-500);
-  await saveSiteData();
+  await if (!await saveSiteData(res)) return;
   res.json({ ok: true, visitor: safeVisitor(visitor) });
 });
 
