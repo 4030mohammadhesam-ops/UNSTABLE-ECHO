@@ -101,7 +101,15 @@ function rankForScore(value) {
   let rank = RANKS[0];
   for (const tier of RANKS) if (score >= tier.min) rank = tier;
   const next = RANKS[RANKS.indexOf(rank) + 1] || null;
-  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium' };
+  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium', manual: false };
+}
+function rankForVisitor(visitor) {
+  const overrideId = typeof visitor?.rankOverride === 'string' ? visitor.rankOverride : '';
+  const index = RANKS.findIndex(rank => rank.id === overrideId);
+  if (index < 0) return rankForScore(visitor?.score);
+  const rank = RANKS[index];
+  const next = RANKS[index + 1] || null;
+  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, premium: rank.id === 'premium', manual: true };
 }
 
 function normalizeSiteData(parsed) {
@@ -197,7 +205,7 @@ function safeVisitor(visitor) {
     walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)),
     ownedShopItems: Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems.slice(0, 100) : [],
     walletTransactions: Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions.slice(-10) : [],
-    rank: rankForScore(visitor.score)
+    rank: rankForVisitor(visitor), rankOverride: RANKS.some(rank => rank.id === visitor.rankOverride) ? visitor.rankOverride : ''
   };
 }
 // Storage is loaded before the HTTP server accepts requests.
@@ -342,7 +350,7 @@ app.get('/api/community/leaderboard', (_req, res) => {
       name: String(visitor.name || 'Player').slice(0, 24),
       score: Math.max(0, Math.floor(Number(visitor.score) || 0)),
       playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
-      rank: rankForScore(visitor.score),
+      rank: rankForVisitor(visitor),
       scoreVerified: false
     }));
   res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=30');
@@ -357,7 +365,7 @@ app.get('/api/community/profile/:id', (req, res) => {
     name: String(visitor.name || 'Player').slice(0, 24),
     score: Math.max(0, Math.floor(Number(visitor.score) || 0)),
     playtimeSeconds: Math.max(0, Math.floor(Number(visitor.playtimeSeconds) || 0)),
-    rank: rankForScore(visitor.score),
+    rank: rankForVisitor(visitor),
     scoreVerified: false
   });
 });
@@ -511,6 +519,12 @@ app.post('/api/admin/visitor/:id/action', adminAuth, async (req, res) => {
     visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : [];
     visitor.walletTransactions.push({ id: crypto.randomUUID(), requestId: 'admin_' + crypto.randomUUID(), type: 'admin_adjustment', itemId: '', itemName: 'Admin wallet adjustment', amount: Math.trunc(delta), balanceAfter: next, at: new Date().toISOString() });
     visitor.walletTransactions = visitor.walletTransactions.slice(-100);
+  } else if (action === 'rank') {
+    const rankId = typeof req.body?.rankId === 'string' ? req.body.rankId.trim().toLowerCase() : '';
+    if (!RANKS.some(rank => rank.id === rankId)) return res.status(400).json({ error: 'Choose a valid rank: ' + RANKS.map(rank => rank.id).join(', ') });
+    visitor.rankOverride = rankId;
+  } else if (action === 'auto-rank') {
+    delete visitor.rankOverride;
   } else if (action === 'skin') {
     const skin = typeof req.body?.skin === 'string' ? req.body.skin.trim().slice(0, 60) : '';
     if (!skin) return res.status(400).json({ error: 'Enter a skin name or identifier.' });

@@ -146,6 +146,32 @@ assert.ok(
     });
     assert.equal(login.response.status, 200);
     const auth = { Authorization: 'Bearer ' + login.data.token };
+    const manualRank = await call('/api/admin/visitor/' + visitorId + '/action', {
+      method: 'POST', headers: auth,
+      body: JSON.stringify({ action: 'rank', rankId: 'diamond' })
+    });
+    assert.equal(manualRank.response.status, 200);
+    assert.equal(manualRank.data.visitor.rank.name, 'Diamond');
+    assert.equal(manualRank.data.visitor.rank.manual, true);
+    assert.equal(manualRank.data.visitor.rankOverride, 'diamond');
+    const manualPublicProfile = await call('/api/community/profile/' + visitorId);
+    assert.equal(manualPublicProfile.data.rank.name, 'Diamond');
+    assert.equal(manualPublicProfile.data.rank.manual, true);
+    const invalidRank = await call('/api/admin/visitor/' + visitorId + '/action', {
+      method: 'POST', headers: auth,
+      body: JSON.stringify({ action: 'rank', rankId: 'mythic' })
+    });
+    assert.equal(invalidRank.response.status, 400);
+    const automaticRank = await call('/api/admin/visitor/' + visitorId + '/action', {
+      method: 'POST', headers: auth,
+      body: JSON.stringify({ action: 'auto-rank' })
+    });
+    assert.equal(automaticRank.response.status, 200);
+    assert.equal(automaticRank.data.visitor.rank.name, 'Premium');
+    assert.equal(automaticRank.data.visitor.rank.manual, false);
+    const autoPublicProfile = await call('/api/community/profile/' + visitorId);
+    assert.equal(autoPublicProfile.data.rank.name, 'Premium');
+
     const walletGrant = await call('/api/admin/visitor/' + visitorId + '/action', {
       method: 'POST', headers: auth,
       body: JSON.stringify({ action: 'wallet', amount: 25000 })
