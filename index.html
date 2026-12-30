@@ -594,66 +594,47 @@ function hold(btn,dir){const down=e=>{e.preventDefault();keys[dir]=true},up=e=>{
 $('startGame').onclick=()=>{if(paused){togglePause();return}startGame();canvas.focus({preventScroll:true})};$('pauseGame').onclick=togglePause;canvas.tabIndex=0;hold($('left'),'left');hold($('right'),'right');const gameKeyDirection=e=>{const k=String(e.key||'').toLowerCase(),c=String(e.code||''),n=e.keyCode||e.which||0;return {left:c==='KeyA'||c==='ArrowLeft'||k==='a'||k==='arrowleft'||n===65,right:c==='KeyD'||c==='ArrowRight'||k==='d'||k==='arrowright'||n===68}};const gameKeys=e=>{const target=e.target;if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable))return;const d=gameKeyDirection(e);if(d.left||d.right){if(d.left)keys.left=true;if(d.right)keys.right=true;if(running)e.preventDefault()}if((e.code==='Escape'||e.key==='Escape'||e.keyCode===27)&&running){e.preventDefault();togglePause()}};const releaseGameKeys=e=>{const d=gameKeyDirection(e);if(d.left)keys.left=false;if(d.right)keys.right=false};window.addEventListener('keydown',gameKeys,{passive:false,capture:true});window.addEventListener('keyup',releaseGameKeys,{capture:true});window.addEventListener('blur',()=>{keys.left=keys.right=false});let dragging=false;canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture(e.pointerId);moveTo(e)});canvas.addEventListener('pointermove',e=>{if(dragging)moveTo(e)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);function moveTo(e){const r=canvas.getBoundingClientRect();player.x=clamp((e.clientX-r.left)/r.width*960,24,936)}drawGame();$('best').textContent=fmt(best);renderRewards();updateHud();
 $('playerName').addEventListener('input',()=>{if($('playerName').value.trim().toUpperCase()!=='HMKING45')return;best=Math.max(best,3000000);localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);rewardData.forEach(r=>{if(best>=r.score&&!unlocked.includes(r.name))unlocked.push(r.name)});localStorage.setItem(unlockKey,JSON.stringify(unlocked));$('best').textContent=fmt(best);renderRewards();updateHud()});
 
-/* ROHAM EASTER EGG — temporary red horror theme, isolated from other features */
+/* ROHAM EXCLUSIVE THEME — persistent for registered Roham aliases only */
 (()=>{
  const nameField=$('playerName');
  if(!nameField)return;
- let repeatTimer=null,restoreTimer=null,active=false,overlay=null;
  const style=document.createElement('style');
  style.textContent=`
- body.roham-theme{
-  --bg:#100407;--panel:#1b080d;--panel2:#2a0b13;--line:#69202d;--muted:#c18b94;--text:#fff0f1;
-  --lime:#ff334f;--cyan:#ff7180;--pink:#ff1744;--purple:#c51f3b;--accent:#ff334f;
-  background:radial-gradient(ellipse at 78% -8%,#681323 0,transparent 42%),radial-gradient(ellipse at 2% 36%,#3b0714 0,transparent 36%),#100407!important;
-  color:#fff0f1;
- }
- body.roham-theme:after{content:"";position:fixed;inset:0;z-index:18;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#4b001455 100%),repeating-linear-gradient(0deg,#ff243508 0 1px,transparent 1px 4px);mix-blend-mode:screen}
+ body.roham-theme{--bg:#100407;--panel:#1b080d;--panel2:#2a0b13;--line:#69202d;--muted:#c18b94;--text:#fff0f1;--lime:#ff334f;--cyan:#ff7180;--pink:#ff1744;--purple:#c51f3b;--accent:#ff334f;background:radial-gradient(ellipse at 78% -8%,#681323 0,transparent 42%),radial-gradient(ellipse at 2% 36%,#3b0714 0,transparent 36%),#100407!important;color:#fff0f1}
+ body.roham-theme:after{content:"";position:fixed;inset:0;z-index:18;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#4b001477 100%),repeating-linear-gradient(0deg,#ff243508 0 1px,transparent 1px 4px);mix-blend-mode:screen}
  body.roham-theme .top{background:#16050beF;border-bottom-color:#8f2638}
- body.roham-theme .hero-art,body.roham-theme .side,body.roham-theme .question-card,
- body.roham-theme .game-card,body.roham-theme .video-card,body.roham-theme .roster-card,
- body.roham-theme .war-card,body.roham-theme .team-card,body.roham-theme .result,
- body.roham-theme .match,body.roham-theme .upload-zone,body.roham-theme .war-result{
-  background:linear-gradient(145deg,#350d18,#18070d 78%)!important;border-color:#782638!important;
-  box-shadow:0 16px 48px #8f001f24;
- }
+ body.roham-theme .hero-art,body.roham-theme .side,body.roham-theme .question-card,body.roham-theme .game-card,body.roham-theme .video-card,body.roham-theme .roster-card,body.roham-theme .war-card,body.roham-theme .team-card,body.roham-theme .result,body.roham-theme .match,body.roham-theme .upload-zone,body.roham-theme .war-result{background:linear-gradient(145deg,#350d18,#18070d 78%)!important;border-color:#782638!important;box-shadow:0 16px 48px #8f001f24}
  body.roham-theme .hero-art{background:radial-gradient(circle at 50% 45%,#76182c 0,#300b17 48%,#16060c 78%)!important}
  body.roham-theme .orb{border-color:#ff536b;box-shadow:0 0 0 25px #ff334f12,0 0 0 55px #ff334f08,0 0 70px #ff334f35}
  body.roham-theme .orb:before,body.roham-theme .orb:after{border-color:#ff526b99}
- body.roham-theme .orb strong,body.roham-theme .eyebrow,body.roham-theme .creator strong,
- body.roham-theme .team-kicker,body.roham-theme .team-role b{color:#ff536b!important}
+ body.roham-theme .orb strong,body.roham-theme .eyebrow,body.roham-theme .creator strong,body.roham-theme .team-kicker,body.roham-theme .team-role b{color:#ff536b!important}
  body.roham-theme .btn{background:#e21d3c!important;color:#fff!important;box-shadow:0 8px 30px #e21d3c35}
- body.roham-theme .btn.secondary,body.roham-theme .answer,body.roham-theme .linkbtn,
- body.roham-theme .lang-wrap,body.roham-theme .lang{background:#3a101b!important;color:#ffe8eb!important;border-color:#853044!important}
+ body.roham-theme .btn.secondary,body.roham-theme .answer,body.roham-theme .linkbtn,body.roham-theme .lang-wrap,body.roham-theme .lang{background:#3a101b!important;color:#ffe8eb!important;border-color:#853044!important}
  body.roham-theme .answer:hover,body.roham-theme .answer.selected{background:#551322!important;border-color:#ff536b!important}
  body.roham-theme input,body.roham-theme select,body.roham-theme textarea{background:#1b070d!important;color:#fff0f1!important;border-color:#853044!important}
  body.roham-theme .meter,body.roham-theme .war-track{background:#4b1724}
  body.roham-theme .meter span,body.roham-theme .war-track span{background:linear-gradient(90deg,#ff7180,#ff173f)}
  body.roham-theme .team-art{background:#260812}
  body.roham-theme .footer{border-color:#69202d;color:#c18b94}
- .roham-easter-message{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000000;width:min(92vw,680px);padding:18px 22px;border:1px solid #ff536b;border-radius:14px;background:linear-gradient(135deg,#430b19,#16050b);color:#fff1f2;text-align:center;direction:rtl;font-family:Vazirmatn,Inter,sans-serif;font-size:clamp(20px,4vw,34px);font-weight:900;letter-spacing:0;box-shadow:0 12px 55px #d000354d,0 0 0 1px #ff334f22;animation:rohamHorrorIn .28s ease-out}
- .roham-easter-message[hidden]{display:none}
- @keyframes rohamHorrorIn{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+ .roham-photo-wall{position:fixed;inset:0;z-index:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:hidden;pointer-events:none;opacity:.17}
+ .roham-photo-wall img{width:100%;height:100%;min-height:100vh;object-fit:cover;filter:saturate(.82) contrast(1.08);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent)}
+ body.roham-theme>*:not(.roham-photo-wall){position:relative;z-index:1}
+ .roham-easter-message{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000000;width:min(92vw,680px);padding:16px 22px;border:1px solid #ff536b;border-radius:14px;background:linear-gradient(135deg,#650d24f2,#16050bf2);color:#fff1f2;text-align:center;direction:rtl;font-family:Vazirmatn,Inter,sans-serif;font-size:clamp(20px,4vw,34px);font-weight:900;box-shadow:0 12px 55px #d000354d;backdrop-filter:blur(12px)}
+ .roham-easter-message[hidden],.roham-photo-wall[hidden]{display:none!important}
+ @media(max-width:760px){.roham-photo-wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));opacity:.13}.roham-photo-wall img{min-height:34vh}.roham-photo-wall img:last-child{display:none}}
  `;
  document.head.appendChild(style);
- overlay=document.createElement('div');
- overlay.className='roham-easter-message';
- overlay.hidden=true;
- overlay.setAttribute('role','status');
- overlay.setAttribute('aria-live','polite');
- overlay.textContent='رهام نوب تو چیتری';
- document.body.appendChild(overlay);
- const isRoham=()=>{const value=String(nameField.value||'').trim().toLocaleLowerCase();return value==='رهام'||value==='roham'};
- const restore=()=>{document.body.classList.remove('roham-theme');overlay.hidden=true;clearTimeout(restoreTimer);restoreTimer=null};
- const show=()=>{if(!isRoham()){stop();return}document.body.classList.add('roham-theme');overlay.hidden=false;clearTimeout(restoreTimer);restoreTimer=setTimeout(restore,10000)};
- const stop=()=>{active=false;clearInterval(repeatTimer);repeatTimer=null;restore()};
- nameField.addEventListener('input',()=>{
-  if(!isRoham()){if(active||document.body.classList.contains('roham-theme'))stop();return}
-  if(active)return;
-  active=true;
-  show();
-  repeatTimer=setInterval(()=>{if(isRoham())show();else stop()},45000);
- });
- window.addEventListener('pagehide',()=>{clearInterval(repeatTimer);clearTimeout(restoreTimer)});
+ const photoWall=document.createElement('div');photoWall.className='roham-photo-wall';photoWall.setAttribute('aria-hidden','true');
+ ['roham-1.webp','roham-2.webp','roham-3.webp','roham-4.webp','roham-5.webp'].forEach((file,index)=>{const img=document.createElement('img');img.src='assets/roham/'+file;img.alt='';img.loading=index===0?'eager':'lazy';img.decoding='async';photoWall.append(img)});
+ document.body.prepend(photoWall);
+ const overlay=document.createElement('div');overlay.className='roham-easter-message';overlay.hidden=true;overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');overlay.textContent='رهام نوب تو چیتری';document.body.appendChild(overlay);
+ const normalize=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('en').replace(/[\u0640\u200c-\u200f\u202a-\u202e]/g,'').replace(/[\s._-]/g,'');
+ const isRoham=value=>['roham','رهام'].includes(normalize(value));
+ const setTheme=name=>{const enabled=isRoham(name);document.body.classList.toggle('roham-theme',enabled);overlay.hidden=!enabled;photoWall.hidden=!enabled};
+ const saved=()=>{try{return localStorage.getItem('unstableEchoVisitorName')||''}catch{return''}};
+ window.addEventListener('echo:registered',event=>setTheme(event.detail?.name||saved()));
+ nameField.addEventListener('change',()=>setTheme(saved()));
+ setTheme(saved());
 })();
 
 $('languageSelect').addEventListener('change',()=>{renderRewards();updateHud()});
@@ -997,7 +978,7 @@ body.echo-gated{overflow:hidden}
   updateNameChangeStatus();
   if(data.accessToken){visitorAccessToken=data.accessToken;window.echoAccessToken=visitorAccessToken;try{localStorage.setItem('unstableEchoAccessToken',visitorAccessToken)}catch{}}
   visitorRegistered=true;
-  window.dispatchEvent(new CustomEvent('echo:registered'));
+  window.dispatchEvent(new CustomEvent('echo:registered',{detail:{name}}));
   if(typeof window.echoSyncScore==='function')window.echoSyncScore(Number(localStorage.getItem('unstableEchoRunBestV3')||0));
   return data;
  }
@@ -1013,6 +994,7 @@ body.echo-gated{overflow:hidden}
    if(error.status||String(error.message).includes('مسدود')){gateError.textContent=error.message;return}
    try{localStorage.setItem('unstableEchoVisitorName',name)}catch{}
    heroInput.value=name;gate.hidden=true;document.body.classList.remove('echo-gated');
+   window.dispatchEvent(new CustomEvent('echo:registered',{detail:{name}}));
    console.warn('Visitor registration could not sync:',error.message);
   }finally{$('echoGateSubmit').disabled=false}
  }
