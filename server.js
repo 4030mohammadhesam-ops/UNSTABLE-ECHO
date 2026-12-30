@@ -83,6 +83,18 @@ const RANKS = [
   { id: 'premium', name: 'Premium', min: 400000 }
 ];
 
+
+const RANK_PERKS = {
+  iron: { dailyBonus: 100, title: 'Iron Initiate', titleFa: 'پیشگام آهنی', features: ['Iron emblem on your ECHO profile and leaderboard', 'Claim 100 ECHO POINTS once per UTC day'], featuresFa: ['نشان اختصاصی Iron در پروفایل و جدول کاربران', 'دریافت روزانه ۱۰۰ امتیاز ECHO، روزی یک‌بار'] },
+  bronze: { dailyBonus: 150, title: 'Bronze Vanguard', titleFa: 'پیشتاز برنزی', features: ['Bronze nameplate and profile emblem', 'Claim 150 ECHO POINTS once per UTC day'], featuresFa: ['نشان و پلاک نام اختصاصی Bronze', 'دریافت روزانه ۱۵۰ امتیاز ECHO، روزی یک‌بار'] },
+  silver: { dailyBonus: 250, title: 'Silver Vanguard', titleFa: 'پیشتاز نقره‌ای', features: ['Silver-framed profile rank card', 'Exclusive Silver title beside your rank', 'Claim 250 ECHO POINTS once per UTC day'], featuresFa: ['قاب نقره‌ای اختصاصی برای کارت رنک پروفایل', 'عنوان ویژه Silver کنار رنک', 'دریافت روزانه ۲۵۰ امتیاز ECHO، روزی یک‌بار'] },
+  gold: { dailyBonus: 400, title: 'Gold Elite', titleFa: 'نخبه طلایی', features: ['Gold-lit profile nameplate and rank card', 'Exclusive Gold title and leaderboard accent', 'Claim 400 ECHO POINTS once per UTC day'], featuresFa: ['پلاک نام و کارت رنک با جلوه طلایی', 'عنوان ویژه Gold و جلوه اختصاصی در جدول کاربران', 'دریافت روزانه ۴۰۰ امتیاز ECHO، روزی یک‌بار'] },
+  platinum: { dailyBonus: 650, title: 'Platinum Ascendant', titleFa: 'اوج‌گیر پلاتینیوم', features: ['Special Platinum crest and profile frame', 'Distinct Platinum highlight in the community leaderboard', 'Claim 650 ECHO POINTS once per UTC day'], featuresFa: ['نشان پلاتینیوم با قاب و جلوه ویژه', 'برجسته‌سازی اختصاصی Platinum در جدول کاربران', 'دریافت روزانه ۶۵۰ امتیاز ECHO، روزی یک‌بار'] },
+  diamond: { dailyBonus: 900, title: 'Diamond Elite', titleFa: 'نخبه الماسی', features: ['Diamond aura around your profile rank card', 'Exclusive crystal title and leaderboard styling', 'Claim 900 ECHO POINTS once per UTC day'], featuresFa: ['هاله الماسی اطراف کارت رنک پروفایل', 'عنوان کریستالی و ظاهر اختصاصی در جدول کاربران', 'دریافت روزانه ۹۰۰ امتیاز ECHO، روزی یک‌بار'] },
+  champion: { dailyBonus: 1300, title: 'Champion', titleFa: 'قهرمان', features: ['Champion crown emblem and prestige profile frame', 'Champion title treatment across the community', 'Claim 1,300 ECHO POINTS once per UTC day'], featuresFa: ['نشان تاج Champion و قاب پرستیژ پروفایل', 'نمایش عنوان قهرمانی در بخش‌های جامعه', 'دریافت روزانه ۱٬۳۰۰ امتیاز ECHO، روزی یک‌بار'] },
+  premium: { dailyBonus: 1800, title: 'Premium Sovereign', titleFa: 'فرمانروای پریمیوم', features: ['Legendary gold-violet crown and premium profile aura', 'Exclusive Premium showcase card and title', 'Claim 1,800 ECHO POINTS once per UTC day'], featuresFa: ['تاج افسانه‌ای طلایی-بنفش و هاله پریمیوم پروفایل', 'کارت نمایشی و عنوان انحصاری Premium', 'دریافت روزانه ۱٬۸۰۰ امتیاز ECHO، روزی یک‌بار'] }
+};
+
 // Wallet currency is separate from the client-reported Echo Run personal best.
 const SHOP_CATALOG = [
   { id: 'skin-notskrilley', name: 'NotSkrilley', price: 20000, tier: 'FIELD SCOUT', medal: 'MIST SCOUT MEDAL' },
@@ -136,10 +148,12 @@ const SHOP_CATALOG = [
   { id: 'schem-unstable-frontier-outpost', type: 'schematic', name: 'Unstable Frontier Outpost', price: 158000, tier: 'OVERWORLD / FRONTIER BASE', medal: 'FRONTIER SETTLER MEDAL', format: 'Sponge .schem · WorldEdit', description: 'A substantial frontier base with corner towers, a sheltered central yard and layered walls.', dimensions: '31 × 15 × 31', packKey: 'unstable-frontier-outpost.schem' },
   { id: 'schem-echo-ancient-archive', type: 'schematic', name: 'Echo Ancient Archive', price: 248000, tier: 'UNSTABLE / ANCIENT KNOWLEDGE', medal: 'ANCIENT ARCHIVIST MEDAL', format: 'Sponge .schem · WorldEdit', description: 'A large archive structure with tall shelving walls and a central knowledge chamber.', dimensions: '33 × 20 × 31', packKey: 'echo-ancient-archive.schem' }
 ];
+for (const item of SHOP_CATALOG) if (item.type === 'rank' && RANK_PERKS[item.rankId]) Object.assign(item, RANK_PERKS[item.rankId]);
 const SHOP_ITEMS = new Map(SHOP_CATALOG.map(item => [item.id, item]));
 function rankDetails(rank, level, manual = false, purchased = false) {
   const next = RANKS[level + 1] || null;
-  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, level, premium: rank.id === 'premium', manual, purchased };
+  const perks = RANK_PERKS[rank.id] || { dailyBonus: 0, title: '', titleFa: '', features: [], featuresFa: [] };
+  return { id: rank.id, name: rank.name, min: rank.min, nextMin: next?.min || null, level, ...perks, premium: rank.id === 'premium', manual, purchased };
 }
 function rankForScore(value) {
   const score = Math.max(0, Math.floor(Number(value) || 0));
@@ -317,8 +331,61 @@ app.get('/api/visitor/wallet/:id', (req, res) => {
   if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
   if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const ownedItems = (Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : []).map(itemId => SHOP_ITEMS.get(itemId)).filter(Boolean);
+  const rank = rankForVisitor(visitor);
+  const now = new Date();
+  const todayUtc = now.toISOString().slice(0, 10);
+  const nextResetAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ walletReady: WALLET_STORAGE_READY, walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)), rank: rankForVisitor(visitor), purchasedRank: RANKS.some(rank => rank.id === visitor.purchasedRank) ? visitor.purchasedRank : '', ownedItems, transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse() });
+  res.json({
+    walletReady: WALLET_STORAGE_READY,
+    walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)),
+    rank,
+    dailyBonus: { amount: rank.dailyBonus || 0, claimedToday: visitor.lastRankBonusDate === todayUtc, date: todayUtc, nextResetAt },
+    purchasedRank: RANKS.some(rankItem => rankItem.id === visitor.purchasedRank) ? visitor.purchasedRank : '',
+    ownedItems,
+    transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse()
+  });
+});
+
+app.post('/api/shop/daily-bonus', async (req, res) => {
+  const id = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 80) : '';
+  const visitor = siteData.visitors[id];
+  if (!visitor) return res.status(404).json({ error: 'Visitor registration was not found.' });
+  if (visitor.banned) return res.status(403).json({ banned: true, error: 'Access restricted.' });
+  if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
+  if (!WALLET_STORAGE_READY) return res.status(503).json({ error: 'Daily rewards are paused until durable storage is configured.', code: 'WALLET_STORAGE_NOT_DURABLE' });
+
+  const now = new Date();
+  const todayUtc = now.toISOString().slice(0, 10);
+  const rank = rankForVisitor(visitor);
+  const bonusAmount = Math.max(0, Math.floor(Number(rank.dailyBonus) || 0));
+  const nextResetAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+  if (!bonusAmount) return res.status(403).json({ error: 'Unlock Iron rank to activate daily ECHO POINTS rewards.' });
+  if (visitor.lastRankBonusDate === todayUtc) {
+    return res.status(409).json({ error: 'Your daily rank reward has already been claimed. Try again after 00:00 UTC.', dailyBonus: { amount: bonusAmount, claimedToday: true, date: todayUtc, nextResetAt } });
+  }
+
+  visitor.walletPoints = Math.max(0, Math.min(1_000_000_000, Math.floor(Number(visitor.walletPoints) || 0)));
+  const credited = Math.min(bonusAmount, 1_000_000_000 - visitor.walletPoints);
+  if (credited <= 0) return res.status(409).json({ error: 'Your ECHO POINTS wallet is at its maximum balance.' });
+  visitor.walletPoints += credited;
+  visitor.lastRankBonusDate = todayUtc;
+  visitor.walletTransactions = Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : [];
+  const transaction = {
+    id: crypto.randomUUID(),
+    requestId: 'rank_daily_' + todayUtc + '_' + rank.id,
+    type: 'rank_bonus',
+    itemId: 'rank-daily-bonus-' + rank.id,
+    itemName: rank.name + ' Daily Rank Bonus',
+    amount: credited,
+    balanceAfter: visitor.walletPoints,
+    at: now.toISOString()
+  };
+  visitor.walletTransactions.push(transaction);
+  visitor.walletTransactions = visitor.walletTransactions.slice(-100);
+  visitor.lastSeen = now.toISOString();
+  if (!await saveSiteData(res)) return;
+  res.status(201).json({ ok: true, bonusPoints: credited, walletPoints: visitor.walletPoints, rank, dailyBonus: { amount: bonusAmount, claimedToday: true, date: todayUtc, nextResetAt }, transaction });
 });
 
 app.post('/api/shop/purchase', async (req, res) => {

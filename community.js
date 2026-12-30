@@ -3,6 +3,12 @@
 const API='https://unstable-echo-api.onrender.com';
 const $=id=>document.getElementById(id);
 const number=value=>new Intl.NumberFormat().format(Math.max(0,Math.floor(Number(value)||0)));
+const rankArtwork=(id,className='echo-rank-artwork')=>{
+ const art=document.createElement('span');
+ const safe=/^(iron|bronze|silver|gold|platinum|diamond|champion|premium)$/.test(id||'')?id:'iron';
+ art.className=className+' rank-emblem-sprite rank-art-'+safe;
+ art.setAttribute('aria-hidden','true');return art;
+};
 let visitorId='',profile=null,presenceTimer=null,initialized=false;
 const palette=['#c8ff55','#5de4f2','#ff5d9e','#a98bff'];
 function request(path,options={}){
@@ -43,10 +49,11 @@ function renderLeaderboard(players){
  if(!leaderboardPlayers.length){const li=document.createElement('li');li.className='echo-loading';li.textContent=fa?'هنوز بازیکنی در جدول نیست. برای ثبت رکورد، Echo Run را بازی کن.':'No ranked players yet. Complete an Echo Run to appear here.';list.append(li);setStatus('echoLeaderboardStatus',fa?'هنوز رکوردی ثبت نشده است.':'No player records yet.');return}
  if(!filtered.length){const li=document.createElement('li');li.className='echo-loading';li.textContent=fa?'بازیکنی با این فیلتر پیدا نشد.':'No players match these filters.';list.append(li);setStatus('echoLeaderboardStatus',fa?'نتیجه‌ای پیدا نشد.':'No matching players.');return}
  for(let index=0;index<filtered.length;index++){
-  const player=filtered[index],li=document.createElement('li');li.className='echo-leaderboard-item';
+  const player=filtered[index],li=document.createElement('li'),rankId=player.rank?.id||'unranked';li.className='echo-leaderboard-item rank-tier-'+rankId;
   const position=document.createElement('span');position.className='echo-position'+(index===0?' top-one':index===1?' top-two':index===2?' top-three':'');position.textContent=String(index+1).padStart(2,'0');
   const identity=document.createElement('div'),name=document.createElement('div');name.className='echo-player-name';name.textContent=player.name;const meta=document.createElement('div');meta.className='echo-player-meta';
-  const rank=document.createElement('span');rank.className='echo-rank-chip';rank.textContent=player.rank?.name||'Unranked';
+  const rank=document.createElement('span');rank.className='echo-rank-chip rank-tier-'+rankId;
+  const rankIcon=rankArtwork(rankId,'echo-rank-chip-image'),rankName=document.createElement('span');rankName.textContent=player.rank?.name||'Unranked';rank.append(rankIcon,rankName);
   const time=document.createElement('span');time.textContent='◷ '+formatTime(player.playtimeSeconds);
   meta.append(rank);
   if(player.rank?.manual){const manual=document.createElement('span');manual.className='echo-rank-manual';manual.textContent=fa?'رنک دستی':'ADMIN';manual.title=fa?'این رنک توسط مدیر تعیین شده است.':'Rank assigned by an administrator.';meta.append(manual)}
@@ -69,8 +76,8 @@ function renderRankLadder(score,currentId){
 function renderProfile(){
  if(!profile)return;
  const rank=profile.rank||{name:'Unranked',min:0,nextMin:17000,premium:false},score=Number(profile.score)||0,fa=leaderboardLanguage()==='fa';
- const emblem=$('echoMyRank');emblem.classList.toggle('premium',Boolean(rank.premium));emblem.replaceChildren();
- const icon=document.createElement('span');icon.className='echo-rank-emblem';icon.textContent=rank.name==='Premium'?'✦':rank.name.slice(0,1).toUpperCase();
+ const emblem=$('echoMyRank');emblem.classList.toggle('premium',Boolean(rank.premium));emblem.classList.remove(...Array.from(emblem.classList).filter(value=>value.startsWith('rank-tier-')));emblem.classList.add('rank-tier-'+(rank.id||'unranked'));emblem.replaceChildren();
+ const icon=rankArtwork(rank.id,'echo-rank-emblem');
  const details=document.createElement('div');const title=document.createElement('strong');title.textContent=rank.name;const sub=document.createElement('small');sub.textContent=number(score)+' points · '+formatTime(profile.playtimeSeconds)+' playtime'+(rank.manual?(fa?' · رنک دستی مدیر':' · ADMIN-ASSIGNED RANK'):'');details.append(title,sub);emblem.append(icon,details);
  const scoreDisplay=$('echoSidebarScore');if(scoreDisplay)scoreDisplay.textContent=number(score)+(fa?' امتیاز':' POINTS');
  const progress=$('echoRankProgress'),label=$('echoRankProgressLabel');

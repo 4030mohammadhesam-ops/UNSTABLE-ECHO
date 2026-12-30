@@ -131,6 +131,15 @@ assert.ok(
     assert.equal(catalog.response.status, 200);
     assert.equal(catalog.data.items.length, 50);
     assert.equal(catalog.data.items.filter(item => item.type === 'rank').length, 8);
+const rankCatalog = catalog.data.items.filter(item => item.type === 'rank').sort((a,b)=>a.rankLevel-b.rankLevel);
+assert.deepEqual(rankCatalog.map(item => item.price), [15000,30000,50000,80000,130000,190000,260000,350000], 'rank prices must remain stable');
+assert.deepEqual(rankCatalog.map(item => item.dailyBonus), [100,150,250,400,650,900,1300,1800], 'daily rewards must scale by rank');
+assert.ok(rankCatalog.every(item => Array.isArray(item.features) && item.features.length >= 2 && Array.isArray(item.featuresFa) && item.featuresFa.length === item.features.length), 'every rank must expose bilingual perks');
+assert.ok(rankCatalog.find(item => item.rankId === 'silver').features.some(item => item.includes('profile frame')), 'Silver must unlock a stronger profile feature');
+assert.ok(rankCatalog.find(item => item.rankId === 'premium').features.some(item => item.includes('showcase')), 'Premium must unlock the highest-tier showcase feature');
+assert.ok(require('node:fs').existsSync(path.join(__dirname, '..', 'assets', 'rank-emblems.svg')), 'rank emblem artwork must exist');
+assert.ok(shopSource.includes('id="claimDailyBonus"') && shopSource.includes('/api/shop/daily-bonus') && shopSource.includes('rank-perks'), 'market must display rank perks and a real daily reward claim control');
+assert.ok(communitySource.includes('rankArtwork') && communityCssSource.includes('.echo-rank-chip-image'), 'profile and leaderboard must display the rank emblem artwork');
     assert.equal(catalog.data.items.filter(item => item.type === 'schematic').length, 20);
     assert.equal(catalog.data.items.filter(item => (item.type || 'skin') === 'skin').length, 22);
     assert.ok(catalog.data.items.some(item => item.id === 'schem-echo-grand-citadel' && item.packKey === 'echo-grand-citadel.schem' && item.dimensions === '39 × 22 × 39'));
@@ -144,6 +153,12 @@ assert.ok(
     assert.equal(walletStart.response.status, 200);
     assert.equal(walletStart.data.walletPoints, 0);
     assert.equal(walletStart.data.walletReady, true);
+assert.equal(walletStart.data.rank.id, 'unranked');
+    assert.equal(walletStart.data.dailyBonus.amount, 0);
+    const lockedDailyBonus = await call('/api/shop/daily-bonus', {
+      method: 'POST', headers: visitorAuth, body: JSON.stringify({ visitorId })
+    });
+    assert.equal(lockedDailyBonus.response.status, 403, 'unranked players must not claim rank rewards');
     const scoreUnauthorized = await call('/api/visitor/score', {
       method: 'POST', body: JSON.stringify({ visitorId, bestScore: 5000000 })
     });
@@ -294,6 +309,20 @@ assert.ok(
     assert.equal(schematicPurchase.data.item.downloadUrl.endsWith('/blueprints/unstable-nexus.schem'), true);
     const walletAfterNewItems = await call('/api/visitor/wallet/' + rankBuyerId, { headers: rankBuyerAuth });
     assert.equal(walletAfterNewItems.data.walletPoints, 5000);
+const dailyBonusClaim = await call('/api/shop/daily-bonus', {
+      method: 'POST', headers: rankBuyerAuth, body: JSON.stringify({ visitorId: rankBuyerId })
+    });
+    assert.equal(dailyBonusClaim.response.status, 201);
+    assert.equal(dailyBonusClaim.data.bonusPoints, 100);
+    assert.equal(dailyBonusClaim.data.walletPoints, 5100);
+    const repeatDailyBonus = await call('/api/shop/daily-bonus', {
+      method: 'POST', headers: rankBuyerAuth, body: JSON.stringify({ visitorId: rankBuyerId })
+    });
+    assert.equal(repeatDailyBonus.response.status, 409, 'daily rank reward must only be claimed once per UTC day');
+    const walletAfterDailyBonus = await call('/api/visitor/wallet/' + rankBuyerId, { headers: rankBuyerAuth });
+    assert.equal(walletAfterDailyBonus.data.walletPoints, 5100);
+    assert.equal(walletAfterDailyBonus.data.dailyBonus.claimedToday, true);
+    assert.equal(walletAfterDailyBonus.data.dailyBonus.amount, 100);
     assert.equal(walletAfterNewItems.data.ownedItems.length, 2);
     assert.equal(walletAfterNewItems.data.rank.name, 'Iron');
     const manualOverridesPurchased = await call('/api/admin/visitor/' + rankBuyerId + '/action', {
