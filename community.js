@@ -28,14 +28,17 @@ function renderLeaderboard(players){
  const list=$('echoLeaderboard');if(!list)return;list.replaceChildren();
  const query=String($('echoLeaderboardSearch')?.value||'').trim().toLocaleLowerCase();
  const rankFilter=$('echoLeaderboardRankFilter')?.value||'all';
- const sortMode=$('echoLeaderboardSort')?.value||'score';
+ const sortMode=$('echoLeaderboardSort')?.value||'rank';
  const filtered=leaderboardPlayers.filter(player=>
   String(player.name||'').toLocaleLowerCase().includes(query)&&
   (rankFilter==='all'||(player.rank?.id||'unranked')===rankFilter)
  );
+ const rankOrder=['unranked','iron','bronze','silver','gold','platinum','diamond','champion','premium'];
  filtered.sort((a,b)=>sortMode==='playtime'
   ?Number(b.playtimeSeconds||0)-Number(a.playtimeSeconds||0)||Number(b.score||0)-Number(a.score||0)
-  :Number(b.score||0)-Number(a.score||0)||Number(b.playtimeSeconds||0)-Number(a.playtimeSeconds||0));
+  :sortMode==='score'
+   ?Number(b.score||0)-Number(a.score||0)||rankOrder.indexOf(b.rank?.id||'unranked')-rankOrder.indexOf(a.rank?.id||'unranked')
+   :rankOrder.indexOf(b.rank?.id||'unranked')-rankOrder.indexOf(a.rank?.id||'unranked')||Number(b.score||0)-Number(a.score||0)||Number(b.playtimeSeconds||0)-Number(a.playtimeSeconds||0));
  const fa=leaderboardLanguage()==='fa';
  if(!leaderboardPlayers.length){const li=document.createElement('li');li.className='echo-loading';li.textContent=fa?'هنوز بازیکنی در جدول نیست. برای ثبت رکورد، Echo Run را بازی کن.':'No ranked players yet. Complete an Echo Run to appear here.';list.append(li);setStatus('echoLeaderboardStatus',fa?'هنوز رکوردی ثبت نشده است.':'No player records yet.');return}
  if(!filtered.length){const li=document.createElement('li');li.className='echo-loading';li.textContent=fa?'بازیکنی با این فیلتر پیدا نشد.':'No players match these filters.';list.append(li);setStatus('echoLeaderboardStatus',fa?'نتیجه‌ای پیدا نشد.':'No matching players.');return}
@@ -69,13 +72,14 @@ function renderProfile(){
  const emblem=$('echoMyRank');emblem.classList.toggle('premium',Boolean(rank.premium));emblem.replaceChildren();
  const icon=document.createElement('span');icon.className='echo-rank-emblem';icon.textContent=rank.name==='Premium'?'✦':rank.name.slice(0,1).toUpperCase();
  const details=document.createElement('div');const title=document.createElement('strong');title.textContent=rank.name;const sub=document.createElement('small');sub.textContent=number(score)+' points · '+formatTime(profile.playtimeSeconds)+' playtime'+(rank.manual?(fa?' · رنک دستی مدیر':' · ADMIN-ASSIGNED RANK'):'');details.append(title,sub);emblem.append(icon,details);
+ const scoreDisplay=$('echoSidebarScore');if(scoreDisplay)scoreDisplay.textContent=number(score)+(fa?' امتیاز':' POINTS');
  const progress=$('echoRankProgress'),label=$('echoRankProgressLabel');
  if(rank.manual){progress.style.width='100%';label.textContent=fa?'این رنک را مدیر تعیین کرده و به امتیاز فعلی وابسته نیست.':'This rank was assigned by an administrator and is independent of your current score.';}
  else if(rank.nextMin){const pct=Math.min(100,Math.max(0,(score-rank.min)/(rank.nextMin-rank.min)*100));progress.style.width=pct.toFixed(1)+'%';label.textContent=number(score)+' / '+number(rank.nextMin)+' points to '+nextRankName(rank.name);}
  else{progress.style.width='100%';label.textContent='Highest earned tier reached. Premium profile styling is unlocked.'}
  renderRankLadder(score,rank.id);
  const custom=$('echoCustomColor'),hint=$('echoPremiumHint'),access=$('echoThemeAccess');
- custom.disabled=!rank.premium;hint.textContent=rank.premium?'Premium unlocked: choose a custom accent colour.':'Unlock custom accent colours at 400,000 points.';access.textContent=rank.premium?'Premium unlocked':'Preset colours for all players';
+ custom.disabled=false;hint.textContent=fa?'رنگ و شدت نئون فقط در همین مرورگر ذخیره می‌شود.':'Custom colour and neon intensity are saved in this browser.';access.textContent=fa?'قابل استفاده برای همه':'Available to everyone';
  const saved=readTheme();if(rank.premium&&saved?.customColor)applyAccent(saved.customColor);
 }
 function nextRankName(current){const names=['Iron','Bronze','Silver','Gold','Platinum','Diamond','Champion','Premium'];const i=names.indexOf(current);return names[Math.min(names.length-1,i+1)]||'next rank'}
@@ -96,6 +100,7 @@ function applyIconSize(value){
  if($('echoIconSize'))$('echoIconSize').value=String(size);
  if($('echoIconSizeValue'))$('echoIconSizeValue').textContent=size+' px';
 }
+function applyGlow(value){const strength=Math.max(0,Math.min(100,Number(value)||0));const saved=readTheme(),color=saved.customColor||saved.accent||palette[0],alpha=Math.round(8+strength*.55).toString(16).padStart(2,'0');document.documentElement.style.setProperty('--echo-glow','0 0 '+Math.round(10+strength*.42)+'px '+color+alpha);const slider=$('echoNeonStrength'),label=$('echoNeonStrengthValue');if(slider)slider.value=String(strength);if(label)label.textContent=strength+'%';}
 function saveTheme(partial){
  const old=readTheme(),next={...old,...partial};
  try{localStorage.setItem('echoDisplayPrefsV1',JSON.stringify(next))}catch{}
@@ -103,10 +108,12 @@ function saveTheme(partial){
 function initTheme(){
  const saved=readTheme();applyIconSize(saved.iconSize||20);
  const accent=saved.accent||palette[0];
- if(profile?.rank?.premium&&saved.customColor)applyAccent(saved.customColor);else applyAccent(palette.includes(accent)?accent:palette[0]);
+ if(saved.customColor)applyAccent(saved.customColor);else applyAccent(palette.includes(accent)?accent:palette[0]);
+ applyGlow(saved.neonStrength??45);
  document.querySelectorAll('.echo-swatch').forEach(button=>button.addEventListener('click',()=>{const color=button.dataset.color;if(!palette.includes(color))return;applyAccent(color);saveTheme({accent:color,customColor:''})}));
  $('echoIconSize')?.addEventListener('input',event=>{applyIconSize(event.target.value);saveTheme({iconSize:Number(event.target.value)})});
- $('echoCustomColor')?.addEventListener('input',event=>{if(!profile?.rank?.premium)return;applyAccent(event.target.value);saveTheme({accent:event.target.value,customColor:event.target.value})});
+ $('echoCustomColor')?.addEventListener('input',event=>{applyAccent(event.target.value);saveTheme({accent:event.target.value,customColor:event.target.value});applyGlow(readTheme().neonStrength??45)});
+ $('echoNeonStrength')?.addEventListener('input',event=>{applyGlow(event.target.value);saveTheme({neonStrength:Number(event.target.value)})});
 }
 async function loadComments(){
  try{
@@ -139,6 +146,7 @@ async function start(){
  setInterval(loadLeaderboard,60000);
 }
 $('echoLeaderboardRefresh')?.addEventListener('click',loadLeaderboard);
+loadLeaderboard();
 $('echoLeaderboardSearch')?.addEventListener('input',()=>renderLeaderboard());
 $('echoLeaderboardRankFilter')?.addEventListener('change',()=>renderLeaderboard());
 $('echoLeaderboardSort')?.addEventListener('change',()=>renderLeaderboard());
