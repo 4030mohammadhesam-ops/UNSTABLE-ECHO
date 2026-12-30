@@ -169,6 +169,13 @@ assert.equal(walletStart.data.rank.id, 'unranked');
     });
     assert.equal(scoreSynced.response.status, 200);
     assert.equal(scoreSynced.data.score, 5000000);
+const scoreOnlyWallet = await call('/api/visitor/wallet/' + visitorId, { headers: visitorAuth });
+    assert.equal(scoreOnlyWallet.data.rank.name, 'Premium');
+    assert.equal(scoreOnlyWallet.data.dailyBonus.amount, 0, 'client-reported score alone must not unlock spendable daily rank rewards');
+    const scoreOnlyClaim = await call('/api/shop/daily-bonus', {
+      method: 'POST', headers: visitorAuth, body: JSON.stringify({ visitorId })
+    });
+    assert.equal(scoreOnlyClaim.response.status, 403, 'score-only ranks must not mint daily wallet points');
     const profile = await call('/api/community/profile/' + visitorId);
     assert.equal(profile.data.rank.name, 'Premium');
     assert.equal(profile.data.rank.premium, true);

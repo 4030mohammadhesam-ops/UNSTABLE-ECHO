@@ -171,6 +171,14 @@ function rankForVisitor(visitor) {
   return earned;
 }
 
+function rankRewardForVisitor(visitor) {
+  const overrideId = typeof visitor?.rankOverride === 'string' ? visitor.rankOverride : '';
+  const overrideLevel = RANKS.findIndex(rank => rank.id === overrideId);
+  if (overrideLevel > 0) return rankDetails(RANKS[overrideLevel], overrideLevel, true, false);
+  const purchasedLevel = RANKS.findIndex(rank => rank.id === visitor?.purchasedRank);
+  return purchasedLevel > 0 ? rankDetails(RANKS[purchasedLevel], purchasedLevel, false, true) : null;
+}
+
 function normalizeSiteData(parsed) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Stored ECHO data is invalid.');
   return {
@@ -332,6 +340,7 @@ app.get('/api/visitor/wallet/:id', (req, res) => {
   if (!verifyVisitorToken(visitor, bearerToken(req))) return res.status(401).json({ error: 'A valid visitor access token is required.' });
   const ownedItems = (Array.isArray(visitor.ownedShopItems) ? visitor.ownedShopItems : []).map(itemId => SHOP_ITEMS.get(itemId)).filter(Boolean);
   const rank = rankForVisitor(visitor);
+  const rewardRank = rankRewardForVisitor(visitor);
   const now = new Date();
   const todayUtc = now.toISOString().slice(0, 10);
   const nextResetAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
@@ -340,7 +349,7 @@ app.get('/api/visitor/wallet/:id', (req, res) => {
     walletReady: WALLET_STORAGE_READY,
     walletPoints: Math.max(0, Math.floor(Number(visitor.walletPoints) || 0)),
     rank,
-    dailyBonus: { amount: rank.dailyBonus || 0, claimedToday: visitor.lastRankBonusDate === todayUtc, date: todayUtc, nextResetAt },
+    dailyBonus: { amount: rewardRank?.dailyBonus || 0, claimedToday: visitor.lastRankBonusDate === todayUtc, date: todayUtc, nextResetAt, rankId: rewardRank?.id || '', rankName: rewardRank?.name || '' },
     purchasedRank: RANKS.some(rankItem => rankItem.id === visitor.purchasedRank) ? visitor.purchasedRank : '',
     ownedItems,
     transactions: (Array.isArray(visitor.walletTransactions) ? visitor.walletTransactions : []).slice(-20).reverse()
@@ -357,10 +366,10 @@ app.post('/api/shop/daily-bonus', async (req, res) => {
 
   const now = new Date();
   const todayUtc = now.toISOString().slice(0, 10);
-  const rank = rankForVisitor(visitor);
-  const bonusAmount = Math.max(0, Math.floor(Number(rank.dailyBonus) || 0));
+  const rank = rankRewardForVisitor(visitor);
+  const bonusAmount = Math.max(0, Math.floor(Number(rank?.dailyBonus) || 0));
   const nextResetAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
-  if (!bonusAmount) return res.status(403).json({ error: 'Unlock Iron rank to activate daily ECHO POINTS rewards.' });
+  if (!rank || !bonusAmount) return res.status(403).json({ error: 'Purchase a rank upgrade or ask an administrator to assign a rank to activate daily ECHO POINTS rewards.' });
   if (visitor.lastRankBonusDate === todayUtc) {
     return res.status(409).json({ error: 'Your daily rank reward has already been claimed. Try again after 00:00 UTC.', dailyBonus: { amount: bonusAmount, claimedToday: true, date: todayUtc, nextResetAt } });
   }
@@ -408,10 +417,12 @@ app.post('/api/shop/purchase', async (req, res) => {
   if (visitor.ownedShopItems.includes(item.id)) return res.status(409).json({ error: 'You already own this item.' });
   if ((item.type || 'skin') === 'rank') {
     const targetLevel = RANKS.findIndex(rank => rank.id === item.rankId);
-    const currentLevel = rankForVisitor(visitor).level;
+    const manualLevel = visitor.rankOverride ? rankForVisitor(visitor).level : 0;
+    const purchasedLevel = RANKS.findIndex(rank => rank.id === visitor.purchasedRank);
+    const currentEntitlementLevel = Math.max(manualLevel, purchasedLevel);
     if (targetLevel < 1) return res.status(400).json({ error: 'This rank item is not configured correctly.' });
-    if (currentLevel >= targetLevel) {
-      return res.status(409).json({ error: 'Your current rank is already this tier or higher.' });
+    if (currentEntitlementLevel >= targetLevel) {
+      return res.status(409).json({ error: 'You already own this rank tier or a higher rank entitlement.' });
     }
   }
   if (visitor.walletPoints < item.price) return res.status(402).json({ error: 'Not enough ECHO POINTS.', required: item.price, balance: visitor.walletPoints });

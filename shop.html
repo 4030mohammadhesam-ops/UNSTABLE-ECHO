@@ -78,7 +78,7 @@ body[dir="rtl"] .rank-perks li:before{left:auto;right:0}
     <div class="rank-active-features" id="activeRankFeatures"></div>
   </div>
   <div class="rank-daily-claim">
-    <div><b id="dailyBonusAmount">—</b><small data-en="DAILY ECHO POINTS" data-fa="امتیاز روزانه اکو">DAILY ECHO POINTS</small></div>
+    <div><b id="dailyBonusAmount">—</b><small id="dailyBonusLabel">DAILY ECHO POINTS</small></div>
     <button type="button" class="buy" id="claimDailyBonus">CLAIM DAILY BONUS</button>
   </div>
 </section>
@@ -131,7 +131,7 @@ function renderWallet(){
 function renderActiveRank(){
  const rank=wallet?.rank||null,rankId=rank?.id||'unranked',fa=language==='fa';
  const art=$('activeRankArtwork'),name=$('activeRankName'),summary=$('activeRankSummary');
- const features=$('activeRankFeatures'),amount=$('dailyBonusAmount'),button=$('claimDailyBonus');
+ const features=$('activeRankFeatures'),amount=$('dailyBonusAmount'),dailyLabel=$('dailyBonusLabel'),button=$('claimDailyBonus');
  if(!rank){
   name.textContent=fa?'برای مشاهده رنک وارد شو':'Sign in to view your rank';
   summary.textContent=fa?'بعد از ورود، امکانات و پاداش روزانه رنک تو نمایش داده می‌شود.':'Your unlocked rank perks and daily reward will appear here after sign-in.';
@@ -141,17 +141,25 @@ function renderActiveRank(){
  art.className='rank-emblem-sprite rank-art-'+(/^(iron|bronze|silver|gold|platinum|diamond|champion|premium)$/.test(rankId)?rankId:'iron');
  name.textContent=rank.name;
  summary.textContent=fa?(rank.titleFa||'رنک فعال حساب تو'):(rank.title||'Your active ECHO rank');
- const daily=wallet?.dailyBonus||{amount:rank.dailyBonus||0,claimedToday:false};
+ const daily=wallet?.dailyBonus||{amount:0,claimedToday:false,rankName:''};
  const dailyAmount=Math.max(0,Number(daily.amount)||0);
  amount.textContent=dailyAmount?fmt(dailyAmount):'0';
+ dailyLabel.textContent=dailyAmount?(fa?'پاداش روزانه · '+daily.rankName:'DAILY BONUS · '+String(daily.rankName||'RANK').toUpperCase()):(fa?'خرید رنک برای پاداش روزانه':'BUY A RANK TO UNLOCK DAILY BONUS');
  features.replaceChildren();
- const lines=rankId==='unranked'
-  ?(fa?['برای فعال شدن پاداش روزانه، Iron را از فروشگاه بخر یا با رکورد بازی به آن برس.','با ارتقای رنک، نشان و امکانات پروفایل قوی‌تر می‌شوند.']:['Unlock Iron in the rank shop or reach it through your Echo Run score to activate daily rewards.','Higher tiers unlock stronger profile styling and larger daily rewards.'])
+ let lines=rankId==='unranked'
+  ?(fa?['برای فعال شدن امکانات، یک رنک از فروشگاه بخر.','رنک رکورد و رنک خریداری‌شده جداگانه مدیریت می‌شوند.']:['Purchase a rank upgrade to activate its perks.','Your score rank and purchased rank entitlement are tracked separately.'])
   :(fa?(rank.featuresFa||[]):(rank.features||[]));
+ if(!dailyAmount){
+  lines=lines.filter(line=>!/daily|روزانه|۱۰۰|۱۵۰|۲۵۰|۴۰۰|۶۵۰|۹۰۰|۱٬۳۰۰|۱٬۸۰۰/i.test(line));
+  lines.push(fa?'پاداش روزانه پس از خرید یک ارتقای رنک فعال می‌شود.':'Daily ECHO POINTS unlock after purchasing a rank upgrade.');
+ } else {
+  lines=lines.filter(line=>!/daily|روزانه|۱۰۰|۱۵۰|۲۵۰|۴۰۰|۶۵۰|۹۰۰|۱٬۳۰۰|۱٬۸۰۰/i.test(line));
+  lines.push(fa?'پاداش روزانه بر اساس رنک خریداری‌شده: '+daily.rankName:'Daily reward tier: '+daily.rankName);
+ }
  for(const line of lines){const chip=document.createElement('span');chip.textContent=line;features.append(chip);}
  button.disabled=!visitorId||!accessToken||!wallet.walletReady||dailyAmount<=0||Boolean(daily.claimedToday);
  button.classList.toggle('owned-btn',Boolean(daily.claimedToday));
- button.textContent=!visitorId||!accessToken?(fa?'ابتدا وارد شو':'SIGN IN FIRST'):!wallet.walletReady?(fa?'ذخیره‌سازی غیرفعال':'STORAGE PAUSED'):dailyAmount<=0?(fa?'قفل تا رنک Iron':'LOCKED UNTIL IRON'):daily.claimedToday?(fa?'امروز دریافت شد':'CLAIMED TODAY'):(fa?'دریافت +'+fmt(dailyAmount):'CLAIM +'+fmt(dailyAmount));
+ button.textContent=!visitorId||!accessToken?(fa?'ابتدا وارد شو':'SIGN IN FIRST'):!wallet.walletReady?(fa?'ذخیره‌سازی غیرفعال':'STORAGE PAUSED'):dailyAmount<=0?(fa?'با خرید رنک فعال می‌شود':'BUY A RANK TO UNLOCK'):daily.claimedToday?(fa?'امروز دریافت شد':'CLAIMED TODAY'):(fa?'دریافت +'+fmt(dailyAmount):'CLAIM +'+fmt(dailyAmount));
 }
 async function claimDailyBonus(){
  const button=$('claimDailyBonus');
@@ -234,9 +242,11 @@ function renderCatalog(){
  if(!visible.length){const empty=document.createElement('div');empty.className='notice market-empty';empty.textContent=language==='fa'?'در این دسته هنوز آیتمی وجود ندارد.':'No items are available in this category yet.';root.append(empty);return}
  const owned=new Set((wallet?.ownedItems||[]).map(item=>item.id));
  const currentRankLevel=Number(wallet?.rank?.level||0);
+ const purchasedRankLevel=Number(catalog.find(entry=>entry.type==='rank'&&entry.rankId===wallet?.purchasedRank)?.rankLevel||0);
  for(const item of visible){
   const type=item.type||'skin',isOwned=owned.has(item.id),storageReady=wallet?.walletReady===true;
-  const rankAlreadyReached=type==='rank'&&currentRankLevel>=Number(item.rankLevel||99);
+  const entitlementLevel=wallet?.rank?.manual?currentRankLevel:purchasedRankLevel;
+  const rankAlreadyReached=type==='rank'&&entitlementLevel>=Number(item.rankLevel||99);
   const enough=Number(wallet?.walletPoints||0)>=Number(item.price||0);
   const card=document.createElement('article');card.className='item'+(isOwned?' owned':'');
   const top=document.createElement('div');top.className='item-top';
