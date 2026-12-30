@@ -86,10 +86,22 @@ function translate(lang){language=lang;document.documentElement.lang=lang;docume
 function renderWallet(){ $('playerName').textContent=savedName|| (language==='fa'?'بازیکن مهمان':'Guest player'); $('balance').textContent=wallet?fmt(wallet.walletPoints):'—'; }
 function setCategory(category){activeCategory=category;document.querySelectorAll('.shop-filter').forEach(button=>button.classList.toggle('active',button.dataset.category===category));renderCatalog();}
 function skinTextureUrl(item){return 'https://mc-heads.net/skin/'+encodeURIComponent(item.skinUsername||item.name);}
-let activeSkinViewer=null;
+let activeSkinViewer=null,activeSkinItem=null;
+async function downloadSkinPng(item,link){
+ const original=link?.textContent||'DOWNLOAD PNG';
+ if(link){link.textContent=language==='fa'?'در حال دریافت…':'DOWNLOADING…';link.setAttribute('aria-busy','true');}
+ try{
+  const response=await fetch(skinTextureUrl(item));
+  if(!response.ok)throw new Error('Skin PNG is unavailable for this username.');
+  const blob=await response.blob(),url=URL.createObjectURL(blob),anchor=document.createElement('a');
+  anchor.href=url;anchor.download=(item.name||'minecraft-skin').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-skin.png';
+  document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ }catch(error){status(error.message+' Open the PNG texture link to check whether this username has a public skin.','error');}
+ finally{if(link){link.textContent=original;link.removeAttribute('aria-busy');}}
+}
 function closeSkinPreview(){const modal=$('skinPreviewModal');modal.classList.remove('open');modal.setAttribute('aria-hidden','true');if(activeSkinViewer){activeSkinViewer.dispose();activeSkinViewer=null;}}
 function openSkinPreview(item){
- const modal=$('skinPreviewModal'),skinUrl=skinTextureUrl(item);
+ const modal=$('skinPreviewModal'),skinUrl=skinTextureUrl(item);activeSkinItem=item;
  $('skinPreviewName').textContent=item.name;
  $('skinPreviewDescription').textContent=language==='fa'?'مدل سه‌بعدی را بچرخان و نمای جلو، پشت و کناره‌ها را بررسی کن.':'Rotate the 3D model to inspect its front, back and sides.';
  $('skinPreviewTitle').textContent=(language==='fa'?'پیش‌نمایش سه‌بعدی: ':'3D SKIN PREVIEW: ')+item.name;
@@ -156,7 +168,7 @@ function renderCatalog(){
   button.addEventListener('click',()=>purchase(item,button));
   const controls=document.createElement('div');controls.className='item-controls';controls.append(button);
   if(type==='skin'){const preview=document.createElement('button');preview.type='button';preview.className='skin-preview-btn';preview.textContent=language==='fa'?'نمایش سه‌بعدی':'3D PREVIEW';preview.addEventListener('click',()=>openSkinPreview(item));controls.append(preview)}
-  if(isOwned&&type==='skin'){const download=document.createElement('a');download.className='download';download.href=skinTextureUrl(item);download.target='_blank';download.rel='noopener';download.textContent=language==='fa'?'دریافت PNG اسکین':'DOWNLOAD SKIN PNG';controls.append(download)}
+  if(isOwned&&type==='skin'){const download=document.createElement('a');download.className='download';download.href=skinTextureUrl(item);download.download=item.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-skin.png';download.textContent=language==='fa'?'دریافت PNG اسکین':'DOWNLOAD SKIN PNG';download.addEventListener('click',event=>{event.preventDefault();downloadSkinPng(item,download)});controls.append(download)}
   if(isOwned&&type==='schematic'&&(item.downloadUrl||item.packKey)){const download=document.createElement('a');download.className='download';download.href=item.downloadUrl||'#';download.setAttribute('download',item.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.schem');download.textContent=language==='fa'?'دریافت شماتیک':'DOWNLOAD .SCHEM';if(item.packKey)download.addEventListener('click',event=>{event.preventDefault();downloadSchematic(item,download)});else{download.target='_blank';download.rel='noopener'}controls.append(download)}
   if(isOwned&&type==='rank'&&wallet?.rank?.id===item.rankId){const active=document.createElement('span');active.className='owned-tag';active.textContent=language==='fa'?'رنک فعال':'ACTIVE RANK';controls.append(active)}
   bottom.append(price,controls);
@@ -198,6 +210,7 @@ async function purchase(item,button){
 }
 document.querySelectorAll('.shop-filter').forEach(button=>button.addEventListener('click',()=>setCategory(button.dataset.category)));
 $('skinPreviewClose').addEventListener('click',closeSkinPreview);
+$('skinPngDownload').addEventListener('click',event=>{event.preventDefault();if(activeSkinItem)downloadSkinPng(activeSkinItem,$('skinPngDownload'))});
 $('skinPreviewModal').addEventListener('click',event=>{if(event.target===$('skinPreviewModal'))closeSkinPreview()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSkinPreview()});
 $('languageToggle').addEventListener('click',()=>translate(language==='en'?'fa':'en'));
