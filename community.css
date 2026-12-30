@@ -115,3 +115,8 @@
 .echo-my-rank.rank-tier-champion{border-color:#b68affcc;background:linear-gradient(100deg,#b68aff18,#f4c95d0b)}
 .echo-my-rank.rank-tier-premium{border-color:#dfc56e;background:linear-gradient(110deg,#c8ff5514,#a98bff18);box-shadow:0 0 28px #c8ff5518}
 @media(prefers-reduced-motion:no-preference){.echo-my-rank.rank-tier-diamond .echo-rank-emblem,.echo-my-rank.rank-tier-champion .echo-rank-emblem,.echo-my-rank.rank-tier-premium .echo-rank-emblem{animation:echoRankPulse 3.2s ease-in-out infinite}@keyframes echoRankPulse{0%,100%{filter:drop-shadow(0 3px 7px #0008)}50%{filter:drop-shadow(0 0 12px #c8ff5580)}}}
+
+.rank-emblem-sprite{background-image:url("assets/rank-emblems.svg");background-repeat:no-repeat;background-size:400% 200%;background-position:0 0}
+.rank-art-iron{background-position:0 0}.rank-art-bronze{background-position:33.333% 0}.rank-art-silver{background-position:66.666% 0}.rank-art-gold{background-position:100% 0}
+.rank-art-platinum{background-position:0 100%}.rank-art-diamond{background-position:33.333% 100%}.rank-art-champion{background-position:66.666% 100%}.rank-art-premium{background-position:100% 100%}
+.rank-art-unranked{background-position:0 0;filter:grayscale(1);opacity:.38}
