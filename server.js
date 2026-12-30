@@ -787,30 +787,30 @@ app.post('/api/predict', (req, res) => {
   }
 });
 
-async function analyzeRecordingQualityFrames(frames, language = 'en', media = {}) {
-  const timeline = frames.map((frame, i) => 'Frame ' + (i + 1) + ' — video time ' + frame.timestamp.toFixed(2) + ' seconds').join('\n');
+async function analyzeMinecraftGameplayFrames(frames, language = 'en', media = {}) {
+  const timeline = frames.map((frame, i) => 'Frame ' + (i + 1) + ' — video time ' + frame.timestamp.toFixed(2) + ' seconds').join('\\n');
   const resolution = media.width && media.height ? media.width + 'x' + media.height : 'not verified';
+  const focusOptions = new Set(['auto', 'survival', 'building', 'elytra', 'interface']);
+  const focus = focusOptions.has(media.focus) ? media.focus : 'auto';
+  const focusNames = { auto: 'Auto detect Minecraft gameplay', survival: 'Survival and exploration', building: 'Building and world design', elytra: 'Elytra travel and flight', interface: 'HUD, inventory and menus' };
   const metadata = [
     'Duration: ' + (Number.isFinite(media.duration) ? media.duration.toFixed(2) + ' seconds' : 'not verified'),
-    'Source resolution: ' + resolution,
+    'Source resolution (technical metadata only): ' + resolution,
     'Container/codec label: ' + String(media.codec || 'not verified'),
-    'Source-reported frame rate: ' + (Number.isFinite(media.reportedFps) ? media.reportedFps + ' fps' : 'not verified'),
+    'Source-reported frame rate (metadata only): ' + (Number.isFinite(media.reportedFps) ? media.reportedFps + ' fps' : 'not verified'),
     'Sampled frames: ' + frames.length,
-    'Sampling rate: ' + (Number.isFinite(media.rate) ? media.rate.toFixed(3) + ' frames per second' : 'not verified')
-  ].join('\n');
+    'Sampling rate: ' + (Number.isFinite(media.rate) ? media.rate.toFixed(3) + ' frames per second' : 'not verified'),
+    'Requested review focus: ' + focusNames[focus]
+  ].join('\\n');
   const prompt = language === 'fa'
-    ? 'تو یک بازبین حرفه‌ای و دقیق ویدئوهای Minecraft هستی. این مأموریت فقط بررسی محتوای غیررزمی و کیفیت فنی فایل است. اطلاعات فنی استخراج‌شده از فایل:\n' + metadata + '\n\nفریم‌های نمونه به ترتیب زمانی:\n' + timeline + '\n\nگزارش را فقط به فارسی روان و با همین بخش‌ها بنویس: ۱) خلاصه اجرایی و نوع صحنه‌های واضح و غیررزمی، مثل محیط، ساخت‌وساز، اکتشاف یا منو؛ ۲) جدول امتیاز کیفیت ضبط از ۰ تا ۱۰۰ با دلیل قابل مشاهده؛ ۳) ارزیابی جداگانه وضوح، فشرده‌سازی، تاری، نور، پایداری دوربین و خوانایی HUD از ۱ تا ۵؛ ۴) جدول زمان‌محور فقط برای تغییر صحنه‌های غیررزمی و عناصر محیطی/ساختمانی که واقعاً دیده می‌شوند؛ ۵) نسخه Minecraft فقط اگر نوشته نسخه به‌وضوح در تصویر خواناست، وگرنه «تأیید نشد»؛ ۶) سه ایراد اصلی فایل و پیشنهادهای مشخص برای بهتر شدن ضبط؛ ۷) میزان اطمینان و محدودیت‌ها. امتیازها فقط درباره کیفیت فایل و تصویر هستند، هرگز درباره بازیکن نیستند. در پایان گزارش دقیقاً یک خط ماشین‌خوان با این قالب اضافه کن و مقادیر هر شش شاخص را عدد صحیح ۱ تا ۵ تعیین کن؛ عدد ۵ بهترین کیفیت است: ECHO_VIDEO_RADAR: sharpness=4, compression=4, blur=3, lighting=4, camera_stability=3, hud_readability=5. مقادیر باید با ارزیابی‌های متن گزارش یکسان باشند؛ اگر شواهد کافی برای شاخصی نداری مقدار ۳ را به‌عنوان خنثی بگذار و در متن محدودیت را توضیح بده. در پایان، بعد از خط نمودار، یک خط JSON معتبر دیگر با این قالب اضافه کن: ECHO_VIDEO_EVIDENCE: {"confidence":72,"evidence":[{"frame":1,"observation":"توضیح کوتاه و دقیق چیزی که واقعاً در فریم ۱ دیده می‌شود"}],"limitations":["اتفاقات بین فریم‌ها قابل بررسی نیست"]}. confidence عدد صحیح ۰ تا ۱۰۰ و فقط میزان اطمینان به همین گزارش غیررزمی باشد؛ evidence حداکثر ۵ مورد و شماره frame باید از فریم‌های نمونه موجود باشد؛ observation فقط یک مشاهده مستقیم و غیررزمی باشد؛ limitations محدودیت‌های واقعی ویدئو را فهرست کند. اگر شواهد کافی نیست confidence پایین بده و evidence خالی بگذار؛ هیچ شاهد یا جزئیاتی جعل نکن. اگر فریم‌هایی محتوای مبارزه یا درگیری دارند، آن بخش را کاملاً نادیده بگیر و هیچ حرکت، ابزار، روش، نتیجه یا مهارتی را توصیف یا تحلیل نکن. از روی شکل ظاهری بازی نسخه 1.21.11 را حدس نزن. نرخ فریم اعلام‌شده از متادیتا را از FPS واقعیِ قابل مشاهده جدا کن. رویدادهای بین فریم‌های نمونه، تأخیر شبکه و FPS واقعی را حدس نزن. هرجا شواهد کافی نیست صریحاً بنویس «قابل تشخیص نیست». از تعریف‌های کلی و تکراری پرهیز کن؛ هر نتیجه باید به شواهد تصویر یا متادیتای فایل وصل باشد.'
-    : 'You are a precise professional reviewer of Minecraft video files. This task is limited to non-combat content and technical recording quality. Extracted file metadata:\n' + metadata + '\n\nChronological sampled frames:\n' + timeline + '\n\nWrite a useful report using these sections: 1) Executive summary and clearly visible non-combat scene type, such as environment, building, exploration or menus; 2) a 0–100 recording-quality score with visible evidence; 3) separate 1–5 ratings for sharpness, compression, motion blur, lighting, camera stability and HUD readability; 4) a timestamped table only for non-combat scene changes and environment/build elements that are genuinely visible; 5) Minecraft version only if a version label is clearly legible in-frame, otherwise say unverified; 6) the three most important recording problems and specific recording-quality improvements; 7) confidence and limitations. Scores evaluate the file and image only, never the player. At the very end, append exactly one machine-readable line using this format, with integer values from 1 to 5 for all six metrics (5 means best quality): ECHO_VIDEO_RADAR: sharpness=4, compression=4, blur=3, lighting=4, camera_stability=3, hud_readability=5. Keep these values consistent with the ratings in the report; use 3 as neutral when evidence is insufficient and explain the limitation in the report. At the very end, after the radar line, append one more valid JSON line in this exact format: ECHO_VIDEO_EVIDENCE: {"confidence":72,"evidence":[{"frame":1,"observation":"A concise, precise description of what is genuinely visible in sampled frame 1"}],"limitations":["Events between sampled frames cannot be verified"]}. confidence must be an integer from 0 to 100 and represents confidence in this non-combat report only; evidence must contain at most 5 items and each frame number must refer to an existing sampled frame; observations must be direct non-combat visual observations; limitations must be actual limits of the supplied video. If evidence is insufficient, use a low confidence value and an empty evidence array. Never invent evidence or details. If sampled frames contain fighting or combat, ignore those portions entirely and do not describe or analyze actions, tools, techniques, outcomes or player skill. Never guess Minecraft 1.21.11 from visual style. Distinguish source-reported frame rate metadata from an actual measured FPS. Do not infer events between sampled frames, network latency or true real-time FPS. Write “not identifiable” wherever evidence is insufficient. Avoid generic filler; ground each finding in visible frames or extracted file metadata.';
+    ? 'تو تحلیل‌گر دقیق ویدئوهای گیم‌پلی Minecraft هستی. تمرکز این بررسی روی محتوای خود Minecraft و عناصر بصری قابل مشاهده است، نه صرفاً کیفیت ضبط. بخش‌های مبارزه را ارزیابی نکن و درباره روش‌ها، ابزارها، نتیجه‌ها یا مهارت رزمی چیزی ننویس؛ آن قسمت‌ها را از تحلیل کنار بگذار. اطلاعات فنی فایل:\\n' + metadata + '\\n\\nفریم‌های نمونه به ترتیب زمانی:\\n' + timeline + '\\n\\nفقط بر اساس شواهد واقعی فریم‌ها گزارش فارسی بساز و این بخش‌ها را پوشش بده: ۱) خلاصه نوع گیم‌پلی قابل تشخیص: بقا، اکتشاف، ساخت‌وساز، منو/اینونتوری، پیمایش یا پرواز؛ ۲) نسخه Minecraft فقط در صورت مشاهده نوشته واضح نسخه در عنوان بازی یا صفحه اطلاعات/debug؛ در غیر این صورت «تأیید نشد»؛ ۳) خوانایی HUD و عناصر وضعیتی که واقعاً دیده می‌شوند، مانند قلب سلامت، زره، گرسنگی، نوار تجربه و اکسیژن زیر آب؛ فقط خوانایی و قابل‌مشاهده‌بودن را توصیف کن؛ ۴) وضعیت منو و اینونتوری و خوانایی رابط، بدون تحلیل یا توصیف کاربرد آیتم‌ها؛ ۵) حرکت و پیمایش غیررزمی در محیط، پیوستگی مسیر و پرواز الایترا فقط اگر واقعاً در فریم‌ها دیده می‌شود؛ ۶) محیط، بیوم، بلوک‌ها، ساخت‌وساز و تغییر صحنه‌ها با زمان تقریبی فریم؛ ۷) مشخصات فنی فایل مانند رزولوشن و FPS اعلام‌شده را جدا از ارزیابی گیم‌پلی ذکر کن؛ ۸) شواهد، محدودیت‌ها و میزان اطمینان. نمودار شش‌محوره باید فقط این موارد را از ۱ تا ۵ بسنجد: خوانایی HUD، دیده‌شدن نوار وضعیت، خوانایی رابط/اینونتوری، پیوستگی پیمایش، خوانایی مسیر‌یابی محیط، و قابل‌مشاهده‌بودن پرواز الایترا. ۵ یعنی شواهد واضح‌تر؛ اگر موردی در ویدئو وجود ندارد یا قابل مشاهده نیست مقدار خنثی ۳ بده و آن را در گزارش توضیح بده. وضوح تصویر، تاری، نور و کدک امتیاز مهارت یا گیم‌پلی نیستند و نباید محورهای اصلی نمودار باشند. هیچ امتیاز کلی برای مهارت بازیکن نساز. از نسخه 1.21.11 فقط وقتی نام دقیق آن در تصویر خواناست استفاده کن و از ظاهر آیتم یا محیط نسخه را حدس نزن. FPS واقعی، تأخیر شبکه یا رویدادهای بین فریم‌های نمونه را حدس نزن. هر نتیجه را به شماره فریم وصل کن و اگر شواهد کافی نیست بنویس «قابل تشخیص نیست». در انتهای گزارش دقیقاً یک خط با این قالب اضافه کن: ECHO_MINECRAFT_RADAR: hud=4, status=4, interface=3, traversal=4, navigation=4, elytra=3. مقادیر باید با متن گزارش هماهنگ باشند. سپس یک خط JSON معتبر با این قالب اضافه کن: ECHO_MINECRAFT_META: {"detectedVersion":"1.21.11 or not verified","versionSource":"visible title screen, debug label, or not visible","activity":"short observed activity label"}. مقدار detectedVersion فقط نسخه‌ای باشد که دقیقاً در تصویر خوانده شده؛ در غیر این صورت not verified. در پایان یک خط JSON دیگر اضافه کن: ECHO_VIDEO_EVIDENCE: {"confidence":72,"evidence":[{"frame":1,"observation":"توضیح مستقیم چیزی که در فریم ۱ واقعاً دیده می‌شود"}],"limitations":["اتفاقات بین فریم‌ها قابل تأیید نیست"]}. confidence عدد صحیح ۰ تا ۱۰۰، evidence حداکثر ۵ مورد با شماره فریم واقعی، observation فقط مشاهده مستقیم غیررزمی و limitations محدودیت‌های واقعی باشند. هیچ چیزی جعل نکن.'
+    : 'You are a precise Minecraft gameplay video reviewer. The task is Minecraft-first: inspect visible game content and interface, not just recording quality. Do not evaluate combat portions or describe methods, tools, outcomes or combat skill; exclude those portions. Extracted file metadata:\\n' + metadata + '\\n\\nChronological sampled frames:\\n' + timeline + '\\n\\nWrite an evidence-led report with these sections: 1) Identify visible non-combat gameplay category: survival, exploration, building, menu/inventory, traversal or flight; 2) Minecraft version only when the exact version label is clearly readable on a title screen or debug/information display, otherwise say not verified; 3) HUD and readable status indicators actually visible, such as health hearts, armor, hunger, experience and underwater air; describe visibility only; 4) menu/inventory state and interface readability without describing item usage; 5) non-combat movement and world traversal, route continuity, and Elytra flight only when genuinely visible; 6) world context, biome, blocks, builds and scene changes with approximate frame timestamps; 7) file metadata such as resolution and source-reported FPS in a separate technical note, not as gameplay performance; 8) evidence, limitations and confidence. The six-axis radar must rate only: HUD readability, status visibility, inventory/interface readability, traversal continuity, world navigation, and visible Elytra travel. Use integer values 1–5, where 5 means clearer evidence. Use neutral 3 when a category is absent or not observable, and explain that limitation. Image sharpness, blur, lighting and codec are not gameplay-skill metrics and must not be the main radar. Do not create an overall player skill score. Do not infer Minecraft 1.21.11 from item or environment appearance; only report the exact version when its label is legible in-frame. Never infer actual FPS, network latency or events between sampled frames. Tie each finding to a frame number and write not identifiable when evidence is insufficient. At the end append exactly one machine-readable line: ECHO_MINECRAFT_RADAR: hud=4, status=4, interface=3, traversal=4, navigation=4, elytra=3. Keep values consistent with the report. Then append one valid JSON line: ECHO_MINECRAFT_META: {"detectedVersion":"1.21.11 or not verified","versionSource":"visible title screen, debug label, or not visible","activity":"short observed activity label"}. detectedVersion must be the exact version visibly read, otherwise not verified. Finally append one JSON line: ECHO_VIDEO_EVIDENCE: {"confidence":72,"evidence":[{"frame":1,"observation":"A direct description of what is genuinely visible in sampled frame 1"}],"limitations":["Events between sampled frames cannot be confirmed"]}. confidence must be an integer 0–100; evidence must contain at most 5 items referring to actual sampled frame numbers; observations must be direct non-combat observations; limitations must be genuine. Never invent content.';
   const content = [{ type: 'input_text', text: prompt }];
-  for (const frame of frames) content.push({
-    type: 'input_image',
-    image_url: 'data:image/jpeg;base64,' + frame.base64,
-    detail: 'high'
-  });
+  for (const frame of frames) content.push({ type: 'input_image', image_url: 'data:image/jpeg;base64,' + frame.base64, detail: 'high' });
   const instructions = language === 'fa'
-    ? 'فقط محتوای غیررزمی و کیفیت فنی ویدئو را گزارش کن. بخش‌های درگیری را نادیده بگیر. هیچ تحلیل مهارت، مبارزه، ابزار یا نتیجه‌ای ارائه نکن. گزارش فقط فارسی، ساختاریافته، دقیق و مبتنی بر شواهد باشد؛ اطلاعات ناموجود را جعل نکن.'
-    : 'Report only non-combat content and technical recording quality. Ignore combat portions. Do not analyze skill, fighting, tools or outcomes. Keep the report structured, specific, evidence-based and in English; never invent missing information.';
-  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, instructions, 2200);
+    ? 'گزارش را فقط فارسی، دقیق و مبتنی بر شواهد Minecraft بنویس. صحنه‌های مبارزه را نادیده بگیر و هیچ تحلیل مهارت رزمی ارائه نکن. مشخصات فایل را از شاخص‌های گیم‌پلی جدا نگه دار؛ اطلاعات ناموجود را جعل نکن.'
+    : 'Write a precise, evidence-based Minecraft report in English. Ignore combat scenes and do not assess combat skill. Keep file metadata separate from gameplay indicators; never invent missing information.';
+  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, instructions, 2600);
 }
 app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
@@ -824,13 +824,32 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
     const frames = readTimedFrames(workDir, media.rate);
     if (!frames.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
-    const rawAnalysis = await analyzeRecordingQualityFrames(frames, language, { ...media, rate: media.rate });
-    const radarMatch = rawAnalysis.match(/ECHO_VIDEO_RADAR:\s*sharpness=([1-5]),\s*compression=([1-5]),\s*blur=([1-5]),\s*lighting=([1-5]),\s*camera_stability=([1-5]),\s*hud_readability=([1-5])/i);
-    const qualityRadar = radarMatch ? {
-      sharpness: Number(radarMatch[1]), compression: Number(radarMatch[2]), blur: Number(radarMatch[3]),
-      lighting: Number(radarMatch[4]), cameraStability: Number(radarMatch[5]), hudReadability: Number(radarMatch[6])
+    const focusOptions = new Set(['auto', 'survival', 'building', 'elytra', 'interface']);
+    const focus = focusOptions.has(req.body?.focus) ? req.body.focus : 'auto';
+    const rawAnalysis = await analyzeMinecraftGameplayFrames(frames, language, { ...media, rate: media.rate, focus });
+    const radarMatch = rawAnalysis.match(/ECHO_MINECRAFT_RADAR:\\s*hud=([1-5]),\\s*status=([1-5]),\\s*interface=([1-5]),\\s*traversal=([1-5]),\\s*navigation=([1-5]),\\s*elytra=([1-5])/i);
+    const gameplayRadar = radarMatch ? {
+      hudReadability: Number(radarMatch[1]),
+      statusVisibility: Number(radarMatch[2]),
+      interfaceReadability: Number(radarMatch[3]),
+      movementContinuity: Number(radarMatch[4]),
+      worldNavigation: Number(radarMatch[5]),
+      elytraTravel: Number(radarMatch[6])
     } : null;
-    const evidenceLine = rawAnalysis.match(/^ECHO_VIDEO_EVIDENCE:\s*(\{.*\})\s*$/im);
+    const metaLine = rawAnalysis.match(/^ECHO_MINECRAFT_META:\\s*(\\{.*\\})\\s*$/im);
+    let minecraftMeta = null;
+    if (metaLine) {
+      try {
+        const parsed = JSON.parse(metaLine[1]);
+        const detectedVersion = String(parsed.detectedVersion || 'not verified').trim().slice(0, 24);
+        minecraftMeta = {
+          detectedVersion: /^\\d+\\.\\d+(\\.\\d+)?$/.test(detectedVersion) ? detectedVersion : 'not verified',
+          versionSource: String(parsed.versionSource || 'not visible').trim().slice(0, 100),
+          activity: String(parsed.activity || 'not identifiable').trim().slice(0, 100)
+        };
+      } catch {}
+    }
+    const evidenceLine = rawAnalysis.match(/^ECHO_VIDEO_EVIDENCE:\\s*(\\{.*\\})\\s*$/im);
     let evidenceReport = null;
     if (evidenceLine) {
       try {
@@ -843,16 +862,30 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
             const observation = String(item.observation || '').trim().slice(0, 240);
             return frame && observation ? [{ frame: frameNumber, timestamp: Number(frame.timestamp.toFixed(2)), observation }] : [];
           });
-          evidenceReport = {
-            confidence,
-            evidence,
-            limitations: parsed.limitations.slice(0, 5).map(item => String(item).trim().slice(0, 220)).filter(Boolean)
-          };
+          evidenceReport = { confidence, evidence, limitations: parsed.limitations.slice(0, 5).map(item => String(item).trim().slice(0, 220)).filter(Boolean) };
         }
       } catch {}
     }
-    const analysis = rawAnalysis.replace(/^ECHO_VIDEO_RADAR:.*$/gim, '').replace(/^ECHO_VIDEO_EVIDENCE:.*$/gim, '').trim();
-    res.json({ ok: true, analysis, qualityRadar, evidenceReport, reviewType: 'recording_quality', framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, videoInfo: { width: media.width, height: media.height, resolution: media.width && media.height ? media.width + 'x' + media.height : null, codec: media.codec, reportedFps: media.reportedFps }, model: GEMINI_MODEL, provider: 'Google Gemini', versionEvidence: 'Only reported when a version label is clearly visible in the sampled frames.' });
+    const analysis = rawAnalysis
+      .replace(/^ECHO_MINECRAFT_RADAR:.*$/gim, '')
+      .replace(/^ECHO_MINECRAFT_META:.*$/gim, '')
+      .replace(/^ECHO_VIDEO_EVIDENCE:.*$/gim, '')
+      .trim();
+    res.json({
+      ok: true, analysis, gameplayRadar, minecraftMeta, evidenceReport, focus,
+      reviewType: 'minecraft_gameplay',
+      framesAnalysed: frames.length,
+      durationSeconds: media.duration,
+      samplingFps: media.rate,
+      videoInfo: {
+        width: media.width, height: media.height,
+        resolution: media.width && media.height ? media.width + 'x' + media.height : null,
+        codec: media.codec, reportedFps: media.reportedFps
+      },
+      model: GEMINI_MODEL,
+      provider: 'Google Gemini',
+      versionEvidence: 'A version is reported only when its exact label is clearly visible in a sampled frame.'
+    });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
