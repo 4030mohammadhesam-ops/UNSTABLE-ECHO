@@ -39,6 +39,17 @@ body.rtl{direction:rtl;font-family:Vazirmatn,Inter,sans-serif}body.rtl .brand{le
 @media(max-width:820px){.featured{grid-template-columns:1fr}.featured .cover{min-height:240px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}}
 @media(max-width:570px){.wrap{width:calc(100% - 24px)}.top{height:auto;min-height:66px}.top-actions{gap:6px}.top-link,.lang{padding:8px;font-size:10px}.brand{font-size:13px}.creator{font-size:8px}.hero{margin-top:22px;padding:24px 19px}.hero:after{right:-90px}.grid{grid-template-columns:1fr}.news-card .cover{min-height:190px}.section-heading{align-items:flex-start;flex-direction:column}.detail .cover{min-height:190px}.footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+.change-log{margin:24px 0;padding:18px;border:1px solid #ffffff18;border-radius:13px;background:#090e19a8}
+.change-log h3{margin:0 0 14px;font-size:17px;letter-spacing:-.03em}
+.change-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.change-group{padding:13px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff04}
+.change-group h4{margin:0 0 10px;font-size:11px;color:var(--lime);letter-spacing:.06em}
+.change-group ul{margin:0;padding-inline-start:18px;color:#c5d1e1;font-size:11px;line-height:1.9}
+.change-group li+li{margin-top:5px}
+.change-counts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.change-counts span{padding:4px 7px;border:1px solid #ffffff18;border-radius:20px;color:#aebbd0;font:9px 'DM Mono'}
+@media(max-width:700px){.change-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -120,6 +131,8 @@ body.rtl{direction:rtl;font-family:Vazirmatn,Inter,sans-serif}body.rtl .brand{le
   body.append(node(featured?'h2':'h3','',item.title||'ECHO Update'));
   body.append(node('p','',item.summary||''));
   body.append(makeMeta(item));
+  const counts=[['+',item.added?.length||0],['↑',item.improved?.length||0],['✓',item.fixed?.length||0]].filter(entry=>entry[1]);
+  if(counts.length){const badges=node('div','change-counts');for(const [icon,count] of counts)badges.append(node('span','',icon+' '+count));body.append(badges)}
   body.append(node('span','read',text('READ THE UPDATE ↗','مشاهده خبر ↗')));
   link.append(cover,body);return link;
  }
@@ -130,7 +143,22 @@ body.rtl{direction:rtl;font-family:Vazirmatn,Inter,sans-serif}body.rtl .brand{le
   if(!item){detail.append(node('div','empty',text('This article is unavailable or has not been published yet.','این خبر در دسترس نیست یا هنوز منتشر نشده است.')));return}
   detail.append(makeCover(item,true),node('span','category',item.category||'UPDATE'),node('h2','',item.title||''));
   detail.append(node('p','detail-summary',item.summary||''));
-  detail.append(makeMeta(item),node('div','detail-content',item.content||item.summary||''));
+  detail.append(makeMeta(item));
+  const changeSets=[
+   [text('ADDED','اضافه‌شده'),item.added,'added'],
+   [text('IMPROVED','بهبودیافته'),item.improved,'improved'],
+   [text('FIXED','رفع‌شده'),item.fixed,'fixed']
+  ].filter(([,entries])=>Array.isArray(entries)&&entries.length);
+  if(changeSets.length){
+   const log=node('section','change-log');log.append(node('h3','',text('WHAT CHANGED IN THIS UPDATE','تغییرات این بروزرسانی')));
+   const changeGrid=node('div','change-grid');
+   for(const [heading,entries,kind] of changeSets){
+    const group=node('div','change-group');group.append(node('h4','',heading+' / '+entries.length));
+    const ul=node('ul');for(const entry of entries)ul.append(node('li','',entry));group.append(ul);changeGrid.append(group);
+   }
+   log.append(changeGrid);detail.append(log);
+  }
+  detail.append(node('div','detail-content',item.content||item.summary||''));
   detail.append(node('div','detail-author','PUBLISHED BY HM_KING / UNSTABLE // ECHO'));
   const back=node('a','top-link',text('← BACK TO NEWS','بازگشت به فهرست خبرها ←'));back.href='news.html';back.style.display='inline-flex';back.style.marginTop='20px';detail.append(back);
   detail.scrollIntoView({behavior:'smooth',block:'start'});
