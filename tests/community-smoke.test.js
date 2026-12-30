@@ -20,6 +20,9 @@ assert.ok(adminSource.includes('id="loginServerStatus"') && adminSource.includes
 assert.ok(adminSource.includes("action(v,'rank'") && adminSource.includes("action(v,'auto-rank')"), 'admin panel must support manual and automatic rank controls');
 assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSource.includes('id="echoLeaderboardRankFilter"') && frontendSource.includes('id="echoLeaderboardSort"'), 'public leaderboard must expose search, rank filter and sort controls');
 assert.ok(frontendSource.includes('href="index.html?view=arcade"') && frontendSource.includes('id="arcadeScorePanel"'), 'Echo Run must have a focused page with its own score and wallet panel');
+const mainNavigation = frontendSource.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || '';
+assert.ok(frontendSource.includes('html:not(.echo-arcade-mode) #game{display:none!important}') && frontendSource.includes('data-en="ECHO HUB"'), 'the arcade must be hidden from the main page and promoted as a dedicated ECHO HUB');
+assert.ok(!mainNavigation.includes('href="shop.html"') && shopSource.includes('href="index.html?view=arcade"'), 'the market must be reached through the dedicated ECHO HUB rather than duplicated in main navigation');
 assert.ok(communityCssSource.includes('.echo-leaderboard{grid-column:2;grid-row:1}') && communityCssSource.includes('.echo-profile-panel{grid-column:1;grid-row:1}'), 'desktop leaderboard must be placed in the right column');
 assert.ok(communityCssSource.includes('.echo-community-grid .echo-leaderboard,.echo-community-grid .echo-profile-panel{grid-column:1;grid-row:auto}'), 'community panels must stack on narrow screens');
 assert.ok(shopSource.includes('data-category="rank"') && shopSource.includes('data-category="schematic"') && shopSource.includes('DOWNLOAD .SCHEM'), 'market must offer ranks and downloadable schematics');
