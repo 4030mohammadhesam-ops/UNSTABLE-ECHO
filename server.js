@@ -316,11 +316,10 @@ app.post('/api/shop/purchase', async (req, res) => {
   if (visitor.ownedShopItems.includes(item.id)) return res.status(409).json({ error: 'You already own this item.' });
   if ((item.type || 'skin') === 'rank') {
     const targetLevel = RANKS.findIndex(rank => rank.id === item.rankId);
-    const earnedLevel = rankForScore(visitor.score).level;
-    const purchasedLevel = RANKS.findIndex(rank => rank.id === visitor.purchasedRank);
+    const currentLevel = rankForVisitor(visitor).level;
     if (targetLevel < 1) return res.status(400).json({ error: 'This rank item is not configured correctly.' });
-    if (Math.max(earnedLevel, purchasedLevel) >= targetLevel) {
-      return res.status(409).json({ error: 'Your current earned or purchased rank is already this tier or higher.' });
+    if (currentLevel >= targetLevel) {
+      return res.status(409).json({ error: 'Your current rank is already this tier or higher.' });
     }
   }
   if (visitor.walletPoints < item.price) return res.status(402).json({ error: 'Not enough ECHO POINTS.', required: item.price, balance: visitor.walletPoints });
