@@ -30,7 +30,7 @@ jobs:
                       path.write_text(script, encoding='utf-8')
                       subprocess.run(['node', '--check', str(path)], check=True)
                   total += len(scripts)
-          print(f'Checked {total} inline scripts across index, admin and market pages.')
+          print(f'Checked {total} inline scripts across index, admin, market and ECHO AI pages.')
           PY
       - name: Run community API smoke tests
         run: npm test
