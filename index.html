@@ -141,27 +141,88 @@ body.rtl .video-radar-scores{direction:rtl}.video-radar-heading{direction:ltr}bo
 @media(max-width:600px){.video-report-head{align-items:flex-start;flex-direction:column}.video-report-body{padding:13px;font-size:12px}.video-report-chip{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.echo-global-loader span{animation:none;transform:translateX(0);width:100%}}
 
-/* PES-inspired ECHO identity HUD: presentation only, no gameplay/combat rating. */
-.echo-player-hud{margin:20px 0 24px;padding:16px;border:1px solid #42506b;border-radius:14px;background:linear-gradient(115deg,#18243a 0%,#101827 48%,#211a35 100%);box-shadow:0 16px 42px #0005;overflow:hidden;position:relative}
-.echo-player-hud:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#c8ff55,#5de4f2,#a98bff)}
-.echo-hud-top,.echo-hud-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;font:10px 'DM Mono',monospace;letter-spacing:.12em;color:#9baac3}
-.echo-hud-kicker{color:#d8e5ff}.echo-hud-chip{padding:5px 8px;border:1px solid #c8ff5550;border-radius:5px;color:#d9ff8b;background:#c8ff5510}
-.echo-hud-main{display:grid;grid-template-columns:112px minmax(0,1fr) 104px;align-items:center;gap:18px;padding:15px 0 18px}
-.echo-hud-avatar-wrap{height:132px;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#263b53,#111827);border:1px solid #ffffff20;border-radius:9px;overflow:hidden}
+/* Minecraft-inspired ECHO identity HUD */
+.echo-player-hud{margin:20px 0 24px;padding:14px;border:3px solid #6c5231;border-radius:2px;background:linear-gradient(180deg,#4b7134 0 10px,#3a5529 10px 14px,#493523 14px 100%);box-shadow:0 5px 0 #191b13,0 16px 34px #0005;overflow:hidden;position:relative;image-rendering:pixelated}
+.echo-player-hud:before{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,#ffffff06 0 12px,#00000008 12px 24px);pointer-events:none}
+.echo-hud-top,.echo-hud-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;font:10px 'DM Mono',monospace;letter-spacing:.1em;color:#d9e8c5;position:relative}
+.echo-hud-kicker{color:#f0f7df}.echo-hud-chip{padding:5px 8px;border:2px solid #a3c66b;border-radius:2px;color:#efffd7;background:#24391e}
+.echo-hud-main{display:grid;grid-template-columns:112px minmax(0,1fr) 104px;align-items:center;gap:18px;padding:15px 0 18px;position:relative}
+.echo-hud-avatar-wrap{height:132px;position:relative;display:grid;place-items:center;background:linear-gradient(180deg,#9ac5e2 0 55%,#5f9a43 55% 72%,#68472c 72%);border:3px solid #bca078;border-radius:2px;overflow:hidden}
 .echo-hud-avatar-wrap img{height:116px;width:100%;object-fit:contain;image-rendering:pixelated}
-.echo-hud-avatar-tag{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:4px;background:#080d18d9;color:#c8ff55;font:8px 'DM Mono',monospace;letter-spacing:.1em}
-.echo-hud-label{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#9eb0ca}
-.echo-hud-identity h4{font-size:clamp(20px,3vw,30px);letter-spacing:-.04em;margin:5px 0;color:#fff}
-.echo-hud-identity p{font-size:11px;color:#aab8cf;margin:0;line-height:1.6}
-.echo-hud-match{display:flex;align-items:baseline;gap:8px;margin-top:12px}.echo-hud-match strong{font:700 23px 'DM Mono',monospace;color:#d4ff70}.echo-hud-match span{font:9px 'DM Mono',monospace;color:#9caec8;letter-spacing:.08em}
-.echo-hud-rating{text-align:center;border-left:1px solid #ffffff20;padding-left:12px}.echo-hud-rating>span{display:block;font:8px 'DM Mono',monospace;color:#aab8cf;letter-spacing:.1em}.echo-hud-rating strong{display:block;font:700 38px 'DM Mono',monospace;color:#fff;line-height:1.25}.echo-hud-rating small{font:10px 'DM Mono',monospace;color:#8998b1}
-.echo-hud-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;padding:14px 0;border-top:1px solid #ffffff18;border-bottom:1px solid #ffffff18}
-.echo-hud-stat-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font:9px 'DM Mono',monospace;color:#aebbd0}.echo-hud-stat-head b{color:#eaf2ff;font-weight:500}
-.echo-hud-track{height:5px;border-radius:9px;background:#344158;overflow:hidden}.echo-hud-track span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5de4f2,#c8ff55);transition:width .35s ease}
-.echo-hud-foot{padding-top:12px;font-size:8px;color:#8191aa}
-.rtl .echo-player-hud{text-align:right}.rtl .echo-hud-rating{border-left:0;border-right:1px solid #ffffff20;padding-left:0;padding-right:12px}
-@media(max-width:600px){.echo-player-hud{padding:12px}.echo-hud-main{grid-template-columns:82px minmax(0,1fr) 70px;gap:10px}.echo-hud-avatar-wrap{height:108px}.echo-hud-avatar-wrap img{height:94px}.echo-hud-rating strong{font-size:29px}.echo-hud-rating{padding-left:8px}.echo-hud-match{flex-wrap:wrap;gap:3px}.echo-hud-match span{font-size:8px}.echo-hud-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.echo-hud-foot{font-size:7px}}
-@media(max-width:360px){.echo-hud-main{grid-template-columns:68px minmax(0,1fr) 58px;gap:7px}.echo-hud-rating strong{font-size:24px}.echo-hud-identity h4{font-size:18px}}
+.echo-hud-avatar-tag{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:4px;background:#30251bdd;color:#e4f2c8;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+.echo-hud-identity h4{margin:4px 0;color:#f2f6e8;font-size:23px;letter-spacing:-.04em;text-shadow:2px 2px #29371d}.echo-hud-identity p{margin:4px 0 9px;color:#d0dfbd;font-size:11px;line-height:1.55}
+.echo-hud-label,.echo-hud-rating>span{font:9px 'DM Mono',monospace;letter-spacing:.1em;color:#bbd899}
+.echo-hud-match{display:flex;align-items:baseline;gap:8px}.echo-hud-match strong{font:700 23px 'DM Mono',monospace;color:#e4ff9b;text-shadow:2px 2px #283d1c}.echo-hud-match span{font-size:9px;color:#d0dfbd}
+.echo-hud-rating{border-left:2px solid #d5e5c322;padding-left:12px;text-align:center}.echo-hud-rating strong{display:block;font:700 38px 'DM Mono',monospace;color:#edffb7;text-shadow:3px 3px #30451e}.echo-hud-rating small{color:#d0dfbd;font:10px 'DM Mono'}
+.echo-hud-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative}
+.echo-hud-stat{padding:10px;border:2px solid #826340;border-radius:2px;background:#30271f;color:#e3e8d6}
+.echo-hud-stat b{display:block;font:700 16px 'DM Mono',monospace;color:#e4ff9b}.echo-hud-stat span{display:block;margin-top:3px;font-size:9px;color:#c3cdb6}
+.echo-hud-track{height:7px;border:1px solid #a6b77d;border-radius:0;background:#24331c;overflow:hidden}.echo-hud-track span{display:block;height:100%;border-radius:0;background:repeating-linear-gradient(90deg,#78b842 0 8px,#92d45b 8px 12px);transition:width .35s ease}
+.echo-hud-foot{padding-top:12px;font-size:8px;color:#c4d2b3}
+.rtl .echo-player-hud{text-align:right}.rtl .echo-hud-rating{border-left:0;border-right:2px solid #d5e5c322;padding-left:0;padding-right:12px}
+@media(max-width:600px){.echo-player-hud{padding:10px}.echo-hud-main{grid-template-columns:76px minmax(0,1fr) 62px;gap:8px}.echo-hud-avatar-wrap{height:106px}.echo-hud-avatar-wrap img{height:91px}.echo-hud-rating strong{font-size:27px}.echo-hud-rating{padding-left:7px}.echo-hud-match{flex-wrap:wrap;gap:3px}.echo-hud-match span{font-size:8px}.echo-hud-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.echo-hud-foot{font-size:7px}}
+@media(max-width:360px){.echo-hud-main{grid-template-columns:64px minmax(0,1fr) 54px;gap:6px}.echo-hud-rating strong{font-size:22px}.echo-hud-identity h4{font-size:17px}}
+
+/* Minecraft blocks, HUD slots and grass/dirt palette for Video Lab */
+#video.minecraft-video-section .section-head h2{color:#eaf5dc;text-shadow:2px 2px #273c1c}
+#video .minecraft-video-card{padding:0;overflow:hidden;border:3px solid #705638;border-radius:3px;background:linear-gradient(180deg,#385b2b 0 12px,#4b3829 12px 100%);box-shadow:0 7px 0 #211a13,0 20px 48px #0005}
+.minecraft-world-strip{height:12px;display:grid;grid-template-columns:repeat(12,1fr);border-bottom:3px solid #263d20}
+.minecraft-world-strip span:nth-child(odd){background:repeating-linear-gradient(90deg,#6ca743 0 8px,#578c35 8px 16px)}
+.minecraft-world-strip span:nth-child(even){background:repeating-linear-gradient(90deg,#79b94d 0 8px,#4e8433 8px 16px)}
+.minecraft-video-intro{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px 12px;color:#f0f5e8}
+.minecraft-video-intro h3{margin:7px 0 5px;font-size:clamp(20px,3vw,29px);letter-spacing:-.04em;text-shadow:2px 2px #29391d}
+.minecraft-video-intro p{margin:0;color:#d1dfc2;font-size:12px;line-height:1.7;max-width:620px}
+.mc-kicker{font:9px 'DM Mono',monospace;letter-spacing:.14em;color:#c1e49b}
+.mc-version-badge{display:grid;grid-template-columns:12px auto;align-items:center;column-gap:8px;min-width:105px;padding:10px 12px;border:2px solid #8da969;background:#263d22;color:#eaffd8;box-shadow:3px 3px #1a2818}
+.mc-version-badge strong{font:700 11px 'DM Mono',monospace}.mc-version-badge small{grid-column:2;font:8px 'DM Mono',monospace;color:#c1d9a8}
+.mc-version-dot{width:9px;height:9px;background:#a5d86c;box-shadow:0 0 0 2px #344c2a}
+.minecraft-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px 24px 18px}
+.mc-review-tile{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:9px;align-items:center;padding:11px;border:2px solid #70583e;background:linear-gradient(180deg,#65503a,#473626);color:#f0e5d1;min-width:0;box-shadow:inset 0 2px #967652}
+.mc-review-tile .mc-tile-icon{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border:2px solid #9a805d;background:#2c3722;color:#d5ecaa;font:18px monospace}
+.mc-review-tile strong{font:9px 'DM Mono',monospace;letter-spacing:.06em}.mc-review-tile small{font-size:9px;line-height:1.5;color:#d2c2a8}
+.minecraft-upload-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:14px;padding:0 24px 20px}
+#video .minecraft-upload-zone{padding:18px;border:2px dashed #9a805d;border-radius:3px;background:linear-gradient(145deg,#322a22,#25221d);color:#f0e8d8}
+.mc-section-label{display:flex;align-items:center;gap:8px;color:#d8e9be;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.mc-section-label>span:last-child{margin-left:auto;color:#b8ae98}
+.mc-block-icon{width:12px;height:12px;background:linear-gradient(180deg,#6ca743 0 28%,#805d39 28% 100%);border:1px solid #b0a078;box-shadow:2px 2px #16120e}
+#video .minecraft-upload-zone h3{margin:16px 0 5px;color:#f0f6e7;font-size:21px}
+#video .minecraft-upload-zone .notice{color:#c6c0b4;font-size:11px;line-height:1.7}
+.mc-field-label{display:block;margin:14px 0 6px;color:#cfe5b4;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.minecraft-focus-select{width:100%;min-height:43px;padding:10px;border:2px solid #8e7655;border-radius:2px;background:#171d16;color:#f3f5e9;font:12px Inter,sans-serif;outline:none}
+.minecraft-focus-select:focus{border-color:#b4dd7c;box-shadow:0 0 0 2px #9dcc612a}
+.mc-file-pick{display:flex;align-items:center;gap:10px;margin-top:12px;padding:13px;border:2px solid #89a961;background:linear-gradient(180deg,#5b913d,#3d672c);color:#f4ffdf;cursor:pointer;box-shadow:0 4px 0 #263e20}
+.mc-file-pick>span{display:grid;place-items:center;width:28px;height:28px;background:#293f20;border:1px solid #a8c881;font-size:20px}
+.mc-file-pick b{font:10px 'DM Mono',monospace;letter-spacing:.07em}.mc-file-pick small{margin-left:auto;color:#d7e8c1;font-size:9px}
+#gameplayVideo{display:block;width:100%;margin-top:11px;color:#d8e3cc;font-size:10px}
+.mc-recording-note{display:flex;gap:9px;margin-top:12px;padding:10px;border:1px solid #796548;background:#211e19}
+.mc-recording-note>span{display:grid;place-items:center;flex:none;width:18px;height:18px;background:#d1aa55;color:#291f12;font-weight:900}
+.mc-recording-note p{margin:0;color:#d0c4ae;font-size:10px;line-height:1.65}
+.minecraft-hud-preview{align-self:stretch;padding:13px;border:2px solid #6b5436;background:linear-gradient(180deg,#5c4934,#32291f);box-shadow:inset 0 2px #a18158}
+.mc-hud-caption{display:flex;justify-content:space-between;gap:8px;color:#ede2cc;font:9px 'DM Mono',monospace;letter-spacing:.1em}
+.mc-hud-world{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:205px;margin-top:11px;padding:12px 10px 10px;border:2px solid #172315;background:linear-gradient(180deg,#88bddd 0%,#b4d7e2 55%,#69964b 55%,#4e7339 76%,#6a4a30 76%,#543922 100%);image-rendering:pixelated}
+.mc-crosshair{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);color:#fff;font:bold 22px monospace;text-shadow:1px 1px #222}
+.mc-hud-status{display:flex;justify-content:space-between;gap:5px;margin-bottom:8px;color:#fff;text-shadow:1px 2px #29231a;font:12px monospace}
+.mc-xp-track{height:6px;margin-bottom:8px;border:1px solid #182016;background:#293321}.mc-xp-track i{display:block;width:58%;height:100%;background:#83bd38}
+.mc-hotbar{height:34px;border:2px solid #c2c2c2;background:repeating-linear-gradient(90deg,#4a4a4a 0 34px,#8c8c8c 34px 36px);outline:2px solid #242424;outline-offset:-4px}
+.minecraft-hud-preview p{margin:12px 0 0;color:#d8cbb5;font-size:9px;line-height:1.6}
+#video .video-tools{padding:0 24px}
+#video #videoStatus{margin:15px 24px 20px;padding:11px;border:1px solid #6e5739;background:#241e18;color:#eee0c8}
+#video .video-progress{margin:15px 24px;border:2px solid #6e5739;border-radius:2px;background:#241e18}
+#video .video-progress-track{border-radius:0;background:#3a3125}#video .video-progress-track span{border-radius:0;background:repeating-linear-gradient(90deg,#78b943 0 9px,#a0d55c 9px 14px)}
+#video .video-progress-steps li{border-radius:2px;background:#30271f}
+.video-report{border:2px solid #705638!important;border-radius:2px!important;background:linear-gradient(180deg,#42652f,#1d2419 22%)!important}
+.video-report-head{background:linear-gradient(180deg,#557c37,#3d5d2b)!important;border-bottom:3px solid #4a3825!important}
+.video-report-head strong{text-shadow:2px 2px #26371c}.video-report-head span{color:#e2f2c9}
+.video-report-meta{background:#30271f}.video-report-chip{border:1px solid #927554;border-radius:2px;background:#1f211a;color:#ecdfc8}
+.video-report-body{color:#eee8d8}
+.minecraft-gameplay-radar{background:linear-gradient(120deg,#5b4935 0%,#30271e 60%,#22271b 100%)}
+.minecraft-gameplay-radar .video-radar-value{fill:#8cba56;stroke:#d2ef87}
+.minecraft-gameplay-radar .video-radar-dot{fill:#f1ffcf;stroke:#86b44f}
+.minecraft-radar-note{grid-column:1/-1;margin:0;color:#dacdb8;font-size:10px;line-height:1.7}
+.video-evidence-card{background:linear-gradient(120deg,#2c3d26,#26241c)}
+.video-evidence-item{border-radius:2px;background:#171d15;border-color:#617b45}.video-evidence-item b{color:#b4df80}
+@media(max-width:760px){.minecraft-review-grid{grid-template-columns:1fr;padding-inline:14px}.minecraft-upload-layout{grid-template-columns:1fr;padding-inline:14px}.minecraft-video-intro{padding-inline:14px;align-items:flex-start}.minecraft-video-intro p{font-size:11px}}
+@media(max-width:520px){.minecraft-video-intro{flex-direction:column}.mc-version-badge{align-self:flex-start}.minecraft-review-grid{padding-bottom:12px}.minecraft-upload-layout{padding-bottom:14px}#video .video-tools,#video #videoStatus{margin-inline:14px;padding-inline:10px}#video .video-tools{padding:0}.mc-review-tile{padding:9px}}
 
 /* Focused full-page arcade view */
 .arcade-home-link{display:none;align-items:center;padding:9px 13px;border:1px solid #43516b;border-radius:9px;background:#151d2d;color:#eaf0fb;text-decoration:none;font:10px 'DM Mono',monospace;letter-spacing:.08em}
@@ -213,30 +274,49 @@ body.rtl .video-radar-scores{direction:rtl}.video-radar-heading{direction:ltr}bo
 <section class="section" id="quiz"><div class="section-head"><div><div class="eyebrow">01 / PERSONALITY SCAN</div><h2 data-en="Find your character." data-fa="شخصیت نزدیک به خودت را پیدا کن.">Find your character.</h2></div><p data-en="Choose what you would genuinely do in each situation. The result is a fan-made interpretation of public in-game roles and story moments — not an official personality test." data-fa="در هر موقعیت گزینه‌ای را انتخاب کن که واقعاً انجام می‌دهی. نتیجه، برداشت هواداری از نقش‌ها و اتفاقات داستانی بازی است و آزمون رسمی شخصیت نیست.">Choose what you would genuinely do in each situation. The result is a fan-made interpretation of public in-game roles and story moments — not an official personality test.</p></div>
 <div class="quiz-shell"><aside class="side"><h3 data-en="YOUR IDENTITY" data-fa="هویت تو">YOUR IDENTITY</h3><p data-en="Your quiz answers are sent to the ECHO backend only when you request an analysis. They are not stored by this site." data-fa="هنگام درخواست تحلیل، پاسخ‌ها فقط به بک‌اند ECHO فرستاده می‌شوند و توسط این سایت ذخیره نمی‌شوند.">Your quiz answers are sent to the ECHO backend only when you request an analysis. They are not stored by this site.</p><div class="meter"><span id="progress"></span></div><div class="count"><span id="progressText">0 / 45</span><span>SCAN</span></div><p style="margin-top:22px"><span data-en="THE SIX SIGNALS" data-fa="شش بُعد شخصیتی">THE SIX SIGNALS</span><br><span class="mono" style="color:#c8ff55;line-height:2">STRATEGY · ACTION<br>CREATIVITY · LEADERSHIP<br>LOYALTY · EXPLORATION</span></p></aside>
 <div><div class="question-card" id="questionCard"><div class="qtop"><span id="qnum">QUESTION 01 / 45</span><span>◈ ECHO TEST</span></div><h3 class="qtitle" id="qtitle"></h3><div class="answers" id="answers"></div><div class="qnav"><button class="linkbtn" id="backBtn" disabled>← BACK</button><span class="toast" id="hint">SELECT ONE RESPONSE</span><button class="linkbtn" id="nextBtn" disabled>NEXT →</button></div></div><div class="result" id="result"><div class="eyebrow">SCAN COMPLETE / MATCH FOUND</div><h3 id="resultTitle">Your signal has a shape.</h3><p id="resultIntro" style="color:#b4c0d0;line-height:1.6"></p><section class="echo-player-hud" id="echoPlayerHud" aria-label="ECHO player identity HUD" aria-live="polite"><div class="echo-hud-top"><span class="echo-hud-kicker">ECHO PLAYER CARD</span><span class="echo-hud-chip" id="echoHudStatus">IDENTITY SCAN</span></div><div class="echo-hud-main"><div class="echo-hud-avatar-wrap"><img id="echoHudAvatar" alt="Matched Minecraft character skin" loading="lazy"><span class="echo-hud-avatar-tag">UNSTABLE SMP</span></div><div class="echo-hud-identity"><div class="echo-hud-label" id="echoHudLabel">PRIMARY MATCH</div><h4 id="echoHudName">—</h4><p id="echoHudRole"></p><div class="echo-hud-match"><strong id="echoHudMatch">0%</strong><span id="echoHudMatchLabel">CHARACTER MATCH</span></div></div><div class="echo-hud-rating"><span id="echoHudRatingLabel">ECHO SYNC</span><strong id="echoHudRating">00</strong><small> / 100</small></div></div><div class="echo-hud-stats" id="echoHudStats"></div><div class="echo-hud-foot"><span>45-QUESTION PROFILE</span><span>BY HM_KING · FAN-MADE</span></div></section><div class="result-grid" id="matches"></div><div class="result-actions"><button class="btn" id="analyzeAnswers" data-en="ANALYZE ALL 45 ANSWERS" data-fa="تحلیل کامل ۴۵ پاسخ">ANALYZE ALL 45 ANSWERS</button></div><div id="answerAnalysis" class="war-result hidden" aria-live="polite"></div><div class="result-actions"><button class="btn secondary" id="shareResult" data-en="SAVE RESULT CARD" data-fa="ذخیره کارت نتیجه">SAVE RESULT CARD</button><button class="btn secondary" onclick="restartQuiz()" data-en="RETAKE THE TEST ↻" data-fa="تکرار آزمون ↻">RETAKE THE TEST ↻</button></div></div></div></div></section>
-<section class="section" id="video">
+<section class="section minecraft-video-section" id="video">
  <div class="section-head">
-  <div><div class="eyebrow">02 / MINECRAFT VIDEO LAB</div><h2 data-en="A clearer Minecraft video report." data-fa="گزارش دقیق‌تر از ویدئوی Minecraft.">Check your recording.</h2></div>
-  <p data-en="Upload a Minecraft clip for a structured review of visible environments, builds, interface evidence and recording quality. Combat sections are not analysed." data-fa="یک کلیپ Minecraft بفرست تا محیط، ساخت‌وساز، اطلاعات قابل مشاهده رابط و کیفیت ضبط با گزارشی ساختاریافته بررسی شوند. بخش‌های مبارزه تحلیل نمی‌شوند.">Upload a clip for a technical review of image clarity, readable interface elements and visible recording issues.</p>
+  <div><div class="eyebrow">02 / MINECRAFT GAMEPLAY LAB</div><h2 data-en="Minecraft Gameplay Review" data-fa="تحلیل گیم‌پلی Minecraft">Minecraft Gameplay Review</h2></div>
+  <p data-en="A Minecraft-first review of visible HUD, status indicators, menus, exploration, building and travel. File resolution is shown as technical metadata, not as a gameplay score. Combat footage is excluded from evaluation." data-fa="بررسی مخصوص Minecraft برای HUD، نوار وضعیت، منوها، اکتشاف، ساخت‌وساز و پیمایش. وضوح فایل فقط مشخصات فنی است، نه امتیاز گیم‌پلی. بخش‌های مبارزه وارد ارزیابی نمی‌شوند.">A Minecraft-first review of visible HUD, status indicators, menus, exploration, building and travel.</p>
  </div>
- <div class="video-card">
-  <div class="upload-zone">
-   <strong data-en="UPLOAD A MINECRAFT CLIP FOR VISUAL REVIEW" data-fa="کلیپ Minecraft را برای بررسی تصویری آپلود کن">UPLOAD A VIDEO FOR TECHNICAL QUALITY REVIEW</strong><br>
-   <input type="file" id="gameplayVideo" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.mpeg,.mpg,.mpe,.m2v,.3gp,.3g2,.ts,.mts,.m2ts,.vob,.ogv">
-   <p class="notice" data-en="The report covers non-combat scenes such as environments, builds, exploration and menus, plus visible version evidence and recording quality. It does not rate fighting skill or weapon use. Avoid uploading private or identifying footage." data-fa="گزارش صحنه‌های غیررزمی مثل محیط، ساخت‌وساز، اکتشاف و منوها را همراه با شواهد نسخه قابل مشاهده و کیفیت ضبط بررسی می‌کند. مهارت مبارزه یا استفاده از سلاح امتیازدهی نمی‌شود. ویدئوی خصوصی یا دارای اطلاعات هویتی نفرست.">The clip is sent to the ECHO backend. The report checks only recording quality and visible interface readability. Avoid uploading private or identifying footage.</p>
-   <div class="video-guide" style="margin-top:12px;padding:12px 14px;border:1px solid #554078;border-radius:12px;background:#111426">
-    <strong data-en="VIDEO REVIEW CHECKLIST" data-fa="چک‌لیست بررسی ویدئو">RECORDING CHECKLIST</strong>
-    <ol style="margin:8px 18px 0;line-height:1.9">
-     <li data-en="Use a clear screen recording with readable text and interface elements." data-fa="از ضبط صفحه واضح با نوشته‌ها و رابط خوانا استفاده کن.">Use a clear screen recording with readable text and interface elements.</li>
-     <li data-en="Choose MP4, MOV, WebM, MKV or AVI; maximum file size is 150 MB." data-fa="MP4، MOV، WebM، MKV یا AVI انتخاب کن؛ حداکثر حجم ۱۵۰ مگابایت است.">Choose MP4, MOV, WebM, MKV or AVI; maximum file size is 150 MB.</li>
-     <li data-en="Select a supported clip. Uploading and the technical review start automatically." data-fa="ویدئوی پشتیبانی‌شده را انتخاب کن؛ آپلود و بررسی فنی خودکار شروع می‌شود.">Select a supported clip. Uploading and the technical review start automatically.</li>
-    </ol>
-    <p class="notice" style="margin-top:7px" data-en="The report uses up to 40 sampled frames and extracted file metadata. It cannot confirm events between frames or a game version that is not visibly labelled." data-fa="گزارش از حداکثر ۴۰ فریم نمونه و اطلاعات فنی استخراج‌شده از فایل استفاده می‌کند. رویدادهای بین فریم‌ها یا نسخه‌ای که برچسبش در تصویر دیده نمی‌شود قابل تأیید نیست.">The sampled frames cannot prove exact FPS, network latency or events between frames. The report will label uncertain details.</p>
+ <div class="video-card minecraft-video-card">
+  <div class="minecraft-world-strip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="minecraft-video-intro">
+   <div><span class="mc-kicker">SURVIVAL // VISUAL SCAN</span><h3 data-en="Read the world, not just the pixels." data-fa="دنیای بازی را بررسی کن، نه فقط پیکسل‌ها را.">Read the world, not just the pixels.</h3><p data-en="ECHO checks what the sampled frames actually show: Minecraft interface, player status, scene type, world navigation and visible travel." data-fa="ECHO چیزی را بررسی می‌کند که واقعاً در فریم‌ها دیده می‌شود: رابط Minecraft، وضعیت بازیکن، نوع صحنه، مسیر‌یابی محیط و پیمایش قابل مشاهده.">ECHO checks what the sampled frames actually show.</p></div>
+   <div class="mc-version-badge"><span class="mc-version-dot"></span><strong>JAVA</strong><small>1.21.x AWARE</small></div>
+  </div>
+  <div class="minecraft-review-grid">
+   <div class="mc-review-tile"><span class="mc-tile-icon">▦</span><strong data-en="HUD & STATUS" data-fa="HUD و وضعیت">HUD & STATUS</strong><small data-en="Hearts, armor, hunger, XP and visible interface" data-fa="قلب‌ها، زره، گرسنگی، XP و رابط قابل مشاهده">Hearts, armor, hunger, XP and visible interface</small></div>
+   <div class="mc-review-tile"><span class="mc-tile-icon">▤</span><strong data-en="INVENTORY & MENUS" data-fa="اینونتوری و منوها">INVENTORY & MENUS</strong><small data-en="Interface state and readable menu elements" data-fa="وضعیت رابط و خوانایی بخش‌های منو">Interface state and readable menu elements</small></div>
+   <div class="mc-review-tile"><span class="mc-tile-icon">⌖</span><strong data-en="WORLD & TRAVEL" data-fa="جهان و پیمایش">WORLD & TRAVEL</strong><small data-en="Exploration, terrain navigation and visible Elytra travel" data-fa="اکتشاف، مسیر‌یابی زمین و پرواز قابل مشاهده با الایترا">Exploration, terrain navigation and visible Elytra travel</small></div>
+  </div>
+  <div class="minecraft-upload-layout">
+   <div class="upload-zone minecraft-upload-zone">
+    <div class="mc-section-label"><span class="mc-block-icon"></span><strong data-en="VIDEO INPUT" data-fa="ورودی ویدئو">VIDEO INPUT</strong><span>MP4 · MOV · WEBM · MKV</span></div>
+    <h3 data-en="Choose your Minecraft clip" data-fa="کلیپ Minecraft را انتخاب کن">Choose your Minecraft clip</h3>
+    <p class="notice" data-en="Select a review focus or leave it on Auto. The analyzer uses up to 40 sampled frames and file metadata; it never guesses events between frames or a version that is not visibly labelled." data-fa="نوع بررسی را انتخاب کن یا روی حالت خودکار بگذار. تحلیل‌گر از حداکثر ۴۰ فریم نمونه و اطلاعات فایل استفاده می‌کند و اتفاقات بین فریم‌ها یا نسخه‌ای را که در تصویر نوشته نشده حدس نمی‌زند.">Select a review focus or leave it on Auto.</p>
+    <label class="mc-field-label" for="videoFocus" data-en="REVIEW FOCUS" data-fa="نوع بررسی">REVIEW FOCUS</label>
+    <select id="videoFocus" class="minecraft-focus-select">
+     <option value="auto" data-en="Auto detect Minecraft gameplay" data-fa="تشخیص خودکار گیم‌پلی Minecraft">Auto detect Minecraft gameplay</option>
+     <option value="survival" data-en="Survival & exploration" data-fa="بقا و اکتشاف">Survival & exploration</option>
+     <option value="building" data-en="Building & world design" data-fa="ساخت‌وساز و طراحی جهان">Building & world design</option>
+     <option value="elytra" data-en="Elytra travel & flight" data-fa="پیمایش و پرواز با الایترا">Elytra travel & flight</option>
+     <option value="interface" data-en="HUD, inventory & menus" data-fa="HUD، اینونتوری و منوها">HUD, inventory & menus</option>
+    </select>
+    <label class="mc-file-pick" for="gameplayVideo"><span>＋</span><b data-en="SELECT VIDEO FILE" data-fa="انتخاب فایل ویدئو">SELECT VIDEO FILE</b><small data-en="Maximum 150 MB" data-fa="حداکثر ۱۵۰ مگابایت">Maximum 150 MB</small></label>
+    <input type="file" id="gameplayVideo" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.wmv,.flv,.f4v,.mpeg,.mpg,.mpe,.m2v,.3gp,.3g2,.ts,.mts,.m2ts,.vob,.ogv">
+    <div class="mc-recording-note"><span>!</span><p data-en="Only non-combat gameplay and interface details are evaluated. If a clip includes fighting, those sections are left out of the report. Avoid uploading private or identifying footage." data-fa="فقط گیم‌پلی غیررزمی و جزئیات رابط بررسی می‌شوند. اگر کلیپ شامل مبارزه باشد، آن قسمت‌ها از گزارش کنار گذاشته می‌شوند. ویدئوی خصوصی یا دارای اطلاعات هویتی نفرست.">Only non-combat gameplay and interface details are evaluated.</p></div>
    </div>
+   <aside class="minecraft-hud-preview" aria-label="Illustrative Minecraft HUD preview">
+    <div class="mc-hud-caption"><span data-en="HUD REFERENCE" data-fa="نمونه HUD">HUD REFERENCE</span><span>01 / 03</span></div>
+    <div class="mc-hud-world"><div class="mc-crosshair">＋</div><div class="mc-hud-status"><span>♥ ♥ ♥ ♥ ♥</span><span>▰ ▰ ▰ ▰ ▰</span><span>● ● ● ● ●</span></div><div class="mc-xp-track"><i></i></div><div class="mc-hotbar"></div></div>
+    <p data-en="Illustrative layout only. ECHO reads status elements only when they are actually visible in your clip." data-fa="این فقط یک نمونه نمایشی است. ECHO فقط عناصر وضعیتی را می‌خواند که واقعاً در کلیپ دیده شوند.">Illustrative layout only. Actual readings depend on the clip.</p>
+   </aside>
   </div>
   <video id="videoPreview" class="video-preview hidden" controls playsinline></video>
   <div id="videoMeta" class="video-meta"></div>
   <div class="video-tools">
-   <button class="btn" id="prepareReview" disabled data-en="REVIEW VIDEO" data-fa="بررسی ویدئو">REVIEW VIDEO</button>
+   <button class="btn" id="prepareReview" disabled data-en="REVIEW GAMEPLAY" data-fa="تحلیل گیم‌پلی">REVIEW GAMEPLAY</button>
    <button class="btn secondary" id="clearVideo" disabled data-en="REMOVE CLIP" data-fa="حذف ویدئو">REMOVE CLIP</button>
   </div>
   <div id="videoProgress" class="video-progress hidden" role="status" aria-live="polite">
@@ -244,11 +324,11 @@ body.rtl .video-radar-scores{direction:rtl}.video-radar-heading{direction:ltr}bo
    <div class="video-progress-track"><span id="videoProgressBar"></span></div>
    <ol class="video-progress-steps">
     <li data-video-step="upload" class="active"><span>01</span><b data-en="Upload" data-fa="آپلود">Upload</b></li>
-    <li data-video-step="process"><span>02</span><b data-en="Prepare frames" data-fa="آماده‌سازی فریم‌ها">Prepare frames</b></li>
-    <li data-video-step="done"><span>03</span><b data-en="Quality report" data-fa="گزارش کیفیت">Quality report</b></li>
+    <li data-video-step="process"><span>02</span><b data-en="Read frames" data-fa="خواندن فریم‌ها">Read frames</b></li>
+    <li data-video-step="done"><span>03</span><b data-en="Gameplay report" data-fa="گزارش گیم‌پلی">Gameplay report</b></li>
    </ol>
   </div>
-  <p id="videoStatus" class="notice" role="status" aria-live="polite" data-en="Choose a Minecraft clip to start its visual and recording-quality review." data-fa="برای شروع بررسی تصویری و کیفیت ضبط، یک کلیپ Minecraft انتخاب کن.">Choose a clip to start its technical recording review.</p>
+  <p id="videoStatus" class="notice" role="status" aria-live="polite" data-en="Choose a Minecraft clip to start its gameplay review." data-fa="برای شروع تحلیل گیم‌پلی، یک کلیپ Minecraft انتخاب کن.">Choose a Minecraft clip to start its gameplay review.</p>
  </div>
 </section>
 <section class="section" id="warroom"><div class="section-head"><div><div class="eyebrow">03 / UNSTABLE WAR ROOM</div><h2 data-en="Matchup evidence." data-fa="بررسی شواهد مقایسه.">Matchup evidence.</h2></div><p data-en="The quiz can summarize decision preferences, but it does not measure player skill or calculate winner odds. Video Lab checks recording quality only." data-fa="آزمون فقط گرایش‌های تصمیم‌گیری را خلاصه می‌کند و مهارت بازیکن یا شانس برد را محاسبه نمی‌کند. آزمایشگاه ویدئو فقط کیفیت ضبط را بررسی می‌کند.">The quiz can summarize decision preferences, but it does not measure player skill or calculate winner odds. Video Lab checks recording quality only.</p></div><div class="war-card"><div class="war-topline"><strong data-en="64-PLAYER UNSTABLE MODEL" data-fa="مدل ۶۴ جایگاهی آنستبل">64-PLAYER UNSTABLE MODEL</strong><span class="war-pill">3 GROUPS × 20 + 4 SOLO</span></div><p class="notice" data-en="The current structure is provisional: End, Overworld and Nether each have 20 players. Wemmbu, FlameFrags and MineTech are listed as three independent players. Group names and the remaining rosters have not been supplied, so the model will not invent their skill levels." data-fa="ساختار فعلی موقت است: گروه End و Overworld و Nether هرکدام ۲۰ نفر دارند. ومبو، فلیم‌فرگز و MineTech سه بازیکن مستقل‌اند. چون اسم گروه‌ها و مشخصات بقیه بازیکنان را نداده‌ای، سیستم برای آن‌ها مهارت خیالی نمی‌سازد.">The current structure is provisional: End, Overworld and Nether each have 20 players. Wemmbu, FlameFrags and MineTech are listed as three independent players. Group names and the remaining rosters have not been supplied, so the model will not invent their skill levels.</p><div class="war-grid"><div class="war-field"><label for="warSide" data-en="SIDE YOU WANT TO EVALUATE" data-fa="طرفی که می‌خواهی بررسی شود">SIDE YOU WANT TO EVALUATE</label><select id="warSide"><option value="End|20">End — 20 players</option><option value="Overworld|20">Overworld — 20 players</option><option value="Nether|20">Nether — 20 players</option><option value="Wemmbu|1">Wemmbu — solo</option><option value="FlameFrags|1">FlameFrags — solo</option><option value="MineTech|1">MineTech — solo</option><option value="Spoke|1">Spoke — solo</option></select></div><div class="war-field"><label for="warOpponent" data-en="OPPONENT" data-fa="حریف">OPPONENT</label><select id="warOpponent"><option value="Overworld|20">Overworld — 20 players</option><option value="Nether|20">Nether — 20 players</option><option value="End|20">End — 20 players</option><option value="Wemmbu|1">Wemmbu — solo</option><option value="FlameFrags|1">FlameFrags — solo</option><option value="MineTech|1">MineTech — solo</option><option value="Spoke|1">Spoke — solo</option></select></div></div><div class="war-actions"><button class="btn" id="predictFromQuiz" data-en="FORECAST FROM MY ANSWERS" data-fa="پیش‌بینی بر اساس پاسخ‌ها">FORECAST FROM MY ANSWERS</button><button class="btn secondary" id="predictWithVideo" data-en="OPEN VIDEO QUALITY LAB" data-fa="رفتن به آزمایشگاه کیفیت ویدئو">OPEN VIDEO QUALITY LAB</button></div><div id="warStatus" class="notice" role="status" aria-live="polite" style="margin-top:12px" data-en="Answer all 45 questions first. Add a gameplay clip in Video Lab if you want the model to use visible gameplay evidence." data-fa="اول به هر ۵۰ سؤال پاسخ بده. اگر می‌خواهی شواهد داخل بازی هم بررسی شود، در بخش تحلیل ویدئو کلیپ اضافه کن.">Answer all 45 questions first. Add a gameplay clip in Video Lab if you want the model to use visible gameplay evidence.</div><div id="warResult" class="war-result hidden" aria-live="polite"></div><div class="war-warning" data-en="Important: quiz answers describe only your own play style, not all 20 members of a group. A single POV clip cannot reveal the full opponent roster or every fight event. The profile will stay descriptive and will not produce a win percentage." data-fa="نکته مهم: پاسخ‌های آزمون فقط سبک بازی خودت را نشان می‌دهد، نه مهارت هر ۲۰ عضو گروه. یک ویدئوی تک‌نفره هم کل گروه حریف یا تمام اتفاقات مبارزه را نشان نمی‌دهد. پیش‌بینی محافظه‌کارانه است و ممکن است بگوید شواهد کافی نیست.">Important: quiz answers describe only your own play style, not all 20 members of a group. A single POV clip cannot reveal the full opponent roster or every fight event. The forecast will stay cautious and may say there is not enough evidence.</div></div></section>
@@ -592,7 +672,7 @@ function setVideoProgress(stage,percent=0){
  const messages={
   upload:fa?'در حال آپلود ویدئو…':'Uploading video…',
   process:fa?'آپلود کامل شد؛ سرور در حال آماده‌سازی فریم‌ها و بررسی کیفیت تصویر است…':'Upload complete; the server is preparing sampled frames and reviewing image quality…',
-  done:fa?'گزارش کیفیت آماده شد.':'Recording-quality report is ready.',
+  done:fa?'گزارش گیم‌پلی آماده شد.':'Minecraft gameplay report is ready.',
   error:fa?'بررسی کامل نشد.':'The review could not be completed.'
  };
  label.textContent=messages[stage]||messages.upload;
@@ -608,42 +688,32 @@ function setVideoProgress(stage,percent=0){
 }
 function buildVideoQualityRadar(values,fa){
  const metrics=[
-  {key:'sharpness',en:'Sharpness',fa:'وضوح تصویر'},
-  {key:'compression',en:'Compression',fa:'کیفیت فشرده‌سازی'},
-  {key:'blur',en:'Motion blur',fa:'تاری حرکت'},
-  {key:'lighting',en:'Lighting',fa:'نورپردازی'},
-  {key:'cameraStability',en:'Stability',fa:'ثبات تصویر'},
-  {key:'hudReadability',en:'HUD readability',fa:'خوانایی HUD'}
+  {key:'hudReadability',en:'HUD readability',fa:'خوانایی HUD'},
+  {key:'statusVisibility',en:'Status indicators',fa:'نوار وضعیت'},
+  {key:'interfaceReadability',en:'Inventory & menus',fa:'اینونتوری و منو'},
+  {key:'movementContinuity',en:'Traversal continuity',fa:'پیوستگی حرکت'},
+  {key:'worldNavigation',en:'World navigation',fa:'مسیر‌یابی محیط'},
+  {key:'elytraTravel',en:'Elytra travel',fa:'پیمایش الایترا'}
  ];
- const section=document.createElement('section');section.className='video-radar-card';
+ const section=document.createElement('section');section.className='video-radar-card minecraft-gameplay-radar';
  const heading=document.createElement('div');heading.className='video-radar-heading';
- const title=document.createElement('strong');title.textContent=fa?'نمودار کیفیت ضبط':'RECORDING QUALITY RADAR';
- const legend=document.createElement('span');legend.textContent=fa?'۱ ضعیف · ۵ عالی':'1 LOW · 5 EXCELLENT';
- heading.append(title,legend);
+ const title=document.createElement('strong');title.textContent=fa?'نمودار شاخص‌های گیم‌پلی Minecraft':'MINECRAFT GAMEPLAY RADAR';
+ const legend=document.createElement('span');legend.textContent=fa?'۱ کم · ۵ واضح':'1 LOW · 5 CLEAR';heading.append(title,legend);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','0 0 360 310');svg.setAttribute('role','img');svg.setAttribute('aria-label',fa?'نمودار شش‌محوره کیفیت فایل':'Six-axis recording quality chart');
+ svg.setAttribute('viewBox','0 0 360 310');svg.setAttribute('role','img');svg.setAttribute('aria-label',fa?'نمودار شش‌محوره عناصر قابل مشاهده گیم‌پلی Minecraft':'Six-axis Minecraft gameplay visibility chart');
  const cx=180,cy=145,radius=92,steps=5;
- const point=(index,value)=>{const angle=(-Math.PI/2)+(index*2*Math.PI/metrics.length);const r=radius*(value/steps);return [cx+Math.cos(angle)*r,cy+Math.sin(angle)*r]};
- for(let level=1;level<=steps;level++){
-  const points=metrics.map((_,i)=>{const p=point(i,level);return p.join(',')}).join(' ');
-  const poly=document.createElementNS(svg.namespaceURI,'polygon');
-  poly.setAttribute('points',points);poly.setAttribute('class','video-radar-grid');svg.append(poly);
- }
- metrics.forEach((metric,index)=>{
-  const outer=point(index,5),line=document.createElementNS(svg.namespaceURI,'line');
-  line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',outer[0]);line.setAttribute('y2',outer[1]);line.setAttribute('class','video-radar-axis');svg.append(line);
- });
- const dataPoints=metrics.map((metric,index)=>point(index,Math.max(1,Math.min(5,Number(values[metric.key])||3))));
- const polygon=document.createElementNS(svg.namespaceURI,'polygon');
- polygon.setAttribute('points',dataPoints.map(p=>p.join(',')).join(' '));polygon.setAttribute('class','video-radar-value');svg.append(polygon);
- dataPoints.forEach(([x,y])=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','4');dot.setAttribute('class','video-radar-dot');svg.append(dot)});
- metrics.forEach((metric,index)=>{
-  const angle=(-Math.PI/2)+(index*2*Math.PI/metrics.length),x=cx+Math.cos(angle)*(radius+27),y=cy+Math.sin(angle)*(radius+27);
-  const text=document.createElementNS(svg.namespaceURI,'text');text.setAttribute('x',x);text.setAttribute('y',y);text.setAttribute('text-anchor',Math.abs(x-cx)<15?'middle':x<cx?'end':'start');text.setAttribute('class','video-radar-label');text.textContent=fa?metric.fa:metric.en;svg.append(text);
- });
+ const point=(index,value)=>{const angle=(-Math.PI/2)+(index*2*Math.PI/metrics.length),r=radius*(value/steps);return [cx+Math.cos(angle)*r,cy+Math.sin(angle)*r]};
+ for(let level=1;level<=steps;level++){const points=metrics.map((_,i)=>point(i,level).join(',')).join(' ');const poly=document.createElementNS(svg.namespaceURI,'polygon');poly.setAttribute('points',points);poly.setAttribute('class','video-radar-grid');svg.append(poly)}
+ metrics.forEach((metric,index)=>{const outer=point(index,5),line=document.createElementNS(svg.namespaceURI,'line');line.setAttribute('x1',cx);line.setAttribute('y1',cy);line.setAttribute('x2',outer[0]);line.setAttribute('y2',outer[1]);line.setAttribute('class','video-radar-axis');svg.append(line)});
+ const valueFor=metric=>Math.max(1,Math.min(5,Number(values[metric.key])||3));
+ const points=metrics.map((metric,index)=>point(index,valueFor(metric)));
+ const polygon=document.createElementNS(svg.namespaceURI,'polygon');polygon.setAttribute('points',points.map(p=>p.join(',')).join(' '));polygon.setAttribute('class','video-radar-value');svg.append(polygon);
+ points.forEach(([x,y])=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','4');dot.setAttribute('class','video-radar-dot');svg.append(dot)});
+ metrics.forEach((metric,index)=>{const angle=(-Math.PI/2)+(index*2*Math.PI/metrics.length),x=cx+Math.cos(angle)*(radius+27),y=cy+Math.sin(angle)*(radius+27),label=document.createElementNS(svg.namespaceURI,'text');label.setAttribute('x',x);label.setAttribute('y',y);label.setAttribute('text-anchor',Math.abs(x-cx)<15?'middle':x<cx?'end':'start');label.setAttribute('class','video-radar-label');label.textContent=fa?metric.fa:metric.en;svg.append(label)});
  const scores=document.createElement('div');scores.className='video-radar-scores';
- metrics.forEach(metric=>{const item=document.createElement('div');item.className='video-radar-score';const label=document.createElement('span');label.textContent=fa?metric.fa:metric.en;const number=document.createElement('b');number.textContent=Math.max(1,Math.min(5,Number(values[metric.key])||3))+'/5';item.append(label,number);scores.append(item)});
- section.append(heading,svg,scores);return section;
+ metrics.forEach(metric=>{const item=document.createElement('div');item.className='video-radar-score';const label=document.createElement('span');label.textContent=fa?metric.fa:metric.en;const number=document.createElement('b');number.textContent=valueFor(metric)+'/5';item.append(label,number);scores.append(item)});
+ const note=document.createElement('p');note.className='minecraft-radar-note';note.textContent=fa?'امتیازها فقط خوانایی و شواهد تصویری عناصر Minecraft را نشان می‌دهند، نه مهارت بازیکن. اگر پرواز الایترا در کلیپ نباشد، مقدار آن خنثی ۳ است.':'These values describe visible Minecraft interface and scene evidence, not player skill. Elytra receives a neutral 3 when no flight scene is present.';
+ section.append(heading,svg,scores,note);return section;
 }
 function buildVideoEvidenceReport(report,fa){
  const section=document.createElement('section');section.className='video-evidence-card';
@@ -667,27 +737,27 @@ function buildVideoEvidenceReport(report,fa){
 }
 function renderVideoReview(data){
  videoAnalysisResult.replaceChildren();
- const fa=language==='fa',info=data.videoInfo||{};
- const head=document.createElement('div');head.className='video-report-head';
- const title=document.createElement('strong');title.textContent=fa?'گزارش بررسی ویدئوی Minecraft':'MINECRAFT VIDEO REVIEW';
- const status=document.createElement('span');status.textContent=fa?'گزارش تصویری غیررزمی':'NON-COMBAT VISUAL REVIEW';
- head.append(title,status);
+ const fa=language==='fa',info=data.videoInfo||{},mi=data.minecraftMeta||{};
+ const head=document.createElement('div');head.className='video-report-head minecraft-report-head';
+ const title=document.createElement('strong');title.textContent=fa?'گزارش گیم‌پلی Minecraft':'MINECRAFT GAMEPLAY REPORT';
+ const status=document.createElement('span');status.textContent=fa?'گزارش بصری Minecraft':'VISUAL GAMEPLAY REVIEW';head.append(title,status);
  const meta=document.createElement('div');meta.className='video-report-meta';
- const duration=Number(data.durationSeconds);
- const durationText=Number.isFinite(duration)?Math.floor(duration/60)+':'+String(Math.floor(duration%60)).padStart(2,'0'):'—';
+ const duration=Number(data.durationSeconds),durationText=Number.isFinite(duration)?Math.floor(duration/60)+':'+String(Math.floor(duration%60)).padStart(2,'0'):'—';
  const resolution=info.resolution||(info.width&&info.height?info.width+'x'+info.height:'—');
+ const focusLabels={auto:fa?'تشخیص خودکار':'AUTO DETECT',survival:fa?'بقا و اکتشاف':'SURVIVAL & EXPLORATION',building:fa?'ساخت‌وساز':'BUILDING',elytra:fa?'پیمایش الایترا':'ELYTRA TRAVEL',interface:fa?'HUD و رابط':'HUD & INTERFACE'};
  const chips=[
-  (fa?'وضوح: ':'RESOLUTION: ')+resolution,
+  (fa?'نوع بررسی: ':'FOCUS: ')+(focusLabels[data.focus]||focusLabels.auto),
+  (fa?'نسخه: ':'VERSION: ')+(mi.detectedVersion||(fa?'تأیید نشد':'NOT VERIFIED')),
   (fa?'مدت: ':'DURATION: ')+durationText,
-  (fa?'کدک: ':'CODEC: ')+(info.codec||'—'),
-  (fa?'FPS اعلام‌شده: ':'SOURCE FPS: ')+(Number.isFinite(info.reportedFps)?info.reportedFps:'—'),
-  (fa?'فریم نمونه: ':'SAMPLED FRAMES: ')+(data.framesAnalysed||0)
+  (fa?'فریم نمونه: ':'SAMPLED FRAMES: ')+(data.framesAnalysed||0),
+  (fa?'رزولوشن فایل: ':'FILE RESOLUTION: ')+resolution,
+  (fa?'کدک: ':'CODEC: ')+(info.codec||'—')
  ];
  for(const value of chips){const chip=document.createElement('span');chip.className='video-report-chip';chip.textContent=value;meta.append(chip)}
- const body=document.createElement('pre');body.className='video-report-body';body.dir='auto';body.textContent=data.analysis||(fa?'گزارشی از مدل دریافت نشد.':'No review was returned.');
- const radar=data.qualityRadar&&typeof data.qualityRadar==='object'?buildVideoQualityRadar(data.qualityRadar,fa):null;
+ const body=document.createElement('pre');body.className='video-report-body';body.dir='auto';body.textContent=data.analysis||(fa?'گزارش گیم‌پلی دریافت نشد.':'No gameplay report was returned.');
+ const radar=data.gameplayRadar&&typeof data.gameplayRadar==='object'?buildVideoQualityRadar(data.gameplayRadar,fa):null;
  const evidence=data.evidenceReport&&typeof data.evidenceReport==='object'?buildVideoEvidenceReport(data.evidenceReport,fa):null;
- const note=document.createElement('p');note.className='video-report-note';note.textContent=fa?'امتیازها و نتیجه‌ها فقط کیفیت فایل، محیط و عناصر غیررزمی قابل مشاهده را توصیف می‌کنند؛ از فریم‌های نمونه نمی‌توان اتفاقات بین آن‌ها را نتیجه گرفت.':'Ratings cover the file, visible environment and non-combat content only. Sampled stills cannot establish what happened between frames.';
+ const note=document.createElement('p');note.className='video-report-note';note.textContent=fa?'وضوح، FPS و کدک فقط مشخصات فایل هستند. نمودار، خوانایی HUD، وضعیت، رابط، پیمایش و شواهد محیط را توصیف می‌کند؛ این گزارش امتیاز مهارت رزمی یا عملکرد بازیکن نیست.':'Resolution, source FPS and codec are file metadata only. The radar describes HUD, status, interface, traversal and world evidence — not combat skill or player performance.';
  videoAnalysisResult.append(head,meta);if(radar)videoAnalysisResult.append(radar);if(evidence)videoAnalysisResult.append(evidence);videoAnalysisResult.append(body,note);
 }
 function uploadVideoForReview(formData){
@@ -718,17 +788,17 @@ async function analyzeUploadedVideo(){
  $('prepareReview').disabled=true;
  $('clearVideo').disabled=true;
  $('gameplayVideo').disabled=true;
- $('videoStatus').textContent=fa?'در حال ارسال و بررسی کیفیت ضبط…':'Uploading and reviewing recording quality…';
+ $('videoStatus').textContent=fa?'در حال ارسال و تحلیل گیم‌پلی Minecraft…':'Uploading and reviewing Minecraft gameplay…';
  videoAnalysisResult.classList.add('hidden');
  videoAnalysisResult.textContent='';
  setVideoProgress('upload',0);
- const fd=new FormData();fd.append('video',videoFile,videoFile.name);fd.append('language',language);
+ const fd=new FormData();fd.append('video',videoFile,videoFile.name);fd.append('language',language);fd.append('focus',$('videoFocus').value||'auto');
  try{
   const data=await uploadVideoForReview(fd);
   renderVideoReview(data);
   videoAnalysisResult.classList.remove('hidden');
   setVideoProgress('done',100);
-  $('videoStatus').textContent=(fa?'بررسی کامل شد · ':'Review complete · ')+(data.framesAnalysed||0)+(fa?' فریم نمونه بررسی شد. ':' sampled frames reviewed. ')+(data.videoInfo?.resolution||'')+(fa?' · گزارش غیررزمی آماده است.':' · non-combat report is ready.');
+  $('videoStatus').textContent=(fa?'بررسی کامل شد · ':'Review complete · ')+(data.framesAnalysed||0)+(fa?' فریم نمونه بررسی شد. ':' sampled frames reviewed. ')+(data.videoInfo?.resolution||'')+(fa?' · گزارش Minecraft آماده است.':' · Minecraft report is ready.');
  }catch(err){
   setVideoProgress('error');
   $('videoStatus').textContent=(fa?'بررسی ویدئو انجام نشد: ':'Video review failed: ')+err.message;
