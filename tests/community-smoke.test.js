@@ -31,10 +31,10 @@ assert.ok(frontendSource.includes('id="echoCustomColor"') && frontendSource.incl
 assert.ok(frontendSource.includes('unstableEchoDisplaySettingsV1') && frontendSource.includes("addEventListener('input'") && frontendSource.includes("setProperty('--echo-accent'"), 'custom display settings must persist and apply to the page');
 assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
 assert.ok(serverSource.includes("app.get('/api/ai/status'") && serverSource.includes("callGemini('Reply with exactly ECHO_OK.'"), 'AI diagnostics must probe an actual Gemini response, not only a configured key');
-assert.ok(serverSource.includes('async function analyzeRecordingQualityFrames') && serverSource.includes('reviewType: \'recording_quality\''), 'automatic video review must focus on recording quality');
-assert.ok(serverSource.includes('probeVideoMetadata') && serverSource.includes('Source resolution: ') && serverSource.includes('a 0–100 recording-quality score'), 'video review must use extracted media metadata and request evidence-based technical ratings');
-assert.ok(serverSource.includes('ECHO_VIDEO_RADAR:') && serverSource.includes('const qualityRadar = radarMatch ?'), 'video quality ratings must be returned as structured radar metrics');
-assert.ok(frontendSource.includes('function buildVideoQualityRadar') && frontendSource.includes('video-radar-value'), 'Video Lab must visualize the six recording-quality metrics in a radar chart');
+assert.ok(serverSource.includes('async function analyzeMinecraftGameplayFrames') && serverSource.includes("reviewType: 'minecraft_gameplay'"), 'automatic video review must focus on Minecraft gameplay evidence');
+assert.ok(serverSource.includes('probeVideoMetadata') && serverSource.includes('Source resolution (technical metadata only): ') && serverSource.includes('Requested review focus'), 'video review must separate file metadata from the selected Minecraft gameplay focus');
+assert.ok(serverSource.includes('ECHO_MINECRAFT_RADAR:') && serverSource.includes('const gameplayRadar = radarMatch ?'), 'Minecraft gameplay indicators must be returned as structured radar metrics');
+assert.ok(frontendSource.includes('function buildVideoQualityRadar') && frontendSource.includes('minecraft-gameplay-radar') && frontendSource.includes('HUD readability'), 'Video Lab must visualize Minecraft-specific gameplay evidence in its radar chart');
 assert.ok(serverSource.includes('ECHO_VIDEO_EVIDENCE:') && serverSource.includes('const evidenceReport = null')===false && serverSource.includes('evidenceReport = {'), 'video review must return validated confidence and frame evidence');
 assert.ok(frontendSource.includes('function buildVideoEvidenceReport') && frontendSource.includes('video-evidence-item'), 'Video Lab must display confidence, frame references and limitations');
 assert.ok(serverSource.includes('adminLoginConfigured: Boolean(ADMIN_PASSWORD)') && serverSource.includes('ADMIN_LOGIN_NOT_CONFIGURED'), 'health diagnostics must expose whether admin login is configured without exposing its secret');
@@ -372,3 +372,10 @@ assert.ok(
   console.error(error);
   process.exitCode = 1;
 });
+
+assert.ok(frontendSource.includes('id="videoFocus"') && frontendSource.includes('Elytra travel & flight'), 'Video Lab must offer Minecraft-specific gameplay review modes');
+assert.ok(frontendSource.includes('MINECRAFT GAMEPLAY RADAR') && frontendSource.includes('statusVisibility') && frontendSource.includes('worldNavigation'), 'Video Lab radar must describe Minecraft gameplay evidence rather than generic image quality');
+assert.ok(frontendSource.includes('.minecraft-video-card') && frontendSource.includes('.mc-hotbar'), 'Video Lab must use Minecraft-inspired block and HUD styling');
+assert.ok(serverSource.includes('ECHO_MINECRAFT_RADAR:') && serverSource.includes('ECHO_MINECRAFT_META:'), 'backend must return structured Minecraft gameplay indicators and version evidence');
+assert.ok(serverSource.includes('analyzeMinecraftGameplayFrames') && serverSource.includes('Requested review focus'), 'backend must analyze the selected Minecraft gameplay focus');
+assert.ok(!serverSource.includes('ECHO_VIDEO_RADAR: sharpness=') && !serverSource.includes('recording-quality report is ready'), 'legacy recording-quality radar must no longer drive the gameplay report');
