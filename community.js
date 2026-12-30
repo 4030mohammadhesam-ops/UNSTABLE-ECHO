@@ -14,23 +14,48 @@ function formatTime(seconds){
  return hours?hours+'h '+minutes+'m':minutes+'m';
 }
 function setStatus(id,message){const el=$(id);if(el)el.textContent=message}
+let leaderboardPlayers=[];
+function leaderboardLanguage(){return document.body.getAttribute('lang')||'en'}
+function updateLeaderboardControls(language=leaderboardLanguage()){
+ const search=$('echoLeaderboardSearch');
+ if(search)search.placeholder=language==='fa'?'جست‌وجوی بازیکن...':'Search players...';
+ const rank=$('echoLeaderboardRankFilter'),sort=$('echoLeaderboardSort');
+ if(rank)rank.setAttribute('aria-label',language==='fa'?'فیلتر بر اساس رنک':'Filter by rank');
+ if(sort)sort.setAttribute('aria-label',language==='fa'?'مرتب‌سازی جدول':'Sort leaderboard');
+}
 function renderLeaderboard(players){
+ if(Array.isArray(players))leaderboardPlayers=players;
  const list=$('echoLeaderboard');if(!list)return;list.replaceChildren();
- if(!players.length){const li=document.createElement('li');li.className='echo-loading';li.textContent='No ranked players yet. Complete an Echo Run to appear here.';list.append(li);return}
- for(const player of players){
-  const li=document.createElement('li');li.className='echo-leaderboard-item';
-  const position=document.createElement('span');position.className='echo-position'+(player.position===1?' top-one':player.position===2?' top-two':player.position===3?' top-three':'');position.textContent=String(player.position).padStart(2,'0');
-  const identity=document.createElement('div');const name=document.createElement('div');name.className='echo-player-name';name.textContent=player.name;const meta=document.createElement('div');meta.className='echo-player-meta';
+ const query=String($('echoLeaderboardSearch')?.value||'').trim().toLocaleLowerCase();
+ const rankFilter=$('echoLeaderboardRankFilter')?.value||'all';
+ const sortMode=$('echoLeaderboardSort')?.value||'score';
+ const filtered=leaderboardPlayers.filter(player=>
+  String(player.name||'').toLocaleLowerCase().includes(query)&&
+  (rankFilter==='all'||(player.rank?.id||'unranked')===rankFilter)
+ );
+ filtered.sort((a,b)=>sortMode==='playtime'
+  ?Number(b.playtimeSeconds||0)-Number(a.playtimeSeconds||0)||Number(b.score||0)-Number(a.score||0)
+  :Number(b.score||0)-Number(a.score||0)||Number(b.playtimeSeconds||0)-Number(a.playtimeSeconds||0));
+ const fa=leaderboardLanguage()==='fa';
+ if(!leaderboardPlayers.length){const li=document.createElement('li');li.className='echo-loading';li.textContent=fa?'هنوز بازیکنی در جدول نیست. برای ثبت رکورد، Echo Run را بازی کن.':'No ranked players yet. Complete an Echo Run to appear here.';list.append(li);setStatus('echoLeaderboardStatus',fa?'هنوز رکوردی ثبت نشده است.':'No player records yet.');return}
+ if(!filtered.length){const li=document.createElement('li');li.className='echo-loading';li.textContent=fa?'بازیکنی با این فیلتر پیدا نشد.':'No players match these filters.';list.append(li);setStatus('echoLeaderboardStatus',fa?'نتیجه‌ای پیدا نشد.':'No matching players.');return}
+ for(let index=0;index<filtered.length;index++){
+  const player=filtered[index],li=document.createElement('li');li.className='echo-leaderboard-item';
+  const position=document.createElement('span');position.className='echo-position'+(index===0?' top-one':index===1?' top-two':index===2?' top-three':'');position.textContent=String(index+1).padStart(2,'0');
+  const identity=document.createElement('div'),name=document.createElement('div');name.className='echo-player-name';name.textContent=player.name;const meta=document.createElement('div');meta.className='echo-player-meta';
   const rank=document.createElement('span');rank.className='echo-rank-chip';rank.textContent=player.rank?.name||'Unranked';
   const time=document.createElement('span');time.textContent='◷ '+formatTime(player.playtimeSeconds);
-  meta.append(rank,time);identity.append(name,meta);
+  meta.append(rank);
+  if(player.rank?.manual){const manual=document.createElement('span');manual.className='echo-rank-manual';manual.textContent=fa?'رنک دستی':'ADMIN';manual.title=fa?'این رنک توسط مدیر تعیین شده است.':'Rank assigned by an administrator.';meta.append(manual)}
+  meta.append(time);identity.append(name,meta);
   const score=document.createElement('strong');score.className='echo-score';score.textContent=number(player.score);
   li.append(position,identity,score);list.append(li);
  }
+ setStatus('echoLeaderboardStatus',fa?'نمایش '+filtered.length+' از '+leaderboardPlayers.length+' بازیکن':'Showing '+filtered.length+' of '+leaderboardPlayers.length+' players');
 }
 async function loadLeaderboard(){
  setStatus('echoLeaderboardStatus','Updating global records…');
- try{const data=await request('/api/community/leaderboard');renderLeaderboard(data.players||[]);setStatus('echoLeaderboardStatus',(data.players?.length||0)+' players · updated '+new Date(data.updatedAt||Date.now()).toLocaleTimeString());}
+ try{const data=await request('/api/community/leaderboard');renderLeaderboard(data.players||[]);}
  catch(error){setStatus('echoLeaderboardStatus','Leaderboard unavailable: '+error.message)}
 }
 function renderRankLadder(score,currentId){
@@ -40,12 +65,13 @@ function renderRankLadder(score,currentId){
 }
 function renderProfile(){
  if(!profile)return;
- const rank=profile.rank||{name:'Unranked',min:0,nextMin:17000,premium:false},score=Number(profile.score)||0;
+ const rank=profile.rank||{name:'Unranked',min:0,nextMin:17000,premium:false},score=Number(profile.score)||0,fa=leaderboardLanguage()==='fa';
  const emblem=$('echoMyRank');emblem.classList.toggle('premium',Boolean(rank.premium));emblem.replaceChildren();
  const icon=document.createElement('span');icon.className='echo-rank-emblem';icon.textContent=rank.name==='Premium'?'✦':rank.name.slice(0,1).toUpperCase();
- const details=document.createElement('div');const title=document.createElement('strong');title.textContent=rank.name;const sub=document.createElement('small');sub.textContent=number(score)+' points · '+formatTime(profile.playtimeSeconds)+' playtime';details.append(title,sub);emblem.append(icon,details);
+ const details=document.createElement('div');const title=document.createElement('strong');title.textContent=rank.name;const sub=document.createElement('small');sub.textContent=number(score)+' points · '+formatTime(profile.playtimeSeconds)+' playtime'+(rank.manual?(fa?' · رنک دستی مدیر':' · ADMIN-ASSIGNED RANK'):'');details.append(title,sub);emblem.append(icon,details);
  const progress=$('echoRankProgress'),label=$('echoRankProgressLabel');
- if(rank.nextMin){const pct=Math.min(100,Math.max(0,(score-rank.min)/(rank.nextMin-rank.min)*100));progress.style.width=pct.toFixed(1)+'%';label.textContent=number(score)+' / '+number(rank.nextMin)+' points to '+nextRankName(rank.name);}
+ if(rank.manual){progress.style.width='100%';label.textContent=fa?'این رنک را مدیر تعیین کرده و به امتیاز فعلی وابسته نیست.':'This rank was assigned by an administrator and is independent of your current score.';}
+ else if(rank.nextMin){const pct=Math.min(100,Math.max(0,(score-rank.min)/(rank.nextMin-rank.min)*100));progress.style.width=pct.toFixed(1)+'%';label.textContent=number(score)+' / '+number(rank.nextMin)+' points to '+nextRankName(rank.name);}
  else{progress.style.width='100%';label.textContent='Highest earned tier reached. Premium profile styling is unlocked.'}
  renderRankLadder(score,rank.id);
  const custom=$('echoCustomColor'),hint=$('echoPremiumHint'),access=$('echoThemeAccess');
@@ -109,10 +135,14 @@ async function start(){
  if(!visitorId||!localStorage.getItem('unstableEchoVisitorName')||(gate&&!gate.hidden))return;
  initialized=true;
  await loadProfile();
- startPresence();loadLeaderboard();loadComments();initTheme();
+ updateLeaderboardControls();startPresence();loadLeaderboard();loadComments();initTheme();
  setInterval(loadLeaderboard,60000);
 }
 $('echoLeaderboardRefresh')?.addEventListener('click',loadLeaderboard);
+$('echoLeaderboardSearch')?.addEventListener('input',()=>renderLeaderboard());
+$('echoLeaderboardRankFilter')?.addEventListener('change',()=>renderLeaderboard());
+$('echoLeaderboardSort')?.addEventListener('change',()=>renderLeaderboard());
+window.addEventListener('echo:language',event=>{updateLeaderboardControls(event.detail?.language||leaderboardLanguage());renderLeaderboard()});
 $('echoCommentForm')?.addEventListener('submit',async event=>{
  event.preventDefault();
  const textValue=$('echoCommentText').value.trim(),button=$('echoCommentSubmit');

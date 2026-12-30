@@ -80,3 +80,16 @@
 .echo-lore-card,.echo-blueprint-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .echo-lore-card:hover,.echo-blueprint-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--echo-accent) 50%,var(--line));box-shadow:0 15px 35px #0003}
 @media(prefers-reduced-motion:reduce){.nav-icon,.echo-lore-card,.echo-blueprint-card{transition:none}.nav-item:hover .nav-icon,.echo-lore-card:hover,.echo-blueprint-card:hover{transform:none}}
+
+/* COMMUNITY LEADERBOARD FILTERS */
+.echo-leaderboard-tools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(125px,.8fr) minmax(145px,.9fr);gap:8px;margin:14px 0 11px}
+.echo-leaderboard-tools input,.echo-leaderboard-tools select{width:100%;min-width:0;min-height:43px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#090f1a;color:var(--text);font:12px 'Inter','Vazirmatn',sans-serif;outline:none}
+.echo-leaderboard-tools input:focus,.echo-leaderboard-tools select:focus{border-color:var(--echo-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--echo-accent),transparent 82%)}
+.echo-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.echo-leaderboard-list{max-height:620px;overflow:auto;overscroll-behavior:contain}
+.echo-rank-manual{padding:3px 6px;border-radius:20px;background:#a98bff22;color:#c5b2ff;font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.echo-leaderboard-item{transition:border-color .18s,transform .18s}
+.echo-leaderboard-item:hover{border-color:color-mix(in srgb,var(--echo-accent),transparent 45%);transform:translateY(-1px)}
+.echo-loading{text-align:center}
+@media(max-width:650px){.echo-leaderboard-tools{grid-template-columns:1fr}.echo-leaderboard-list{max-height:520px}.echo-leaderboard-item{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px}.echo-position{width:30px;height:30px}.echo-score{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.echo-leaderboard-item{transition:none}.echo-leaderboard-item:hover{transform:none}}
