@@ -64,6 +64,9 @@ if (Boolean(SUPABASE_URL) !== Boolean(SUPABASE_SERVICE_ROLE_KEY)) throw new Erro
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const WALLET_STORAGE_READY = SUPABASE_CONFIGURED || (DATA_FILE.startsWith('/var/data/') && process.env.ECHO_PERSISTENT_STORAGE_CONFIRMED === 'true') || process.env.ECHO_TEST_ALLOW_EPHEMERAL_WALLET === 'true';
 let saveQueue = Promise.resolve();
+let aiStatusCache = null;
+let aiStatusProbePromise = null;
+let aiStatusLastProbeAt = 0;
 const adminSessions = new Map();
 const adminLoginAttempts = new Map();
 let siteData = { visitors: {}, audit: [], comments: [], reports: [] };
@@ -538,8 +541,18 @@ app.post('/api/admin/visitor/:id/action', adminAuth, async (req, res) => {
   res.json({ ok: true, visitor: safeVisitor(visitor) });
 });
 
+app.get('/api/ai/status', async (req, res) => {
+  try {
+    const result = await getGeminiRuntimeStatus(req.query?.refresh === '1');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(result);
+  } catch (error) {
+    res.status(503).json({ status: 'connection_error', available: false, configured: Boolean(GEMINI_API_KEY), provider: 'Google Gemini', model: GEMINI_MODEL, checkedAt: new Date().toISOString() });
+  }
+});
+
 app.get('/api/health', async (_req, res) => {
-  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: SUPABASE_CONFIGURED ? 'supabase-postgres' : (DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem'), walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
+  res.json({ ok: true, provider: 'Google Gemini', chatReady: Boolean(GEMINI_API_KEY), chatConfigured: Boolean(GEMINI_API_KEY), chatEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'built-in guide only', videoAIReady: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoAIConfigured: Boolean(GEMINI_API_KEY && ffmpegPath && fs.existsSync(ffmpegPath)), videoEngine: GEMINI_API_KEY ? GEMINI_MODEL : 'not configured', communityReady: true, commentsRequireApproval: true, storageMode: SUPABASE_CONFIGURED ? 'supabase-postgres' : (DATA_FILE.startsWith('/var/data/') ? 'persistent-disk-path-configured' : 'ephemeral-filesystem'), walletReady: WALLET_STORAGE_READY, rankThresholds: RANKS.map(({ id, name, min }) => ({ id, name, min })), ffmpegReady: Boolean(ffmpegPath && fs.existsSync(ffmpegPath)), maxUploadMB: 150, supportedVideoExtensions: ['mp4','m4v','mov','webm','mkv','avi','wmv','flv','mpeg','mpg','m2v','3gp','3g2','ts','mts','m2ts','vob','ogv'], maxFrames: MAX_FRAMES });
 });
 
 function probeVideoDuration(input) {
@@ -577,7 +590,7 @@ function readTimedFrames(outDir, rate) {
   }));
 }
 
-async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '') {
+async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions = '', maxOutputTokens = 2200) {
   if (!GEMINI_API_KEY) throw new Error('Gemini is not configured. Add GEMINI_API_KEY to Render environment variables.');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -595,7 +608,7 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
     });
     const body = {
       contents: [{ role: 'user', parts }],
-      generationConfig: { maxOutputTokens: 2200, temperature: 0.6 },
+      generationConfig: { maxOutputTokens: Math.max(8, Math.min(2200, Math.floor(Number(maxOutputTokens) || 2200))), temperature: Number(maxOutputTokens) <= 16 ? 0 : 0.6 },
       ...(instructions ? { systemInstruction: { parts: [{ text: instructions }] } } : {})
     };
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
@@ -605,7 +618,11 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
       body: JSON.stringify(body)
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
+    if (!response.ok) {
+      const error = new Error(payload.error?.message || `Gemini returned HTTP ${response.status}.`);
+      error.status = response.status;
+      throw error;
+    }
     const answer = (payload.candidates || []).flatMap(candidate => candidate.content?.parts || [])
       .map(part => part.text || '').join('\n').trim();
     if (!answer) throw new Error('Gemini returned an empty response.');
@@ -615,6 +632,53 @@ async function callGemini(input, timeoutMs = ANALYSIS_TIMEOUT_MS, instructions =
     throw error;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function getGeminiRuntimeStatus(refresh = false) {
+  const now = Date.now();
+  if (!GEMINI_API_KEY) {
+    return { status: 'not_configured', available: false, configured: false, provider: 'Google Gemini', model: GEMINI_MODEL, checkedAt: new Date(now).toISOString() };
+  }
+  if (!refresh && aiStatusCache && now - aiStatusCache.checkedAt < 60_000) return aiStatusCache.payload;
+  if (refresh && aiStatusCache && now - aiStatusLastProbeAt < 15_000) return aiStatusCache.payload;
+  if (aiStatusProbePromise) return aiStatusProbePromise;
+
+  aiStatusLastProbeAt = now;
+  aiStatusProbePromise = (async () => {
+    let payload;
+    try {
+      const answer = await callGemini('Reply with exactly ECHO_OK.', 12_000, 'This is a service availability check. Reply with exactly ECHO_OK and no other text.', 8);
+      const available = answer.trim().toUpperCase().includes('ECHO_OK');
+      payload = {
+        status: available ? 'online' : 'unexpected_response',
+        available,
+        configured: true,
+        provider: 'Google Gemini',
+        model: GEMINI_MODEL,
+        checkedAt: new Date().toISOString()
+      };
+    } catch (error) {
+      let status = {"401":"invalid_key","403":"access_denied","404":"model_unavailable","429":"rate_limited","500":"provider_error","502":"provider_error","503":"provider_error"}[Number(error.status)] || 'connection_error';
+      if (/timed out|timeout/i.test(error.message || '')) status = 'timeout';
+      payload = {
+        status,
+        available: false,
+        configured: true,
+        provider: 'Google Gemini',
+        model: GEMINI_MODEL,
+        checkedAt: new Date().toISOString()
+      };
+      console.error('Gemini availability check failed:', status, error.status || 'no-http-status');
+    }
+    aiStatusCache = { checkedAt: Date.now(), payload };
+    return payload;
+  })();
+
+  try {
+    return await aiStatusProbePromise;
+  } finally {
+    aiStatusProbePromise = null;
   }
 }
 
@@ -733,6 +797,23 @@ app.post('/api/predict', upload.single('video'), async (req, res) => {
   }
 });
 
+async function analyzeRecordingQualityFrames(frames, language = 'en') {
+  const timeline = frames.map((frame, i) => `Frame ${i + 1} — video time ${frame.timestamp.toFixed(2)} seconds`).join('\\n');
+  const prompt = language === 'fa'
+    ? `تو کارشناس کیفیت فنی ویدئو هستی، نه تحلیل‌گر رفتار بازیکنان. فریم‌های نمونه به ترتیب زمانی از یک ویدئوی Minecraft گرفته شده‌اند:\\n${timeline}\\n\\nفقط کیفیت خودِ ضبط و تصویر را بررسی کن و گزارش را به فارسی روان بنویس. موارد مجاز: وضوح و خوانایی تصویر، تاری حرکت، فشرده‌سازی و پیکسل‌شدن، قابل‌خواندن بودن نوشته‌ها و HUD، پوشیده‌شدن بخشی از تصویر با overlay، نسبت تصویر و ثبات ظاهری فریم‌های نمونه. اگر نسخه بازی یا برچسبی در خود تصویر واضح نوشته شده، عین همان نشانه را نقل کن؛ در غیر این صورت نسخه را تأییدنشده اعلام کن. برای هر ایراد، زمان تقریبی فریم را بنویس. از فریم‌های نمونه نمی‌توان FPS واقعی، لگ شبکه یا اتفاقات بین فریم‌ها را اثبات کرد؛ این موارد را حدس نزن. درباره مهارت بازیکن، درگیری، سلاح، حمله، آسیب، حریف یا نتیجه بازی هیچ ارزیابی نکن. در پایان یک جمع‌بندی کوتاه از کیفیت فایل و محدودیت‌های بررسی بده.`
+    : `You are a technical video-recording quality reviewer, not a player-behavior analyst. These sampled frames are taken in chronological order from a Minecraft video:\\n${timeline}\\n\\nReview only the recording and image quality. Allowed topics: image clarity and readability, motion blur, compression/pixelation, legibility of text and HUD, obstructing overlays, aspect ratio, and visual consistency across sampled frames. If the game version or a label is clearly printed in the image, quote only that visible evidence; otherwise say the version is unverified. Timestamp visible recording-quality issues approximately. Sampled stills cannot prove true FPS, network latency, or events between frames; do not guess. Do not evaluate player skill, fights, weapons, attacks, damage, opponents, or match outcomes. End with a concise file-quality summary and limitations.`;
+  const content = [{ type: 'input_text', text: prompt }];
+  for (const frame of frames) content.push({
+    type: 'input_image',
+    image_url: `data:image/jpeg;base64,${frame.base64}`,
+    detail: 'high'
+  });
+  const instructions = language === 'fa'
+    ? 'فقط کیفیت فنی فایل تصویری را بررسی کن. درباره مبارزه، سلاح، حمله، آسیب، مهارت یا نتیجه بازی توضیح نده. متن گزارش فقط فارسی باشد. اطلاعاتی را که از فریم‌ها قابل مشاهده نیست جعل نکن.'
+    : 'Review only the technical quality of the recording. Do not discuss fights, weapons, attacks, damage, player skill, or match outcomes. Write only in clear English. Never invent details that are not visible in the sampled frames.';
+  return callGemini([{ role: 'user', content }], ANALYSIS_TIMEOUT_MS, instructions);
+}
+
 app.post('/api/analyze', upload.single('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Choose a valid video file first.' });
   let workDir = null;
@@ -745,8 +826,8 @@ app.post('/api/analyze', upload.single('video'), async (req, res) => {
     const frames = readTimedFrames(workDir, media.rate);
     if (!frames.length) throw new Error('No frames could be extracted. The video codec may not be supported.');
     const language = req.body?.language === 'fa' ? 'fa' : 'en';
-    const analysis = await analyzeVideoFrames(frames, language);
-    res.json({ ok: true, analysis, framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', targetVersion: 'Minecraft Java 1.21.11' });
+    const analysis = await analyzeRecordingQualityFrames(frames, language);
+    res.json({ ok: true, analysis, reviewType: 'recording_quality', framesAnalysed: frames.length, durationSeconds: media.duration, samplingFps: media.rate, model: GEMINI_MODEL, provider: 'Google Gemini', versionEvidence: 'Only reported when a version label is clearly visible in the sampled frames.' });
   } catch (err) {
     console.error('Video analysis failed:', err);
     res.status(503).json({ error: err.message || 'Video analysis failed.' });
