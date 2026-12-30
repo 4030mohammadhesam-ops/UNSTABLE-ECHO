@@ -559,6 +559,7 @@ $('clearVideo').onclick=()=>{if(videoReviewBusy)return;if(videoUrl)URL.revokeObj
 #echoNameGate button{width:100%}
 #echoNameGate .gate-error{min-height:22px;color:#ff7188;font-size:12px;margin-top:8px}
 body.echo-gated{overflow:hidden}
+.echo-sidebar-score{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:12px;border:1px solid color-mix(in srgb,var(--echo-accent,#a98bff),transparent 55%);border-radius:11px;background:color-mix(in srgb,var(--echo-accent,#a98bff),transparent 94%)}.echo-sidebar-score span{font:9px 'DM Mono';letter-spacing:.1em;color:var(--muted)}.echo-sidebar-score strong{font:700 14px 'DM Mono';color:var(--echo-accent,#a98bff)}.echo-panel{box-shadow:var(--echo-glow,0 12px 35px #0003)}#echoNeonStrength{width:100%;accent-color:var(--echo-accent,#a98bff)}body.rtl .echo-sidebar-score{direction:rtl}@media(max-width:760px){.echo-sidebar-score strong{font-size:12px}}
 </style>
 <section class="section echo-community-section" id="community">
  <div class="section-head"><div><div class="eyebrow">07 / GLOBAL COMMUNITY</div><h2 data-en="Your place in the signal." data-fa="جایگاه تو در سیگنال." data-es="Tu lugar en la señal." data-fr="Ta place dans le signal." data-de="Dein Platz im Signal.">Your place in the signal.</h2></div><p data-en="Compare arcade records, build your rank and share ideas. Public profiles never expose private connection details." data-fa="رکوردها را مقایسه کن، رتبه بگیر و دیدگاهت را به اشتراک بگذار. اطلاعات خصوصی اتصال نمایش داده نمی‌شود." data-es="Compara récords, sube de rango y comparte ideas. Los perfiles públicos no muestran datos privados." data-fr="Compare les records, monte en rang et partage tes idées. Les profils publics n’exposent aucune donnée privée." data-de="Vergleiche Rekorde, steige im Rang auf und teile Ideen. Öffentliche Profile zeigen keine privaten Verbindungsdaten.">Compare arcade records, build your rank and share ideas. Public profiles never expose private connection details.</p></div>
@@ -578,7 +579,7 @@ body.echo-gated{overflow:hidden}
     </select>
     <label class="echo-visually-hidden" for="echoLeaderboardSort">Sort leaderboard</label>
     <select id="echoLeaderboardSort" aria-label="Sort leaderboard">
-     <option value="score" data-en="Sort: highest score" data-fa="مرتب‌سازی: بیشترین امتیاز">Sort: highest score</option>
+     <option value="rank" data-en="Sort: highest rank" data-fa="مرتب‌سازی: بالاترین رنک">Sort: highest rank</option><option value="score" data-en="Sort: highest score" data-fa="مرتب‌سازی: بیشترین امتیاز">Sort: highest score</option>
      <option value="playtime" data-en="Sort: most playtime" data-fa="مرتب‌سازی: بیشترین زمان بازی">Sort: most playtime</option>
     </select>
    </div>
@@ -589,6 +590,7 @@ body.echo-gated{overflow:hidden}
   <aside class="echo-panel echo-profile-panel">
    <span class="echo-kicker">PLAYER IDENTITY</span><h3 data-en="Your rank" data-fa="رتبه تو" data-es="Tu rango" data-fr="Ton rang" data-de="Dein Rang">Your rank</h3>
    <div id="echoMyRank" class="echo-my-rank"><span class="echo-rank-emblem">?</span><div><strong>Connecting…</strong><small>Waiting for your profile</small></div></div>
+   <div class="echo-sidebar-score"><span data-en="YOUR TOTAL SCORE" data-fa="امتیاز کل تو" data-es="PUNTUACIÓN TOTAL" data-fr="SCORE TOTAL" data-de="GESAMTPUNKTZAHL">YOUR TOTAL SCORE</span><strong id="echoSidebarScore">0 POINTS</strong></div>
    <div class="echo-progress-track"><span id="echoRankProgress"></span></div><div id="echoRankProgressLabel" class="echo-muted">Rank progress will appear here.</div><div id="echoRankLadder" class="echo-rank-ladder" aria-label="Rank ladder"></div>
    <div class="echo-settings-divider"></div>
    <span class="echo-kicker">PERSONALIZE / DISPLAY</span><h3 data-en="Interface settings" data-fa="تنظیمات رابط" data-es="Ajustes de interfaz" data-fr="Réglages de l’interface" data-de="Oberflächeneinstellungen">Interface settings</h3>
@@ -596,7 +598,8 @@ body.echo-gated{overflow:hidden}
    <input id="echoIconSize" type="range" min="14" max="30" step="1" value="20">
    <div class="echo-setting-row"><label data-en="Accent presets" data-fa="رنگ‌های آماده" data-es="Colores" data-fr="Couleurs" data-de="Akzentfarben">Accent presets</label><span class="echo-muted" id="echoThemeAccess">Available to everyone</span></div>
    <div class="echo-palette"><button type="button" class="echo-swatch" data-color="#c8ff55" aria-label="Signal lime"></button><button type="button" class="echo-swatch" data-color="#5de4f2" aria-label="Signal cyan"></button><button type="button" class="echo-swatch" data-color="#ff5d9e" aria-label="Signal pink"></button><button type="button" class="echo-swatch" data-color="#a98bff" aria-label="Signal violet"></button></div>
-   <div class="echo-premium-color"><label for="echoCustomColor" data-en="Premium custom accent" data-fa="رنگ اختصاصی پرمیوم" data-es="Color Premium personalizado" data-fr="Couleur personnalisée Premium" data-de="Premium-Akzentfarbe">Premium custom accent</label><input id="echoCustomColor" type="color" value="#c8ff55" disabled><small id="echoPremiumHint">Unlock at 400,000 points.</small></div>
+   <div class="echo-premium-color"><label for="echoCustomColor" data-en="Custom neon colour" data-fa="رنگ نئون دلخواه" data-es="Color neón personalizado" data-fr="Couleur néon personnalisée" data-de="Eigene Neonfarbe">Custom neon colour</label><input id="echoCustomColor" type="color" value="#c8ff55"><small id="echoPremiumHint">Custom colour is available to everyone.</small></div>
+   <div class="echo-setting-row"><label for="echoNeonStrength" data-en="Neon intensity" data-fa="شدت نور نئون" data-es="Intensidad neón" data-fr="Intensité néon" data-de="Neonintensität">Neon intensity</label><output id="echoNeonStrengthValue">45%</output></div><input id="echoNeonStrength" type="range" min="0" max="100" step="1" value="45">
   </aside>
  </div>
  <article class="echo-panel echo-comments-panel">
