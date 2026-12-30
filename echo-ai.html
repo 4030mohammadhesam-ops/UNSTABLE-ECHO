@@ -54,7 +54,7 @@ function toast(t){$('toast').textContent=t;$('toast').style.display='block';setT
 function renderServiceState(status){
  serviceStatus=status||'connection_error';
  const t=copy[lang];
- const messages={online:t.online,not_configured:t.notConfigured,invalid_key:t.invalidKey,access_denied:t.accessDenied,model_unavailable:t.modelUnavailable,rate_limited:t.rateLimited,timeout:t.timeout,provider_error:t.connectionError,connection_error:t.connectionError,unexpected_response:t.connectionError};
+ const messages={checking:t.checking,online:t.online,not_configured:t.notConfigured,invalid_key:t.invalidKey,access_denied:t.accessDenied,model_unavailable:t.modelUnavailable,rate_limited:t.rateLimited,timeout:t.timeout,provider_error:t.connectionError,connection_error:t.connectionError,unexpected_response:t.connectionError};
  const text=messages[serviceStatus]||t.connectionError;
  $('online').textContent=(serviceStatus==='online'?'● ':'● ')+text;
  $('state').textContent=serviceStatus==='online'?t.online:text;
@@ -62,7 +62,7 @@ function renderServiceState(status){
 }
 function setLanguage(next,reset=true){
  lang=next==='fa'?'fa':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const t=copy[lang];
- $('lang').value=lang;$('prompt').placeholder=t.placeholder;$('retryLabel').textContent=t.retry;$('heroText').textContent=t.hero;$('chatTitle').textContent=t.chat;$('online').textContent=t.online;$('search').placeholder=t.search;$('suggestTitle').textContent=t.suggest;$('note').textContent=t.note;
+ $('lang').value=lang;$('prompt').placeholder=t.placeholder;$('retryLabel').textContent=t.retry;$('heroText').textContent=t.hero;$('chatTitle').textContent=t.chat;renderServiceState(serviceStatus);$('search').placeholder=t.search;$('suggestTitle').textContent=t.suggest;$('note').textContent=t.note;
  const cards=document.querySelectorAll('.quick-card');const names=[t.groups,t.quiz,t.people,t.guide],subs=[t.groupsSub,t.quizSub,t.peopleSub,t.guideSub];
  cards.forEach((b,i)=>{const title=b.querySelector('b'),sub=b.querySelector('small');if(title)title.textContent=names[i];if(sub)sub.textContent=subs[i];});
  const prompts=lang==='fa'?['گروه‌های End، Overworld و Nether را معرفی کن.','آزمون ۴۵ سؤالی چطور کار می‌کند؟','شخصیت‌های مهم Unstable را معرفی کن.','بخش‌های مختلف سایت را راهنمایی کن.']:['Explain the End, Overworld and Nether factions.','How does the 45-question quiz work?','Introduce the important Unstable characters.','Guide me through the website sections.'];
@@ -99,7 +99,7 @@ async function checkService(refresh=false){
  const t=copy[lang];
  $('retryStatus').disabled=true;$('state').textContent=t.checking;$('online').textContent='● '+t.checking;$('online').style.color='#8adfff';
  try{
-  const response=await fetch(API_BASE+'/api/ai/status'+(refresh?'?refresh=1':''),{cache:'no-store'});
+  const response=await fetch(API_BASE+'/api/ai/status'+(refresh?'?refresh=1':''),{cache:'no-store',signal:AbortSignal.timeout(15000)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||('AI status returned HTTP '+response.status));
   renderServiceState(data.status||'connection_error');
