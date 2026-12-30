@@ -243,7 +243,7 @@ app.post('/api/visitor/score', async (req, res) => {
   if (!Number.isFinite(score) || score < 0 || score > 1_000_000_000) return res.status(400).json({ error: 'Invalid score.' });
   visitor.score = Math.max(Number(visitor.score || 0), Math.floor(score));
   visitor.lastSeen = new Date().toISOString();
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   return res.json({ ok: true, score: visitor.score });
 });
 
@@ -289,7 +289,7 @@ app.post('/api/shop/purchase', async (req, res) => {
   visitor.walletTransactions.push(transaction);
   visitor.walletTransactions = visitor.walletTransactions.slice(-100);
   visitor.lastSeen = now;
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.status(201).json({ ok: true, walletPoints: visitor.walletPoints, item, transaction });
 });
 
@@ -305,7 +305,7 @@ app.post('/api/visitor/test', async (req, res) => {
   visitor.tests.push({ at: new Date().toISOString(), matches, answered: 45 });
   visitor.tests = visitor.tests.slice(-10);
   visitor.lastSeen = new Date().toISOString();
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.json({ ok: true });
 });
 
@@ -322,7 +322,7 @@ app.post('/api/visitor/presence', async (req, res) => {
   }
   presenceSessions.set(id, now);
   visitor.lastSeen = new Date(now).toISOString();
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.json({ ok: true, playtimeSeconds: Number(visitor.playtimeSeconds || 0) });
 });
 
@@ -384,7 +384,7 @@ app.post('/api/community/comments', async (req, res) => {
   siteData.comments.push(comment);
   siteData.comments = siteData.comments.slice(-2000);
   visitor.lastCommentAt = comment.createdAt;
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.status(201).json({ ok: true, status: 'pending', message: 'Your comment was sent for moderator review.' });
 });
 
@@ -393,7 +393,7 @@ app.get('/api/admin/comments', adminAuth, (_req, res) => {
   res.json({ comments, pending: comments.filter(comment => comment.status === 'pending').length });
 });
 
-app.post('/api/admin/comments/:id/moderate', adminAuth, (req, res) => {
+app.post('/api/admin/comments/:id/moderate', adminAuth, async (req, res) => {
   const id = String(req.params.id || '').slice(0, 80);
   const action = String(req.body?.action || '');
   const index = siteData.comments.findIndex(comment => comment.id === id);
@@ -403,7 +403,7 @@ app.post('/api/admin/comments/:id/moderate', adminAuth, (req, res) => {
   else return res.status(400).json({ error: 'Unknown moderation action.' });
   siteData.audit.push({ name: siteData.comments[index]?.name || 'Comment', action: 'comment-' + action, at: new Date().toISOString() });
   siteData.audit = siteData.audit.slice(-500);
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.json({ ok: true });
 });
 
@@ -413,7 +413,7 @@ app.get('/api/admin/backup', adminAuth, (_req, res) => {
   res.json({ version: 1, exportedAt: new Date().toISOString(), siteData });
 });
 
-app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
+app.post('/api/admin/backup/restore', adminAuth, async (req, res) => {
   const backup = req.body?.backup;
   const incoming = backup?.siteData;
   if (!backup || backup.version !== 1 || !incoming || typeof incoming !== 'object' ||
@@ -434,7 +434,7 @@ app.post('/api/admin/backup/restore', adminAuth, (req, res) => {
     reports: (Array.isArray(incoming.reports) ? incoming.reports : []).slice(-180)
   };
   presenceSessions.clear();
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.json({ ok: true, visitors: Object.keys(siteData.visitors).length, comments: siteData.comments.length });
 });
 
@@ -442,7 +442,7 @@ app.get('/api/admin/reports', adminAuth, (_req, res) => {
   res.json({ reports: (Array.isArray(siteData.reports) ? siteData.reports : []).slice(-60).reverse() });
 });
 
-app.post('/api/admin/reports', adminAuth, (req, res) => {
+app.post('/api/admin/reports', adminAuth, async (req, res) => {
   const field = (value, max) => String(value || '').trim().slice(0, max);
   const report = {
     id: crypto.randomUUID(), date: new Date().toISOString(),
@@ -455,7 +455,7 @@ app.post('/api/admin/reports', adminAuth, (req, res) => {
   if (!report.summary) return res.status(400).json({ error: 'A report summary is required.' });
   siteData.reports.push(report);
   siteData.reports = siteData.reports.slice(-180);
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.status(201).json({ ok: true, report });
 });
 
@@ -480,7 +480,7 @@ app.get('/api/admin/visitors', adminAuth, (_req, res) => {
   const visitors = Object.values(siteData.visitors).map(safeVisitor).sort((a, b) => String(b.lastSeen).localeCompare(String(a.lastSeen)));
   res.json({ visitors, total: visitors.length, banned: visitors.filter(v => v.banned).length });
 });
-app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
+app.post('/api/admin/visitor/:id/action', adminAuth, async (req, res) => {
   const id = String(req.params.id || '').slice(0, 80);
   const visitor = siteData.visitors[id];
   if (!visitor) return res.status(404).json({ error: 'Visitor not found.' });
@@ -511,7 +511,7 @@ app.post('/api/admin/visitor/:id/action', adminAuth, (req, res) => {
   visitor.lastAdminAction = { action, at: new Date().toISOString() };
   siteData.audit.push({ visitorId: id, name: visitor.name, action, at: visitor.lastAdminAction.at });
   siteData.audit = siteData.audit.slice(-500);
-  await if (!await saveSiteData(res)) return;
+  if (!await saveSiteData(res)) return;
   res.json({ ok: true, visitor: safeVisitor(visitor) });
 });
 
