@@ -15,19 +15,23 @@ const serverSource = require('node:fs').readFileSync(path.join(__dirname, '..', 
 const aiSource = require('node:fs').readFileSync(path.join(__dirname, '..', 'echo-ai.html'), 'utf8');
 assert.ok(shopSource.includes("request('/api/shop/purchase'") && shopSource.includes("fetch(API+path"), 'market must submit purchases to the server');
 assert.ok(adminSource.includes('id="panelLanguage"') && adminSource.includes('id="panelTheme"') && adminSource.includes('id="panelDensity"') && adminSource.includes('id="panelTextSize"'), 'admin panel must expose language and appearance preferences');
+assert.ok(adminSource.includes('id="loginServerStatus"') && adminSource.includes('adminNotConfigured') && adminSource.includes("await request('/api/admin/visitors')"), 'admin login must diagnose missing configuration and validate sessions before opening the dashboard');
 assert.ok(adminSource.includes("action(v,'rank'") && adminSource.includes("action(v,'auto-rank')"), 'admin panel must support manual and automatic rank controls');
 assert.ok(frontendSource.includes('id="echoLeaderboardSearch"') && frontendSource.includes('id="echoLeaderboardRankFilter"') && frontendSource.includes('id="echoLeaderboardSort"'), 'public leaderboard must expose search, rank filter and sort controls');
 assert.ok(communitySource.includes('No players match these filters.') && communitySource.includes('player.rank?.manual'), 'leaderboard must filter cached data and identify manual ranks');
 assert.ok(serverSource.includes("app.get('/api/ai/status'") && serverSource.includes("callGemini('Reply with exactly ECHO_OK.'"), 'AI diagnostics must probe an actual Gemini response, not only a configured key');
 assert.ok(serverSource.includes('async function analyzeRecordingQualityFrames') && serverSource.includes('reviewType: \'recording_quality\''), 'automatic video review must focus on recording quality');
+assert.ok(serverSource.includes('probeVideoMetadata') && serverSource.includes('Source resolution: ') && serverSource.includes('recording-quality score')===false && serverSource.includes('a 0–100 recording-quality score'), 'video review must use extracted media metadata and request evidence-based technical ratings');
+assert.ok(serverSource.includes('adminLoginConfigured: Boolean(ADMIN_PASSWORD)') && serverSource.includes('ADMIN_LOGIN_NOT_CONFIGURED'), 'health diagnostics must expose whether admin login is configured without exposing its secret');
 assert.ok(!serverSource.includes('analyzeVideoFrames') && !serverSource.includes('buildCombinedForecast'), 'video frames must not be used for combat comparison');
 assert.ok(aiSource.includes('/api/ai/status') && aiSource.includes('function addTyping()') && aiSource.includes('retryStatus'), 'AI UI must show live service diagnostics and a typing state');
 assert.ok(frontendSource.includes('id="videoProgress"') && frontendSource.includes('uploadVideoForReview') && frontendSource.includes('video-progress-track'), 'Video Lab must expose accessible upload and processing progress');
+assert.ok(frontendSource.includes('id="echoGlobalLoader"') && frontendSource.includes('renderVideoReview(data)') && frontendSource.includes('video-report-meta'), 'site-wide network activity and the structured video report must have visible loading/result UI');
 assert.ok(shopSource.includes("Authorization:'Bearer '+accessToken"), 'market must authenticate wallet requests');
 assert.ok(shopSource.includes('mc-heads.net/download/'), 'owned skins must expose their download link');
 assert.ok(
   frontendSource.includes('localStorage.setItem(bestKey,String(best));if(window.echoSyncScore)window.echoSyncScore(best);'),
-  'HMKING45 reward must sync the 3,000,000-point best score to the server'
+  'HMKING45 reward must sync its best score to the server'
 );
 
 (async () => {
@@ -69,6 +73,7 @@ assert.ok(
     const visitorId = 'test_user_000000000001';
     const health = await call('/api/health');
     assert.equal(health.data.walletReady, true);
+    assert.equal(health.data.adminLoginConfigured, true);
     const aiStatus = await call('/api/ai/status');
     assert.equal(aiStatus.response.status, 200);
     assert.equal(aiStatus.data.status, 'not_configured');
@@ -100,7 +105,7 @@ assert.ok(
     assert.equal(walletStart.data.walletPoints, 0);
     assert.equal(walletStart.data.walletReady, true);
     const scoreUnauthorized = await call('/api/visitor/score', {
-      method: 'POST', body: JSON.stringify({ visitorId, bestScore: 3000000 })
+      method: 'POST', body: JSON.stringify({ visitorId, bestScore: 5000000 })
     });
     assert.equal(scoreUnauthorized.response.status, 401);
     const scoreSynced = await call('/api/visitor/score', {
@@ -108,7 +113,7 @@ assert.ok(
       body: JSON.stringify({ visitorId, bestScore: 3000000 })
     });
     assert.equal(scoreSynced.response.status, 200);
-    assert.equal(scoreSynced.data.score, 3000000);
+    assert.equal(scoreSynced.data.score, 5000000);
     const profile = await call('/api/community/profile/' + visitorId);
     assert.equal(profile.data.rank.name, 'Premium');
     assert.equal(profile.data.rank.premium, true);
@@ -119,7 +124,7 @@ assert.ok(
       { id: 'rank_test_000000000002', score: 17000, expected: 'Iron' },
       { id: 'rank_test_000000000003', score: 399999, expected: 'Champion' },
       { id: 'rank_test_000000000004', score: 400000, expected: 'Premium' },
-      { id: 'rank_test_000000000005', score: 3000000, expected: 'Premium' }
+      { id: 'rank_test_000000000005', score: 8000000, expected: 'Premium' }
     ];
     for (const item of rankCases) {
       const result = await call('/api/visitor/register', {
@@ -133,6 +138,17 @@ assert.ok(
       const publicProfile = await call('/api/community/profile/' + item.id);
       assert.equal(publicProfile.data.rank.name, item.expected);
     }
+
+    const zeroScoreId = 'leaderboard_zero_score_01';
+    const zeroScorePlayer = await call('/api/visitor/register', {
+      method: 'POST',
+      body: JSON.stringify({ visitorId: zeroScoreId, name: 'New Player' })
+    });
+    assert.equal(zeroScorePlayer.response.status, 200);
+    const leaderboard = await call('/api/community/leaderboard');
+    assert.equal(leaderboard.response.status, 200);
+    assert.ok(leaderboard.data.players.some(player => player.name === 'New Player' && player.score === 0), 'leaderboard must include registered players who have not earned points yet');
+    assert.equal(leaderboard.data.players[0].name, 'ECHO Test', 'leaderboard must order by rank tier and then score');
 
     const presenceUnauthorized = await call('/api/visitor/presence', { method: 'POST', body: JSON.stringify({ visitorId }) });
     assert.equal(presenceUnauthorized.response.status, 401);
@@ -164,6 +180,12 @@ assert.ok(
     const testSaved = await call('/api/visitor/test', { method: 'POST', headers: visitorAuth, body: JSON.stringify({ visitorId, matches: [{ name: 'Test Character', percent: 88 }] }) });
     assert.equal(testSaved.response.status, 200);
 
+    const badLogin = await call('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ password: 'not-the-admin-password' })
+    });
+    assert.equal(badLogin.response.status, 401);
+    assert.equal(badLogin.data.code, 'ADMIN_INVALID_PASSWORD');
     const login = await call('/api/admin/login', {
       method: 'POST',
       body: JSON.stringify({ password: adminPassword })
