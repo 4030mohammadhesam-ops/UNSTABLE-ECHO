@@ -102,8 +102,9 @@ function renderCatalog(){
   const bottom=document.createElement('div');bottom.className='item-bottom';
   const price=document.createElement('span');price.className='price';price.textContent=fmt(item.price)+' PTS';
   const button=document.createElement('button');button.className='buy';button.type='button';
-  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):rankAlreadyReached?(language==='fa'?'رنک فعال است':'RANK ALREADY ACTIVE'):!storageReady?(language==='fa'?'بازار غیرفعال':'MARKET PAUSED'):enough?(language==='fa'?'خرید':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
-  button.disabled=isOwned||rankAlreadyReached||!storageReady||!enough||!visitorId||!accessToken;
+  const signedIn=Boolean(visitorId&&accessToken);
+  button.textContent=isOwned?(language==='fa'?'خریداری‌شده':'OWNED'):rankAlreadyReached?(language==='fa'?'رنک فعال است':'RANK ALREADY ACTIVE'):!signedIn?(language==='fa'?'ابتدا ثبت‌نام کن':'SIGN IN TO BUY'):!storageReady?(language==='fa'?'بازار غیرفعال':'MARKET PAUSED'):enough?(language==='fa'?'خرید':'PURCHASE'):(language==='fa'?'امتیاز ناکافی':'NEED POINTS');
+  button.disabled=isOwned||rankAlreadyReached||!signedIn||!storageReady||!enough;
   if(isOwned)button.classList.add('owned-btn');
   button.addEventListener('click',()=>purchase(item,button));
   const controls=document.createElement('div');controls.className='item-controls';controls.append(button);
