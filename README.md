@@ -7,6 +7,7 @@ Explore the factions, discover character profiles, complete the 45-question game
 ## Features
 
 - Responsive interface for desktop and mobile.
+- Embedded Rift Explorer puzzle expedition with three sectors, touch controls and a browser-local best-time record.
 - Four selectable languages: Persian, English, Japanese, and Korean.
 - 45 scenario-based quiz questions with automatic progression and a results screen.
 - Character profiles and faction information for End, Overworld, and Nether.
