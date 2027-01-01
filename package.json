@@ -5,7 +5,7 @@
   "description": "Gemini-powered chat and gameplay video analysis backend for UNSTABLE // ECHO",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/community-smoke.test.js && node tests/wallet-storage-guard.test.js && node tests/supabase-persistence.test.js",
+    "test": "node tests/community-smoke.test.js && node tests/wallet-storage-guard.test.js && node tests/supabase-persistence.test.js && node tests/rift-explorer.test.js",
     "check": "node --check server.js && node --check community.js"
   },
   "dependencies": {
