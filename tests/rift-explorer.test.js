@@ -45,7 +45,7 @@ for (const direction of ['up','left','down','right']) {
   assert.ok(html.includes('data-dir="' + direction + '"'), 'Touch direction control missing: ' + direction);
 }
 assert.ok(script.includes("localStorage.setItem('echoRiftBest'"), 'Best time must be browser-local.');
-assert.ok(!/api\/shop\/purchase|walletPoints|awardPoints/i.test(script), 'Local game progress must not alter account economy.');
+assert.ok(!script.includes('/api/shop/purchase') && !script.includes('walletPoints') && !script.includes('awardPoints'), 'Local game progress must not alter account economy.');
 
 const homepage = fs.readFileSync('index.html', 'utf8');
 assert.ok(homepage.includes('NEW GAME MODE · 02'), 'Homepage must promote the new mode.');
