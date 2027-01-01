@@ -682,10 +682,11 @@ app.post('/api/admin/comments/:id/moderate', adminAuth, async (req, res) => {
   const action = String(req.body?.action || '');
   const index = siteData.comments.findIndex(comment => comment.id === id);
   if (index < 0) return res.status(404).json({ error: 'Comment not found.' });
+  const moderatedCommentName = String(siteData.comments[index]?.name || 'Comment').slice(0, 24);
   if (action === 'delete') siteData.comments.splice(index, 1);
   else if (action === 'approve' || action === 'hide') siteData.comments[index].status = action === 'approve' ? 'approved' : 'hidden';
   else return res.status(400).json({ error: 'Unknown moderation action.' });
-  siteData.audit.push({ name: siteData.comments[index]?.name || 'Comment', action: 'comment-' + action, at: new Date().toISOString() });
+  siteData.audit.push({ name: moderatedCommentName, action: 'comment-' + action, at: new Date().toISOString() });
   siteData.audit = siteData.audit.slice(-500);
   if (!await saveSiteData(res)) return;
   res.json({ ok: true });
