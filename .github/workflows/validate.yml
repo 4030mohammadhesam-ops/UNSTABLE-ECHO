@@ -22,7 +22,7 @@ jobs:
           import pathlib, re, subprocess, tempfile
           total = 0
           with tempfile.TemporaryDirectory() as directory:
-              for filename in ('index.html', 'admin.html', 'shop.html', 'echo-ai.html'):
+              for filename in ('index.html', 'admin.html', 'shop.html', 'echo-ai.html', 'rift-explorer.html'):
                   source = pathlib.Path(filename).read_text(encoding='utf-8')
                   scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', source, re.I)
                   for index, script in enumerate(scripts):
