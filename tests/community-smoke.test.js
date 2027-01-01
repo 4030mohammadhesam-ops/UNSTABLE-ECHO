@@ -397,6 +397,13 @@ const dailyBonusClaim = await call('/api/shop/daily-bonus', {
     assert.equal(approved.response.status, 200);
     const publicAfterReview = await call('/api/community/comments');
     assert.equal(publicAfterReview.data.comments.length, 1);
+    const deletedComment = await call('/api/admin/comments/' + commentId + '/moderate', {
+      method: 'POST', headers: auth, body: JSON.stringify({ action: 'delete' })
+    });
+    assert.equal(deletedComment.response.status, 200);
+    const auditAfterDelete = await call('/api/admin/backup', { headers: auth });
+    assert.equal(auditAfterDelete.data.siteData.audit.at(-1).name, 'ECHO Test', 'deleting a comment must log the deleted author, not the next array entry or a generic label');
+    assert.equal(auditAfterDelete.data.siteData.audit.at(-1).action, 'comment-delete');
 
     const report = await call('/api/admin/reports', {
       method: 'POST', headers: auth,
