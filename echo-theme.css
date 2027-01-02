@@ -100,3 +100,129 @@ img, canvas, video, svg { max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* HOMEPAGE CLARITY PASS — v2
+   Keep every destination available while reducing the visual competition. */
+.top {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 15px 0 10px;
+  border-bottom: 1px solid #ffffff12;
+}
+.top > div { min-width: 210px; }
+.top .nav {
+  order: 2;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #52617b transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.top .nav-item {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+.top .nav-icon { width: 22px; height: 22px; border-radius: 7px; }
+.lang-wrap { flex: 0 0 auto; min-height: 38px; }
+.hero {
+  padding: clamp(34px, 5vw, 58px) 0 38px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+  gap: clamp(22px, 4vw, 44px);
+}
+.hero h1 { margin: 14px 0; }
+.hero p { max-width: 48ch; }
+.hero-promo {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(110deg,#1b2336cc,#17152bcc);
+  border: 1px solid #ffffff16;
+}
+.hero-promo p { margin: 5px 0 0; font-size: 12px; line-height: 1.6; }
+.hero-promo > a { white-space: nowrap; font-size: 11px; }
+.hero-name { margin-top: 16px; max-width: 360px; }
+.hero-name .name-input { margin-top: 8px; }
+.actions { gap: 9px; margin-top: 18px; }
+.actions .btn { min-height: 44px; padding: 12px 16px; }
+.hero-art {
+  min-height: 350px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 45%,#7048b52b,transparent 48%),
+    linear-gradient(145deg,#1b263a,#0d1220 58%,#20152d);
+}
+.section { padding: 34px 0 52px; }
+.section-head { margin-bottom: 18px; }
+.section-head p { max-width: 48ch; }
+.side, .question-card, .game-card, .video-card, .roster-card,
+.war-card, .team-card, .echo-game, .skin-reward-card {
+  box-shadow: 0 8px 24px #0002;
+}
+:where(.side,.question-card,.game-card,.video-card,.roster-card,.war-card,.team-card,.echo-game,.skin-reward-card) {
+  border-color: #ffffff14;
+}
+:where(button,a,input,select,textarea):focus-visible {
+  outline: 2px solid #58d9f4;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .top { padding: 12px 0 8px; gap: 8px; }
+  .top > div { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .brand { font-size: 13px; letter-spacing: .09em; }
+  .creator { margin-left: 0; font-size: 9px; }
+  .top .nav {
+    order: 2;
+    margin: 0 -12px;
+    width: calc(100% + 24px);
+    padding: 5px 12px 10px;
+    gap: 6px;
+  }
+  .top .nav-item { min-height: 42px; padding: 8px 10px; }
+  .top .nav-item .nav-icon { width: 21px; height: 21px; }
+  .lang-wrap { min-height: 42px; }
+  .hero {
+    padding: 30px 0 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .hero h1 { font-size: clamp(42px, 12vw, 64px); line-height: .98; margin: 12px 0; }
+  .hero p { font-size: 14px; line-height: 1.7; }
+  .hero-promo { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 8px; }
+  .hero-promo > a { grid-column: 2; justify-self: start; margin-top: 4px; }
+  .hero-art { min-height: 235px; max-height: 270px; }
+  .orb { width: 150px; height: 150px; }
+  .orb strong { font-size: 48px; }
+  .art-label { left: 13px; right: 13px; bottom: 12px; font-size: 9px; }
+  .hero-name { max-width: none; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .actions .btn { width: 100%; text-align: center; padding-inline: 10px; font-size: 11px; }
+  .actions .market-hero-cta { grid-column: 1 / -1; }
+  .section { padding: 26px 0 38px; }
+  .section-head { display: block; margin-bottom: 15px; }
+  .section-head p { margin-top: 7px; }
+}
+@media (max-width: 390px) {
+  .top > div { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .hero-promo { padding: 12px; }
+  .actions { grid-template-columns: 1fr; }
+  .actions .market-hero-cta { grid-column: auto; }
+}
